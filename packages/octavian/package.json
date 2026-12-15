@@ -123,14 +123,14 @@
     "verify:release-version": "bun run scripts/verify-release-version.ts"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
-    "@types/bun": "^1.4.2",
-    "fast-check": "^4.9.0",
-    "oxlint": "^1.83.0",
-    "oxlint-tsgolint": "^7.0.2001",
-    "prettier": "^3.9.6",
-    "publint": "^0.3.24",
-    "tsdown": "^0.23.0",
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@types/bun": "^1.4.5",
+    "fast-check": "^4.11.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.10",
     "typescript": "^7.0.2"
   },
   "engines": {

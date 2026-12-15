@@ -252,12 +252,12 @@ describe('scheduleNote — basic scheduling', () => {
   });
 });
 
-describe('scheduleNote — input validation', () => {
-  const render = (options: { startTime: number; duration: number; velocity?: number }) => {
-    const { ctx } = buildFakeAudioContext(0);
-    return () => createWebAudioRenderer({ audioContext: ctx }).scheduleNote('C4', options);
-  };
+function render(options: { startTime: number; duration: number; velocity?: number }) {
+  const { ctx } = buildFakeAudioContext(0);
+  return () => createWebAudioRenderer({ audioContext: ctx }).scheduleNote('C4', options);
+}
 
+describe('scheduleNote — input validation', () => {
   it('throws RangeError for velocity=0 (note-off)', () => {
     expect(render({ startTime: 0, duration: 1, velocity: 0 })).toThrow(RangeError);
     expect(render({ startTime: 0, duration: 1, velocity: 0 })).toThrow('received 0');

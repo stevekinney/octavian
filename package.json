@@ -51,15 +51,15 @@
     "node": ">=22.14.0"
   },
   "catalog": {
-    "@types/bun": "^1.4.2",
-    "chalk": "^6.0.0",
-    "lefthook": "^2.1.14",
-    "oxlint": "^1.83.0",
-    "oxlint-tsgolint": "^7.0.2001",
-    "prettier": "^3.9.6",
-    "prettier-plugin-svelte": "^4.1.1",
-    "sort-package-json": "^4.0.0",
-    "turbo": "^2.10.13",
+    "@types/bun": "^1.4.5",
+    "chalk": "^6.0.1",
+    "lefthook": "^2.3.3",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "sort-package-json": "^4.1.0",
+    "turbo": "^2.11.15",
     "typescript": "^7.0.2"
   }
 }
