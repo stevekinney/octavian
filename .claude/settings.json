@@ -46,7 +46,7 @@
       "Read(./.env.*)",
       "Bash(*HUSKY=0*)",
       "Bash(*CI=1*)",
-      "Bash(git * --no-verify:*)",
+      "Bash(git * --no-verify*)",
       "Bash(git commit -n:*)",
       "Bash(git push -n:*)",
       "Bash(git reset --hard:*)",
@@ -55,9 +55,9 @@
       "Bash(git clean -d:*)",
       "Bash(git clean -fd:*)",
       "Bash(git clean -xdf:*)",
-      "Bash(git push * --force :*)",
-      "Bash(git push * --force=*:*)",
-      "Bash(git push * -f:*)"
+      "Bash(git push * --force*)",
+      "Bash(git push * --force=*)",
+      "Bash(git push * -f*)"
     ]
   },
   "attribution": {
