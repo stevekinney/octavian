@@ -161,8 +161,10 @@
 						variant="primary"
 						class="chord-play"
 						aria-label="Play chord"
-						onclick={play}><Play size={28} fill="currentColor" aria-hidden="true" /></Button
+						onclick={play}
 					>
+						<Play size={28} fill="currentColor" aria-hidden="true" />
+					</Button>
 					<span class="play-caption">{played ? 'Play again' : 'Play chord'}</span>{/if}
 				{#if audioMessage}<p role="status">{audioMessage}</p>{/if}
 			</div>
@@ -177,11 +179,12 @@
 						disabled={!current || !played || answer !== null}
 						variant={answer === option.value ? 'primary' : 'secondary'}
 						onclick={() => guess(option.value)}
-						><ChordName
+					>
+						<ChordName
 							name={option.label}
 							suffixOnly={mode === 'fixed' && option.label !== 'Major triad'}
-						/></Button
-					>
+						/>
+					</Button>
 				{/each}
 			</div>
 			<div class="feedback" aria-live="polite" aria-atomic="true">
@@ -193,9 +196,9 @@
 			</div>
 		</div>
 		{#snippet footer()}<div class="footer">
-				<span>{correct} of {total} correct</span><Button disabled={answer === null} onclick={next}
-					>Next chord</Button
-				>
+				<span>{correct} of {total} correct</span><Button disabled={answer === null} onclick={next}>
+					Next chord
+				</Button>
 			</div>{/snippet}
 	</Card>
 

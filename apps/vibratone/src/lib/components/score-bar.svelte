@@ -41,9 +41,9 @@
 
 	{#snippet footer()}
 		<Dropdown id="score-reset-menu" placement="bottom-end">
-			<Dropdown.Trigger class="cinder-button" data-cinder-variant="ghost" data-cinder-size="xs"
-				>Reset</Dropdown.Trigger
-			>
+			<Dropdown.Trigger class="cinder-button" data-cinder-variant="ghost" data-cinder-size="xs">
+				Reset
+			</Dropdown.Trigger>
 			<Dropdown.Menu>
 				<Dropdown.Item onclick={() => state.resetSession()}>Session</Dropdown.Item>
 				<Dropdown.Item onclick={() => state.resetAllTime()}>All time</Dropdown.Item>

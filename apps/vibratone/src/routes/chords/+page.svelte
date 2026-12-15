@@ -74,9 +74,9 @@
 		disabled={!mounted}
 		bind:value={utility}
 	>
-		<Segment value="identify">Identify a shape</Segment><Segment value="voicings"
-			>Find voicings</Segment
-		>
+		<Segment value="identify">Identify a shape</Segment><Segment value="voicings">
+			Find voicings
+		</Segment>
 	</SegmentedControl>
 	{#if utility === 'identify'}
 		<Card>
@@ -122,11 +122,11 @@
 				</div>
 			</div>
 		</Card>
-	{:else}<Card
-			><div class="workspace-body">
+	{:else}<Card>
+			<div class="workspace-body">
 				<TuningSettings {tuning} onTuningChange={changeTuning} /><ChordVoicingBrowser {tuning} />
-			</div></Card
-		>{/if}
+			</div>
+		</Card>{/if}
 </main>
 
 <style>

@@ -86,8 +86,10 @@
 				<Button
 					variant={answer !== null && signature.key === current?.key ? 'primary' : 'secondary'}
 					disabled={answer !== null || !current}
-					onclick={() => guess(signature.key)}>{signature.label}</Button
+					onclick={() => guess(signature.key)}
 				>
+					{signature.label}
+				</Button>
 			{/each}
 		</div>
 		<div class="feedback" aria-live="polite" aria-atomic="true">
@@ -97,9 +99,9 @@
 		</div>
 		{#snippet footer()}
 			<div class="footer">
-				<span>{correct} of {total} correct</span><Button disabled={answer === null} onclick={next}
-					>Next signature</Button
-				>
+				<span>{correct} of {total} correct</span><Button disabled={answer === null} onclick={next}>
+					Next signature
+				</Button>
 			</div>
 		{/snippet}
 	</Card>

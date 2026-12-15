@@ -223,8 +223,10 @@
 	</div>
 	<div class="actions">
 		<Button variant="primary" onclick={search}>Find voicings</Button>{#if busy}<Button
-				onclick={cancel}>Cancel search</Button
-			>{/if}
+				onclick={cancel}
+			>
+				Cancel search
+			</Button>{/if}
 	</div>
 	{#if error}<p role="alert">{error}</p>{/if}
 	<p role="status">

@@ -73,12 +73,13 @@
 				>
 					{#if isTonic(pc)}<span class="tonic-dot" aria-hidden="true"></span>{/if}
 					{#if kind === 'correct'}
-						<span class="mark mark-correct" aria-hidden="true"
-							><Check size={18} strokeWidth={2.5} /></span
-						>
+						<span class="mark mark-correct" aria-hidden="true">
+							<Check size={18} strokeWidth={2.5} />
+						</span>
 					{:else if kind === 'wrong'}
-						<span class="mark mark-wrong" aria-hidden="true"><X size={18} strokeWidth={2.5} /></span
-						>
+						<span class="mark mark-wrong" aria-hidden="true">
+							<X size={18} strokeWidth={2.5} />
+						</span>
 					{/if}
 					<span class="key-label">{noteLabel(pc, state.spelling)}</span>
 				</button>
@@ -100,9 +101,9 @@
 			>
 				{#if isTonic(key.pc)}<span class="tonic-dot" aria-hidden="true"></span>{/if}
 				{#if kind === 'correct'}
-					<span class="mark mark-correct" aria-hidden="true"
-						><Check size={16} strokeWidth={2.5} /></span
-					>
+					<span class="mark mark-correct" aria-hidden="true">
+						<Check size={16} strokeWidth={2.5} />
+					</span>
 				{:else if kind === 'wrong'}
 					<span class="mark mark-wrong" aria-hidden="true"><X size={16} strokeWidth={2.5} /></span>
 				{/if}
