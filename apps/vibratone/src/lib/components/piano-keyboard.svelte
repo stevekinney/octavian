@@ -57,7 +57,7 @@
 	}
 </script>
 
-<Card class="keyboard-wrapper" padding="none" elevation="none">
+<Card class="keyboard-wrapper" padding="none" edge="border">
 	<div class="keyboard" role="group" aria-label="Piano keyboard">
 		<div class="white-row">
 			{#each whiteKeys as pc (pc)}

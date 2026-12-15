@@ -46,10 +46,10 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
-		"@lostgradient/cinder": "0.26.0",
+		"@lostgradient/cinder": "0.33.0",
 		"lucide-svelte": "1.0.1",
 		"octavian": "workspace:*",
-		"vexflow": "5.0.0",
+		"vexflow": "5.11.0",
 		"web-audio-api": "^1.6.0"
 	}
 }

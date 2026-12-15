@@ -153,7 +153,7 @@
 <svelte:head><title>Chord training · Vibratone</title></svelte:head>
 
 <main class="exercise">
-	<Card elevation="none">
+	<Card edge="border">
 		<div class="practice">
 			<div class="stimulus" aria-live="polite">
 				<p>{questionLabel}</p>
@@ -202,7 +202,7 @@
 			</div>{/snippet}
 	</Card>
 
-	<Card elevation="none">
+	<Card edge="border">
 		<div class="settings">
 			<div class="controls">
 				<Select

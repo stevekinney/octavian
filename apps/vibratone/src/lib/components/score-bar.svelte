@@ -12,7 +12,7 @@
 	}
 </script>
 
-<Card class="score-bar" padding="none" elevation="none">
+<Card class="score-bar" padding="none" edge="border">
 	<dl class="stats">
 		<div class="stat">
 			<dt class="stat-label">This session</dt>

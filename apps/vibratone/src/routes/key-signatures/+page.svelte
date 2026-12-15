@@ -58,7 +58,7 @@
 <svelte:head><title>Major key signatures · Vibratone</title></svelte:head>
 
 <main class="exercise">
-	<Card elevation="none">
+	<Card edge="border">
 		<div class="clef-controls">
 			<SegmentedControl
 				id="signature-clef"

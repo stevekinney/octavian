@@ -173,7 +173,7 @@
 			}}
 		/>
 	</header>
-	<Card elevation="none">
+	<Card edge="border">
 		<Fretboard
 			{tuning}
 			{fretCount}
@@ -240,7 +240,7 @@
 				</Button>
 			</div>{/snippet}
 	</Card>
-	<Card elevation="none">
+	<Card edge="border">
 		<div class="settings">
 			<NoteScope
 				idPrefix="fretboard-key"
