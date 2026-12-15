@@ -10,7 +10,9 @@ pre-commit:
       glob: "{scripts,packages/octavian}/**/*.{ts,tsx,js,jsx}"
       stage_fixed: true
     - name: lint-fix-vibratone
-      run: bun apps/vibratone/node_modules/eslint/bin/eslint.js --config apps/vibratone/eslint.config.js --fix {staged_files}
+      # Run from the app so ESLint plugins resolve its TypeScript 6, not the root's TypeScript 7.
+      root: apps/vibratone/
+      run: bun node_modules/eslint/bin/eslint.js --fix {staged_files}
       glob: "apps/vibratone/**/*.{ts,tsx,js,jsx,svelte}"
       stage_fixed: true
     - name: package-lock-check
