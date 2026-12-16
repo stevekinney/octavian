@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { pitchToFrequency } from '../../music.ts';
 import { isAttemptEvent, pitchClassEquals, type AttemptEvent, type DrillConfig } from './schema.ts';
 import { drillPromptFromPitch } from './seeded-session.ts';

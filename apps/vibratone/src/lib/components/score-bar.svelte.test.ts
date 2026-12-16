@@ -1,8 +1,10 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { beforeEach, describe, expect, it } from 'bun:test';
+import { render, screen } from '@testing-library/svelte';
+import { userEvent } from '@testing-library/user-event';
 import Harness from './score-bar.test-harness.svelte';
 import { createPracticeState } from '../state.svelte.ts';
+
+const user = userEvent.setup();
 
 beforeEach(() => {
 	localStorage.clear();
@@ -17,10 +19,7 @@ function scoreOne(state: ReturnType<typeof createPracticeState>, correct: boolea
 }
 
 function scoreBarText(): string {
-	return (
-		page.getByText('This session', { exact: true }).element().closest('.score-bar')!.textContent ??
-		''
-	);
+	return screen.getByText('This session', { exact: true }).closest('.score-bar')!.textContent ?? '';
 }
 
 function statValues(label: string): string[] {
@@ -80,28 +79,28 @@ describe('score-bar — reset', () => {
 		const state = createPracticeState();
 		render(Harness, { state });
 
-		await expect.element(page.getByRole('button', { name: 'Reset' })).toBeInTheDocument();
-		await expect.element(page.getByRole('menuitem', { name: 'Session' })).not.toBeInTheDocument();
-		await expect.element(page.getByRole('menuitem', { name: 'All time' })).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument();
+		expect(screen.queryByRole('menuitem', { name: 'Session' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('menuitem', { name: 'All time' })).not.toBeInTheDocument();
 	});
 
 	it('draws the reset trigger as an extra-small ghost button', async () => {
 		const state = createPracticeState();
 		render(Harness, { state });
 
-		const trigger = page.getByRole('button', { name: 'Reset' });
-		await expect.element(trigger).toHaveClass('button-variant-ghost');
-		await expect.element(trigger).toHaveClass('button-size-extra-small');
+		const trigger = screen.getByRole('button', { name: 'Reset' });
+		expect(trigger).toHaveClass('button-variant-ghost');
+		expect(trigger).toHaveClass('button-size-extra-small');
 	});
 
 	it('reveals reset actions when the menu is opened', async () => {
 		const state = createPracticeState();
 		render(Harness, { state });
 
-		await page.getByRole('button', { name: 'Reset' }).click();
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
 
-		await expect.element(page.getByRole('menuitem', { name: 'Session' })).toBeInTheDocument();
-		await expect.element(page.getByRole('menuitem', { name: 'All time' })).toBeInTheDocument();
+		expect(await screen.findByRole('menuitem', { name: 'Session' })).toBeInTheDocument();
+		expect(await screen.findByRole('menuitem', { name: 'All time' })).toBeInTheDocument();
 	});
 
 	it('clears only the session score with "Session"', async () => {
@@ -109,8 +108,8 @@ describe('score-bar — reset', () => {
 		scoreOne(state, true);
 		render(Harness, { state });
 
-		await page.getByRole('button', { name: 'Reset' }).click();
-		await page.getByRole('menuitem', { name: 'Session' }).click();
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await user.click(await screen.findByRole('menuitem', { name: 'Session' }));
 
 		expect(state.session.total).toBe(0);
 		expect(state.allTime.total).toBe(1); // all-time untouched
@@ -122,8 +121,8 @@ describe('score-bar — reset', () => {
 		scoreOne(state, false);
 		render(Harness, { state });
 
-		await page.getByRole('button', { name: 'Reset' }).click();
-		await page.getByRole('menuitem', { name: 'All time' }).click();
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await user.click(await screen.findByRole('menuitem', { name: 'All time' }));
 
 		expect(state.allTime.total).toBe(0);
 		expect(state.session.total).toBe(0);
@@ -136,8 +135,8 @@ describe('score-bar — reset', () => {
 		scoreOne(state, true);
 		render(Harness, { state });
 
-		await page.getByRole('button', { name: 'Reset' }).click();
-		await page.getByRole('menuitem', { name: 'All time' }).click();
+		await user.click(screen.getByRole('button', { name: 'Reset' }));
+		await user.click(await screen.findByRole('menuitem', { name: 'All time' }));
 
 		// A fresh state instance loads the cleared scores from storage.
 		const reloaded = createPracticeState();

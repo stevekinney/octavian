@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 import {
 	ATTEMPT_LOG_KEY,
 	MAX_ATTEMPT_LOG_EVENTS,

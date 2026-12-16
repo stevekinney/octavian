@@ -36,6 +36,16 @@ export default defineConfig(
 		}
 	},
 	{
+		// Module augmentation merges into an existing interface through `extends` alone.
+		files: ['**/*.d.ts'],
+		rules: {
+			'@typescript-eslint/no-empty-object-type': [
+				'error',
+				{ allowInterfaces: 'with-single-extends' }
+			]
+		}
+	},
+	{
 		// Override or add rule settings here, such as:
 		// 'svelte/button-has-type': 'error'
 		rules: {}

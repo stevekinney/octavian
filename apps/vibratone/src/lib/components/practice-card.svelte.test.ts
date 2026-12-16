@@ -1,6 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { render, screen, waitFor } from '@testing-library/svelte';
 import { ATTEMPT_LOG_KEY } from '../learning/drills/index.ts';
 import { resetSynth } from '../audio.ts';
 import { createFakeAudioContext } from '../audio/__mocks__/fake-audio-context.ts';
@@ -112,7 +111,9 @@ describe('practice-card — audio errors', () => {
 			state.play();
 			render(Harness, { state });
 
-			await expect.element(page.getByRole('alert')).toMatchTextContent(/Audio is unavailable/);
+			await waitFor(() =>
+				expect(screen.getByRole('alert')).toHaveTextContent(/Audio is unavailable/)
+			);
 			expect(state.phase).toBe('guessing');
 		} finally {
 			Object.defineProperty(window, 'AudioContext', {

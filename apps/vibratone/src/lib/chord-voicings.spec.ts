@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 import { findVoicings, type VoicingSearch } from './chord-voicings';
 
 const defaults: VoicingSearch = {

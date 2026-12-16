@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 import { ATTEMPT_LOG_KEY } from './learning/drills';
 import { resetSynth } from './audio';
 import { createFakeAudioContext } from './audio/__mocks__/fake-audio-context';
