@@ -41,9 +41,7 @@
 
 	{#snippet footer()}
 		<Dropdown id="score-reset-menu" placement="bottom-end">
-			<Dropdown.Trigger variant="ghost" size="xs">
-				Reset
-			</Dropdown.Trigger>
+			<Dropdown.Trigger variant="ghost" size="xs">Reset</Dropdown.Trigger>
 			<Dropdown.Menu>
 				<Dropdown.Item onclick={() => state.resetSession()}>Session</Dropdown.Item>
 				<Dropdown.Item onclick={() => state.resetAllTime()}>All time</Dropdown.Item>
