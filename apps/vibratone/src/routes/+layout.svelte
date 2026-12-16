@@ -6,7 +6,7 @@
 	import Button from '@lostgradient/cinder/button';
 	import Menu from 'lucide-svelte/icons/menu';
 	import '../app.css';
-	import favicon from '$lib/assets/favicon.svg';
+	import favicon from '../lib/assets/favicon.svg';
 	import { page } from '$app/state';
 
 	let { children } = $props();

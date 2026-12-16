@@ -9,8 +9,8 @@
 	import Card from '@lostgradient/cinder/card';
 	import Check from 'lucide-svelte/icons/check';
 	import Play from 'lucide-svelte/icons/play';
-	import { getPracticeState } from '$lib/state.svelte';
-	import { formatPitch, noteLabel } from '$lib/music';
+	import { getPracticeState } from '../state.svelte.ts';
+	import { formatPitch, noteLabel } from '../music.ts';
 
 	const practiceState = getPracticeState();
 

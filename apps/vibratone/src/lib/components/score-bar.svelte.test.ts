@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import Harness from './score-bar.test-harness.svelte';
-import { createPracticeState } from '$lib/state.svelte';
+import { createPracticeState } from '../state.svelte.ts';
 
 beforeEach(() => {
 	localStorage.clear();

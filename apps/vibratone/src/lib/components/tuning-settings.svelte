@@ -10,9 +10,9 @@
 		removeSavedTuning,
 		updateSavedTuning,
 		type SavedTuning
-	} from '$lib/tuning-storage';
-	import { parseTuning, TUNINGS } from '$lib/fretboard';
-	import { formatPitch } from '$lib/music';
+	} from '../tuning-storage.ts';
+	import { parseTuning, TUNINGS } from '../fretboard.ts';
+	import { formatPitch } from '../music.ts';
 
 	interface Props {
 		tuning: readonly number[];

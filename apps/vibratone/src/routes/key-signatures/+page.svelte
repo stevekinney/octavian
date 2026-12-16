@@ -3,8 +3,8 @@
 	import Button from '@lostgradient/cinder/button';
 	import Card from '@lostgradient/cinder/card';
 	import SegmentedControl, { Segment } from '@lostgradient/cinder/segmented-control';
-	import MusicNotation from '$lib/components/music-notation.svelte';
-	import type { Clef } from '$lib/notation';
+	import MusicNotation from '../../lib/components/music-notation.svelte';
+	import type { Clef } from '../../lib/notation.ts';
 
 	const signatures = [
 		{ key: 'Cb', label: 'C♭ major', count: -7 },

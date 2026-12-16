@@ -2,7 +2,7 @@
 	import Button from '@lostgradient/cinder/button';
 	import Popover from '@lostgradient/cinder/popover';
 	import Select from '@lostgradient/cinder/select';
-	import { noteLabel } from '$lib/music';
+	import { noteLabel } from '../music.ts';
 
 	interface Props {
 		midi: number;

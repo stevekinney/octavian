@@ -16,7 +16,7 @@
 		keyById,
 		noteLabel,
 		scalePitchClassSet
-	} from '$lib/music';
+	} from '../music.ts';
 
 	interface Props {
 		keyId: string;

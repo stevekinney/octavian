@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { setPracticeState, type PracticeState } from '$lib/state.svelte';
+	import { setPracticeState, type PracticeState } from '../state.svelte.ts';
 	import PianoKeyboard from './piano-keyboard.svelte';
 
 	/** Test-only wrapper that provides a practice-state instance via context. */

@@ -5,7 +5,6 @@
  * no schema migration: this is a new app with no prior data in the wild.
  */
 
-import { browser } from '$app/environment';
 import { isScore, type Score } from './scoring.ts';
 
 /** Storage keys, namespaced so they don't collide with other apps on the origin. */
@@ -70,7 +69,7 @@ export function removeKey(storage: Storage | null, key: string): void {
 
 /** The browser `localStorage`, or `null` on the server / when unavailable. */
 export function localStorageOrNull(): Storage | null {
-	if (!browser) return null;
+	if (typeof window === 'undefined') return null;
 	try {
 		return window.localStorage;
 	} catch {
@@ -80,7 +79,7 @@ export function localStorageOrNull(): Storage | null {
 
 /** The browser `sessionStorage`, or `null` on the server / when unavailable. */
 export function sessionStorageOrNull(): Storage | null {
-	if (!browser) return null;
+	if (typeof window === 'undefined') return null;
 	try {
 		return window.sessionStorage;
 	} catch {

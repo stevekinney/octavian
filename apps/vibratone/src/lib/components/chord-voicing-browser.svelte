@@ -12,7 +12,7 @@
 		VoicingRequest,
 		VoicingResponse,
 		VoicingSearch
-	} from '$lib/chord-voicings';
+	} from '../chord-voicings.ts';
 
 	let { tuning }: { tuning: readonly number[] } = $props();
 	let chordName = $state('C');

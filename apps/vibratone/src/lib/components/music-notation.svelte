@@ -6,7 +6,7 @@
 		NotationMeasure,
 		NotationNote,
 		NotationOptions
-	} from '$lib/notation';
+	} from '../notation.ts';
 
 	let {
 		clef = 'treble',

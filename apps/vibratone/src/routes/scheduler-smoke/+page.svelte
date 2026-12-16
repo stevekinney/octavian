@@ -5,9 +5,9 @@
 	import { onDestroy, onMount } from 'svelte';
 	import Play from 'lucide-svelte/icons/play';
 	import Square from 'lucide-svelte/icons/square';
-	import { getSynth } from '$lib/audio';
-	import { createScheduler, toScheduledEvents, type Scheduler } from '$lib/audio-scheduler';
-	import { pitchToFrequency, type Pitch } from '$lib/music';
+	import { getSynth } from '../../lib/audio.ts';
+	import { createScheduler, toScheduledEvents, type Scheduler } from '../../lib/audio-scheduler.ts';
+	import { pitchToFrequency, type Pitch } from '../../lib/music.ts';
 
 	type ActiveVoice = { gain: GainNode; sources: AudioScheduledSourceNode[] };
 

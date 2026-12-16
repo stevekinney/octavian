@@ -2,7 +2,7 @@
 	import Flame from 'lucide-svelte/icons/flame';
 	import Card from '@lostgradient/cinder/card';
 	import { Dropdown } from '@lostgradient/cinder/dropdown';
-	import { getPracticeState } from '$lib/state.svelte';
+	import { getPracticeState } from '../state.svelte.ts';
 
 	const state = getPracticeState();
 

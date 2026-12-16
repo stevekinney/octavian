@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
-import { ATTEMPT_LOG_KEY } from '$lib/learning/drills';
-import { resetSynth } from '$lib/audio';
-import { createFakeAudioContext } from '$lib/audio/__mocks__/fake-audio-context';
-import { createPracticeState } from '$lib/state.svelte';
+import { ATTEMPT_LOG_KEY } from '../learning/drills/index.ts';
+import { resetSynth } from '../audio.ts';
+import { createFakeAudioContext } from '../audio/__mocks__/fake-audio-context.ts';
+import { createPracticeState } from '../state.svelte.ts';
 import Harness from './practice-card.test-harness.svelte';
 
 const originalAudioContext = window.AudioContext;

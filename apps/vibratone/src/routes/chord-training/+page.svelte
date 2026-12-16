@@ -1,5 +1,5 @@
 <script lang="ts">
-	import ChordName from '$lib/components/chord-name.svelte';
+	import ChordName from '../../lib/components/chord-name.svelte';
 	import { onMount } from 'svelte';
 	import Button from '@lostgradient/cinder/button';
 	import Card from '@lostgradient/cinder/card';
@@ -7,8 +7,8 @@
 	import CheckboxGroup from '@lostgradient/cinder/checkbox-group';
 	import Select from '@lostgradient/cinder/select';
 	import Play from 'lucide-svelte/icons/play';
-	import { KEYS } from '$lib/music';
-	import { ChordAudio } from '$lib/chord-audio';
+	import { KEYS } from '../../lib/music.ts';
+	import { ChordAudio } from '../../lib/chord-audio.ts';
 	import {
 		CHORD_QUALITIES,
 		CHORD_TYPES,
@@ -22,7 +22,7 @@
 		type ChordInversion,
 		type ChordMode,
 		type ChordQuestion
-	} from '$lib/chord-training';
+	} from '../../lib/chord-training.ts';
 	import type { ChordQuality } from 'octavian';
 
 	const modeOptions = [

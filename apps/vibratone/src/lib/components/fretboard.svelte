@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { FretCount, FretPosition } from '$lib/fretboard';
-	import { formatPitch } from '$lib/music';
+	import type { FretCount, FretPosition } from '../fretboard.ts';
+	import { formatPitch } from '../music.ts';
 	import StringTuningControl from './string-tuning-control.svelte';
 
 	interface Props {

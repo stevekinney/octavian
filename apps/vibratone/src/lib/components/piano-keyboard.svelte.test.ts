@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import Harness from './piano-keyboard.test-harness.svelte';
-import { createPracticeState } from '$lib/state.svelte';
-import { keyById, noteLabel } from '$lib/music';
+import { createPracticeState } from '../state.svelte.ts';
+import { keyById, noteLabel } from '../music.ts';
 
 beforeEach(() => {
 	localStorage.clear();
