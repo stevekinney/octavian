@@ -85,6 +85,15 @@ describe('score-bar — reset', () => {
 		await expect.element(page.getByRole('menuitem', { name: 'All time' })).not.toBeInTheDocument();
 	});
 
+	it('draws the reset trigger as an extra-small ghost button', async () => {
+		const state = createPracticeState();
+		render(Harness, { state });
+
+		const trigger = page.getByRole('button', { name: 'Reset' });
+		await expect.element(trigger).toHaveClass('button-variant-ghost');
+		await expect.element(trigger).toHaveClass('button-size-extra-small');
+	});
+
 	it('reveals reset actions when the menu is opened', async () => {
 		const state = createPracticeState();
 		render(Harness, { state });

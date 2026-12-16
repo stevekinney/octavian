@@ -41,7 +41,7 @@
 
 	{#snippet footer()}
 		<Dropdown id="score-reset-menu" placement="bottom-end">
-			<Dropdown.Trigger class="cinder-button" data-cinder-variant="ghost" data-cinder-size="xs">
+			<Dropdown.Trigger variant="ghost" size="xs">
 				Reset
 			</Dropdown.Trigger>
 			<Dropdown.Menu>

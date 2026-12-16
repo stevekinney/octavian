@@ -163,7 +163,7 @@ for (const viewport of viewports) {
 		await expect(cNote).not.toBeChecked();
 		await expect(eligible.getByRole('checkbox', { checked: true })).toHaveCount(6);
 		await expect(reset).toBeVisible();
-		await expect(reset).toHaveAttribute('data-cinder-variant', 'secondary');
+		await expect(reset).toHaveClass(/(^|\s)button-variant-secondary(\s|$)/);
 		expect(
 			await page.locator('.octave-field').evaluate((element) => ({
 				top: element.getBoundingClientRect().top + window.scrollY,
