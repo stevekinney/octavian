@@ -173,7 +173,7 @@
 			}}
 		/>
 	</header>
-	<Card elevation="none">
+	<Card edge="border">
 		<Fretboard
 			{tuning}
 			{fretCount}
@@ -219,9 +219,9 @@
 		{#if current && mode === 'name'}
 			<div class="answers" role="group" aria-label="Name the highlighted note">
 				{#each pitchClasses.filter( (pitchClass) => eligible.includes(pitchClass) ) as pitchClass (pitchClass)}
-					<Button disabled={answered || !current} onclick={() => guess(pitchClass)}
-						>{label(pitchClass)}</Button
-					>
+					<Button disabled={answered || !current} onclick={() => guess(pitchClass)}>
+						{label(pitchClass)}
+					</Button>
 				{/each}
 			</div>
 		{/if}
@@ -235,12 +235,12 @@
 				</p>{/if}
 		</div>
 		{#snippet footer()}<div class="footer">
-				<span>{correct} of {total} correct</span><Button disabled={!answered} onclick={next}
-					>Next note</Button
-				>
+				<span>{correct} of {total} correct</span><Button disabled={!answered} onclick={next}>
+					Next note
+				</Button>
 			</div>{/snippet}
 	</Card>
-	<Card elevation="none">
+	<Card edge="border">
 		<div class="settings">
 			<NoteScope
 				idPrefix="fretboard-key"

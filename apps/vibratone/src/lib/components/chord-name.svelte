@@ -28,13 +28,15 @@
 
 <span class="chord-name" aria-label={name}>
 	{#if parts}
-		<span aria-hidden="true"
-			>{parts.prefix}<span class="root">{parts.root}</span>{#if parts.minor}<span class="minor"
-					>m</span
-				>{/if}{#if parts.extension}<sup>{parts.extension}</sup>{/if}{#if parts.bass}<span
-					class="bass">/{parts.bass}</span
-				>{/if}</span
-		>
+		<span aria-hidden="true">
+			{parts.prefix}<span class="root">{parts.root}</span>{#if parts.minor}<span class="minor">
+					m
+				</span>{/if}{#if parts.extension}<sup>{parts.extension}</sup>{/if}{#if parts.bass}<span
+					class="bass"
+				>
+					/{parts.bass}
+				</span>{/if}
+		</span>
 	{:else}{name}{/if}
 </span>
 

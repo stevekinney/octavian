@@ -91,8 +91,10 @@
 				size="sm"
 				class={matchesKey ? 'match-key concealed' : 'match-key'}
 				aria-label={`Reset notes to ${key.label}`}
-				onclick={onResetNotes}>Reset</Button
+				onclick={onResetNotes}
 			>
+				Reset
+			</Button>
 			<CheckboxGroup id={`${idPrefix}-eligible`} label="Eligible notes" disabled={!mounted}>
 				<div class="note-options">
 					{#each pitchClasses as pitchClass (pitchClass)}

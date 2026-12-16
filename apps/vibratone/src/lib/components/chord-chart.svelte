@@ -253,11 +253,13 @@
 									class="finger"
 									x={x(stringIndex)}
 									y={cellY(valueAt(stringIndex)! - startingFret) + fretGap / 2 + 4}
-									>{safeFingers[stringIndex]}</text
-								>{/if}
+								>
+									{safeFingers[stringIndex]}
+								</text>{/if}
 						{/if}
-						<text class="tuning" x={x(stringIndex)} y={bottom + 24}>{tuningLabel(stringIndex)}</text
-						>
+						<text class="tuning" x={x(stringIndex)} y={bottom + 24}>
+							{tuningLabel(stringIndex)}
+						</text>
 					{/each}
 					{#each barres as barre (barre.finger + '-' + barre.fret + '-' + barre.fromString)}
 						{@const y = barreY(barre.fret)}
@@ -271,8 +273,10 @@
 								class="barre-finger"
 								x={(x(barre.fromString) + x(barre.toString)) / 2}
 								{y}
-								dominant-baseline="central">{barre.finger}</text
-							>{/if}
+								dominant-baseline="central"
+							>
+								{barre.finger}
+							</text>{/if}
 					{/each}
 				</svg>
 				{#if onFretChange}
@@ -286,12 +290,13 @@
 								aria-pressed={valueAt(stringIndex) === 0}
 								disabled={!mounted}
 								onclick={() => toggleOpenMute(stringIndex)}
-								>{valueAt(stringIndex) === null
+							>
+								{valueAt(stringIndex) === null
 									? '×'
 									: valueAt(stringIndex) === 0
 										? '○'
-										: valueAt(stringIndex)}</button
-							>
+										: valueAt(stringIndex)}
+							</button>
 						{/each}
 					</div>
 				{/if}

@@ -12,7 +12,7 @@
 	}
 </script>
 
-<Card class="score-bar" padding="none" elevation="none">
+<Card class="score-bar" padding="none" edge="border">
 	<dl class="stats">
 		<div class="stat">
 			<dt class="stat-label">This session</dt>
@@ -41,9 +41,7 @@
 
 	{#snippet footer()}
 		<Dropdown id="score-reset-menu" placement="bottom-end">
-			<Dropdown.Trigger class="cinder-button" data-cinder-variant="ghost" data-cinder-size="xs"
-				>Reset</Dropdown.Trigger
-			>
+			<Dropdown.Trigger variant="ghost" size="xs">Reset</Dropdown.Trigger>
 			<Dropdown.Menu>
 				<Dropdown.Item onclick={() => state.resetSession()}>Session</Dropdown.Item>
 				<Dropdown.Item onclick={() => state.resetAllTime()}>All time</Dropdown.Item>
