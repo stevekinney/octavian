@@ -1,12 +1,12 @@
 import { defineConfig } from '@playwright/test';
 
 const productionServer = {
-	command: 'bun run build && bun run preview -- --host 127.0.0.1 --port 4173',
+	command: 'bun run build && bun run preview --ip 127.0.0.1 --port 4173',
 	port: 4173
 };
 
 const developmentServer = {
-	command: 'bun run dev -- --host 127.0.0.1 --port 4174',
+	command: 'bun run dev --ip 127.0.0.1 --port 4174',
 	port: 4174
 };
 

@@ -2,11 +2,13 @@
 
 - **Language**: TypeScript
 - **Package Manager**: bun
-- **Add-ons**: prettier, eslint, playwright, vitest, sveltekit-adapter, mcp
+- **Framework**: Velveteen (`@lostgradient/velveteen`), served as a Cloudflare Worker
+- **Tests**: `bun test` (happy-dom and Testing Library) and Playwright
+- **Add-ons**: prettier, eslint, mcp
 
 ---
 
-You are able to use the Svelte MCP server, where you have access to comprehensive Svelte 5 and SvelteKit documentation. Here's how to use the available tools effectively:
+You are able to use the Svelte MCP server, where you have access to comprehensive Svelte 5 and SvelteKit documentation. Vibratone runs on Velveteen, not SvelteKit, so use the Svelte sections; SvelteKit's routing conventions (`+page.svelte`, `+page.ts`, `+page.server.ts`) carry over, but its `$app/*` modules and configuration do not. Here's how to use the available tools effectively:
 
 ## Available Svelte MCP Tools:
 

@@ -7,9 +7,11 @@
 	import Menu from 'lucide-svelte/icons/menu';
 	import '../app.css';
 	import favicon from '../lib/assets/favicon.svg';
-	import { page } from '$app/state';
+	import { getNavigationState } from '@lostgradient/velveteen/navigation';
 
 	let { children } = $props();
+	const navigation = getNavigationState();
+	const pathname = $derived(new URL(navigation.page.payload.url, 'http://localhost').pathname);
 	let mobileMenuOpen = $state(false);
 	let mounted = $state(false);
 	onMount(() => {
@@ -34,27 +36,17 @@
 		</Button>
 	{/snippet}
 	{#snippet items({ variant })}
-		<NavigationItem href="/ear-training" {variant} active={page.url.pathname === '/ear-training'}>
+		<NavigationItem href="/ear-training" {variant} active={pathname === '/ear-training'}>
 			Ear training
 		</NavigationItem>
-		<NavigationItem
-			href="/key-signatures"
-			{variant}
-			active={page.url.pathname === '/key-signatures'}
-		>
+		<NavigationItem href="/key-signatures" {variant} active={pathname === '/key-signatures'}>
 			Key signatures
 		</NavigationItem>
-		<NavigationItem href="/fretboard" {variant} active={page.url.pathname === '/fretboard'}>
+		<NavigationItem href="/fretboard" {variant} active={pathname === '/fretboard'}>
 			Fretboard
 		</NavigationItem>
-		<NavigationItem href="/chords" {variant} active={page.url.pathname === '/chords'}>
-			Chords
-		</NavigationItem>
-		<NavigationItem
-			href="/chord-training"
-			{variant}
-			active={page.url.pathname === '/chord-training'}
-		>
+		<NavigationItem href="/chords" {variant} active={pathname === '/chords'}>Chords</NavigationItem>
+		<NavigationItem href="/chord-training" {variant} active={pathname === '/chord-training'}>
 			Chord training
 		</NavigationItem>
 	{/snippet}

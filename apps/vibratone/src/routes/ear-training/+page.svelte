@@ -1,8 +1,8 @@
 <script lang="ts">
 	import PracticeSession from '../../lib/components/practice-session.svelte';
-	import type { PageProps } from './$types';
+	import type { load } from './+page.ts';
 
-	let { data }: PageProps = $props();
+	let { data }: { data: ReturnType<typeof load> } = $props();
 </script>
 
 {#key data.seed}

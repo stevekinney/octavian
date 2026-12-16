@@ -1,0 +1,10 @@
+// The Worker `bun run dev` serves through `velveteen dev`. `bun run build` writes the deployable
+// configuration to `artifact/wrangler.json`, without the development-only routes.
+{
+	"name": "vibratone",
+	"main": "worker.ts",
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat"],
+	"assets": { "binding": "ASSETS" },
+	"vars": { "VIBRATONE_DEVELOPMENT_ROUTES": "true" }
+}
