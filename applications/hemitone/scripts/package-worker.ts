@@ -63,7 +63,10 @@ await writeFile(
 			main: 'worker/worker.js',
 			compatibility_date: '2026-12-01',
 			compatibility_flags: ['nodejs_compat'],
-			assets: { directory: 'public', binding: 'ASSETS' }
+			assets: { directory: 'public', binding: 'ASSETS' },
+			// Serve hemitone.app alone: browsers keep saved answers separately for each address.
+			workers_dev: false,
+			preview_urls: false
 		},
 		null,
 		'\t'

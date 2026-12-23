@@ -8,6 +8,7 @@
 		"check": "PATH=$(echo \"$PATH\" | sed -E 's#[^:]*/bun-node-[^:]*:##g') svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "bun run check --watch",
 		"clean": "rm -rf output artifact .wrangler coverage test-results",
+		"deploy": "wrangler deploy --no-bundle --config artifact/wrangler.json --domain hemitone.app",
 		"dev": "bun scripts/develop.ts",
 		"format": "prettier --write .",
 		"lint": "prettier --check . && oxlint",
