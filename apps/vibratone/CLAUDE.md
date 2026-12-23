@@ -4,7 +4,7 @@
 - **Package Manager**: bun
 - **Framework**: Velveteen (`@lostgradient/velveteen`), served as a Cloudflare Worker
 - **Tests**: `bun test` (happy-dom and Testing Library) and Playwright
-- **Add-ons**: prettier, eslint, mcp
+- **Add-ons**: prettier, oxlint, mcp
 
 ---
 
