@@ -36,6 +36,19 @@ The package opts into Octavian's `source` export condition. Imports from `octavi
 `packages/octavian/src` during local development, tests, and builds without changing the imports
 used by published npm consumers.
 
+## Deployment
+
+Every push to `main` deploys to [hemitone.app](https://hemitone.app) once all the other checks in
+`.github/workflows/ci.yaml` pass. The job builds the Worker, runs the `deploy` script, and confirms
+that the live site answers. It reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the
+repository's `production` environment, which only `main` can use.
+
+The domain is already connected to the Worker, so deploying leaves it alone. If hemitone.app is ever disconnected, someone signed in to Cloudflare can build and reconnect it with
+`bun run --cwd applications/hemitone deploy --domain hemitone.app`.
+
+To put an earlier version back, run
+`bun run --cwd applications/hemitone wrangler rollback --name hemitone`.
+
 ## Validation
 
 Run the application checks directly when iterating:

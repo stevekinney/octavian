@@ -157,3 +157,26 @@ jobs:
       - name: Runtime smoke (Bun)
         working-directory: packages/octavian/tests/fixtures/consumer
         run: bun consumer.mjs
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs:
+      [format, lint, typecheck, test, browser-tests, build, package-check, smoke-node, smoke-bun]
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://hemitone.app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with: { bun-version: '1.5.0' }
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+        working-directory: applications/hemitone
+      - run: bun run deploy
+        working-directory: applications/hemitone
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Confirm the live site answers
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors --output /dev/null https://hemitone.app/ear-training
