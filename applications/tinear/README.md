@@ -25,7 +25,7 @@ Run the application from the repository root:
 
 ```sh
 bun install --frozen-lockfile
-bun run --cwd apps/tinear dev
+bun run --cwd applications/tinear dev
 ```
 
 `dev` serves the Worker through `velveteen dev` and Wrangler, using `wrangler.jsonc`, which also
@@ -41,11 +41,11 @@ used by published npm consumers.
 Run the application checks directly when iterating:
 
 ```sh
-bun run --cwd apps/tinear lint
-bun run --cwd apps/tinear typecheck
-bun run --cwd apps/tinear test
-bun run --cwd apps/tinear test:e2e
-bun run --cwd apps/tinear build
+bun run --cwd applications/tinear lint
+bun run --cwd applications/tinear typecheck
+bun run --cwd applications/tinear test
+bun run --cwd applications/tinear test:e2e
+bun run --cwd applications/tinear build
 ```
 
 `test` runs two `bun test` lanes: `test:server` without a DOM, and `test:dom` for components and

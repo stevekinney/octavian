@@ -29,7 +29,7 @@ const libraryPackageChanged = await fileChangedBetween(
   newHead,
 );
 const applicationPackageChanged = await fileChangedBetween(
-  'apps/tinear/package.json',
+  'applications/tinear/package.json',
   prevHead,
   newHead,
 );
@@ -45,7 +45,7 @@ if (lockChanged) {
     await $`bun install`;
     success('Dependencies installed');
     const stat =
-      await $`git diff --stat ${prevHead}..${newHead} -- package.json apps/tinear/package.json packages/octavian/package.json bun.lock`.text();
+      await $`git diff --stat ${prevHead}..${newHead} -- package.json applications/tinear/package.json packages/octavian/package.json bun.lock`.text();
     await Bun.write(Bun.stdout, stat);
   } catch {
     warning('Failed to install dependencies — run bun install manually');
@@ -59,9 +59,9 @@ const configFiles = [
   'tsconfig.json',
   'bunfig.toml',
   'turbo.json',
-  'apps/tinear/svelte.config.js',
-  'apps/tinear/tsconfig.json',
-  'apps/tinear/vite.config.ts',
+  'applications/tinear/svelte.config.js',
+  'applications/tinear/tsconfig.json',
+  'applications/tinear/vite.config.ts',
   'packages/octavian/tsconfig.json',
   'packages/octavian/tsconfig.build.json',
   'packages/octavian/tsconfig.test.json',

@@ -6,7 +6,7 @@
   "author": "Steve Kinney <hello@stevekinney.net>",
   "type": "module",
   "workspaces": [
-    "apps/*",
+    "applications/*",
     "packages/*"
   ],
   "scripts": {
