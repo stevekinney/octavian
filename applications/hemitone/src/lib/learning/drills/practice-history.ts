@@ -121,6 +121,12 @@ export type SubjectShare = {
 	readonly percent: number;
 };
 
+/** Right answers out of a hundred, or `null` before the first one. */
+export function rightShare(answers: readonly AnswerRecord[]): number | null {
+	if (answers.length === 0) return null;
+	return Math.round((answers.filter((answer) => answer.correct).length / answers.length) * 100);
+}
+
 /** The share answered correctly for each subject that has been asked. */
 export function shareBySubject(answers: readonly AnswerRecord[]): Map<string, SubjectShare> {
 	const shares = new Map<string, SubjectShare>();

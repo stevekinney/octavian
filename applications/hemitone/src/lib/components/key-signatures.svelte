@@ -50,7 +50,6 @@
 	let clef = $state<StaffClef>('treble');
 	let deck = $state.raw<readonly KeySignatureCard[]>(focused.length ? focused : KEY_CARDS);
 	let deals = $state(0);
-	let peeking = $state(false);
 	let settingsOpen = $state(false);
 	let settingsButton = $state<HTMLButtonElement | null>(null);
 	let cardElement = $state<HTMLElement>();
@@ -65,7 +64,6 @@
 		advanceAfter: ADVANCE_AFTER,
 		onask: () => {
 			deals += 1;
-			peeking = false;
 			sound.stop();
 		},
 		onanswer: ({ question, answer, correct }, responseTime) => {
@@ -81,7 +79,6 @@
 			});
 		},
 		onfinish: (answers) => {
-			peeking = false;
 			sound.stop();
 			if (answers.length === 0) return;
 			saveSet({
@@ -101,7 +98,7 @@
 	const question = $derived(session.question);
 	const answered = $derived(session.phase === 'right' || session.phase === 'missed');
 	const guessed = $derived(session.answer === null ? null : cardFor(session.answer));
-	const turned = $derived((answered || session.phase === 'done') && !peeking);
+	const turned = $derived(answered || session.phase === 'done');
 	const missedCards = $derived(
 		KEY_CARDS.filter((card) =>
 			session.answers.some((entry) => !entry.correct && entry.question.id === card.id)
@@ -148,6 +145,11 @@
 		deck = shuffle(cards, random);
 		session.start();
 	}
+	/** Shuffled again, so the cards already seen do not come back in the same order. */
+	function restart(cards: readonly KeySignatureCard[]) {
+		deal(cards);
+		cardElement?.focus({ preventScroll: true });
+	}
 	function play(card: KeySignatureCard) {
 		sound.play({ instrument: 'mallet', notes: majorScale(card).map((note) => [note]), step: 0.16 });
 	}
@@ -185,6 +187,10 @@
 		unit="card"
 		bind:settingsButton
 		onopen={() => (settingsOpen = true)}
+		onrestart={() => restart(deck)}
+		back={deck.length < KEY_CARDS.length && session.phase !== 'done'
+			? { label: 'Back to all 15 keys', onclick: () => restart(KEY_CARDS) }
+			: null}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
@@ -203,22 +209,7 @@
 								label={staffLabel(question, false)}
 							/>
 						</div>
-						{#if peeking}
-							<Button
-								variant="primary"
-								size="lg"
-								class="squash"
-								onclick={() => (peeking = false)}
-								{@attach (node: HTMLElement) => {
-									const timer = setTimeout(() => node.focus({ preventScroll: true }), TURNED);
-									return () => clearTimeout(timer);
-								}}
-							>
-								Flip back to the answer
-							</Button>
-						{:else}
-							<p class="ask">Which major key is this?</p>
-						{/if}
+						<p class="ask">Which major key is this?</p>
 					{/if}
 				</div>
 				<div class="screen side back" aria-hidden={!turned} inert={!turned}>
@@ -243,28 +234,17 @@
 									onplay={() => play(guessed)}
 								/>
 							{/if}
-							<p class="clue narrow-only">{signatureClue(question)}</p>
 							{#if session.phase === 'missed'}
 								<div class="actions">
-									{#key peeking}
-										<NextButton
-											label={session.isLastAnswer ? 'See your score' : 'Next card'}
-											focusAfter={TURNED}
-											onclick={next}
-										/>
-									{/key}
-									<Button
-										variant="secondary"
-										size="lg"
-										class="squash"
-										onclick={() => (peeking = true)}
-									>
-										Flip the card
-									</Button>
+									<NextButton
+										label={session.isLastAnswer ? 'See your score' : 'Next card'}
+										focusAfter={TURNED}
+										onclick={next}
+									/>
 								</div>
 							{/if}
 						</div>
-						<div class="reading wide-only">
+						<div class="reading">
 							<SignatureStaff
 								clef={question.clef}
 								count={question.count}
@@ -324,7 +304,12 @@
 			</div>
 		{/each}
 	</div>
-	{#if hint}<p class="hint">{hint}</p>{/if}
+	{#if hint}<p
+			class={['hint', { problem: sound.message }]}
+			role={sound.message ? 'status' : undefined}
+		>
+			{hint}
+		</p>{/if}
 </main>
 
 <SettingsDrawer
@@ -348,6 +333,8 @@
 		min-height: 372px;
 		margin-bottom: 14px;
 		perspective: 3600px;
+	}
+	.table:not(:focus-visible) {
 		outline: none;
 	}
 	.under {
@@ -425,10 +412,6 @@
 		font-size: 1.0625rem;
 		line-height: 1.47;
 	}
-	.words .clue {
-		margin: 0;
-		font-size: 1rem;
-	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
@@ -452,8 +435,35 @@
 		.back {
 			padding: 20px;
 		}
+		/* The names keep their width, and the staff takes what is left. */
+		.words {
+			flex: none;
+		}
 		.row {
 			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+	/* Short while it asks, so the keys show on a phone. It grows when it turns over. */
+	@media (max-width: 640px) {
+		.table {
+			min-height: 240px;
+		}
+		.back {
+			flex-direction: column;
+			align-items: stretch;
+			justify-content: space-between;
+			gap: 12px;
+		}
+		.reading {
+			flex: none;
+		}
+		.reading :global(svg) {
+			display: block;
+			max-width: 340px;
+		}
+		.clue {
+			margin: 0;
+			font-size: 1rem;
 		}
 	}
 	@media (prefers-reduced-motion: no-preference) {

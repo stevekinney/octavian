@@ -4,6 +4,7 @@ import {
 	VIEWPORTS,
 	closeSettings,
 	expectNoSidewaysScroll,
+	expectRestart,
 	openSettings,
 	savedAnswers,
 	verdict
@@ -50,6 +51,8 @@ test('naming the marked note: right moves on, wrong marks both places and waits'
 	await expect(page.getByRole('button', { name: 'Next note' })).toBeFocused();
 	await page.keyboard.press('Enter');
 	await expect(verdict(page)).toBeHidden();
+	await expect(page.getByRole('region', { name: 'Question' })).toBeFocused();
+	await expect(noteButton(page, 1)).toHaveAttribute('aria-keyshortcuts', 'Shift+C');
 });
 
 test('finding a note takes it in any octave and then shows every place', async ({ page }) => {
@@ -63,6 +66,19 @@ test('finding a note takes it in any octave and then shows every place', async (
 	await fret(page, 6, 1).click();
 	await expect(verdict(page)).toHaveText('Not quite');
 	await expect(marks(page, 'guess')).toHaveCount(1);
+});
+
+test('a set can be restarted, and the usual notes survive a change of exercise', async ({
+	page
+}) => {
+	await page.goto('/fretboard?exercise=find&seed=browser&focus=4');
+	await fret(page, 6, 1).click();
+	await expect(verdict(page)).toHaveText('Not quite');
+	await expectRestart(page, 'fretboard', 'Question 1 of 20');
+	await page.getByRole('link', { name: 'Name the note' }).click();
+	await expect(page.locator('button.settings')).toContainText('Notes you mixed up');
+	await page.getByRole('button', { name: 'Back to usual notes' }).click();
+	await expect(page.locator('button.settings')).toContainText('Chromatic');
 });
 
 test('on a phone, a miss shows the guess and every place at once', async ({ page }) => {

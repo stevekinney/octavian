@@ -7,10 +7,10 @@ import {
 	changeFret,
 	describeShape,
 	filterLabels,
+	filterSummary,
 	firstVisibleFret,
 	otherNames,
-	readChordName,
-	tuningFilterLabel
+	readChordName
 } from './chord-finder.ts';
 import { findVoicings } from './chord-voicings.ts';
 
@@ -68,14 +68,15 @@ describe('names', () => {
 		).toMatchObject({ bass: 'B♭ in the bass', shape: 'No barres or muted strings' });
 	});
 
-	it('says which tuning it is', () => {
-		const saved = [{ name: 'Porch', notes: [40] }];
-		expect([
-			tuningFilterLabel(STANDARD),
-			tuningFilterLabel([28, 33, 38, 43]),
-			tuningFilterLabel([40]),
-			tuningFilterLabel([40], saved)
-		]).toEqual(['Standard tuning', 'Bass tuning', 'Custom tuning', 'Porch']);
+	it('sums up only the filters that were changed', () => {
+		const chord = readChordName('C')!.chord;
+		expect(filterSummary(DEFAULT_FILTERS, chord)).toBe('');
+		expect(
+			filterSummary(
+				{ ...DEFAULT_FILTERS, bassPitchClass: 4, maxFretSpan: 4, allowBarres: false },
+				chord
+			)
+		).toBe('E in the bass, span of 4, no barres');
 	});
 });
 

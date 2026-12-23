@@ -15,8 +15,11 @@
 		size = 56,
 		element = $bindable(null),
 		class: className,
+		onclick,
 		...rest
 	}: Props = $props();
+	/** Counts presses. Each one rings the button, so it answers even with the sound off. */
+	let presses = $state(0);
 </script>
 
 <button
@@ -26,12 +29,21 @@
 	class={['play squash', tone, className]}
 	style:--size={`${size}px`}
 	aria-label={label}
+	onclick={(event) => {
+		presses += 1;
+		onclick?.(event);
+	}}
 >
+	{#key presses}
+		{#if presses > 0}<span class="ring"></span>{/if}
+	{/key}
 	<PlayTriangle width={tone === 'list' ? '36%' : '38%'} />
 </button>
 
 <style>
 	.play {
+		position: relative;
+		--ring: var(--ink);
 		flex: none;
 		width: var(--size);
 		height: var(--size);
@@ -43,7 +55,37 @@
 		color: var(--black);
 		cursor: pointer;
 	}
+	.ring {
+		position: absolute;
+		inset: -3px;
+		border: 3px solid var(--ring);
+		border-radius: 50%;
+		opacity: 0;
+		pointer-events: none;
+		animation: fade 0.7s 2 ease-out;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.ring {
+			animation-name: ring;
+		}
+	}
+	@keyframes fade {
+		from {
+			opacity: 1;
+		}
+	}
+	@keyframes ring {
+		from {
+			opacity: 1;
+			scale: 1;
+		}
+		to {
+			opacity: 0;
+			scale: 1.45;
+		}
+	}
 	.note {
+		--ring: var(--dot);
 		background: var(--dot);
 	}
 	.guess {

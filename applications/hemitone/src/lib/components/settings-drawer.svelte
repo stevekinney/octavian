@@ -6,14 +6,22 @@
 	interface Props {
 		open: boolean;
 		note: string;
+		title?: string;
 		triggerRef: HTMLElement | null;
 		size?: 'md' | 'lg';
 		children: Snippet;
 	}
-	let { open = $bindable(), note, triggerRef, size = 'md', children: fields }: Props = $props();
+	let {
+		open = $bindable(),
+		note,
+		title = 'Practice settings',
+		triggerRef,
+		size = 'md',
+		children: fields
+	}: Props = $props();
 </script>
 
-<Drawer bind:open {size} {triggerRef} title="Practice settings" closeIconLabel="Close settings">
+<Drawer bind:open {size} {triggerRef} {title} closeIconLabel="Close settings">
 	<div class="fields">{@render fields()}</div>
 	{#snippet footer()}
 		<div class="footer">
