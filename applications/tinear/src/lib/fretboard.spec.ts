@@ -4,8 +4,12 @@ import {
 	allPositions,
 	eligiblePositions,
 	notationKey,
-	parseTuning,
-	pickPosition
+	pickPosition,
+	tuningClef,
+	tuningName,
+	tuningSpelling,
+	usualTuning,
+	withLowerString
 } from './fretboard.ts';
 
 describe('fretboard model', () => {
@@ -19,7 +23,8 @@ describe('fretboard model', () => {
 			{ id: 'openD', label: 'Open D', notes: [38, 45, 50, 54, 57, 62] },
 			{ id: 'openE', label: 'Open E', notes: [40, 47, 52, 56, 59, 64] },
 			{ id: 'DADGAD', label: 'DADGAD', notes: [38, 45, 50, 55, 57, 62] },
-			{ id: 'openG', label: 'Open G', notes: [38, 43, 50, 55, 59, 62] }
+			{ id: 'openG', label: 'Open G', notes: [38, 43, 50, 55, 59, 62] },
+			{ id: 'bass', label: 'Bass', notes: [28, 33, 38, 43] }
 		]);
 	});
 
@@ -86,13 +91,37 @@ describe('fretboard model', () => {
 		expect(pickPosition([], () => 0)).toBeNull();
 	});
 
-	it('parses and validates custom scientific-pitch tunings', () => {
-		expect(parseTuning('E2 A2 D3 G3 B3 E4')).toEqual([40, 45, 50, 55, 59, 64]);
-		expect(parseTuning('C#2 D♭2')).toEqual([37, 37]);
-		expect(parseTuning('E2')).toBeNull();
-		expect(parseTuning('E2 A2 H2')).toBeNull();
-		expect(parseTuning('E2 A2 D3 G3 B3 E4 F5 G6 A7')).toBeNull();
-		expect(parseTuning('C-2 D2')).toBeNull();
+	it('names a tuning by its preset, then by what it was saved as', () => {
+		const saved = [{ name: 'Porch', notes: [36, 45, 50] }];
+		expect(tuningName([28, 33, 38, 43])).toBe('Bass');
+		expect(tuningName([36, 45, 50], saved)).toBe('Porch');
+		expect(tuningName([36, 45, 51], saved)).toBe('Custom');
+	});
+
+	it('spells a half step down with flats and other altered strings with sharps', () => {
+		expect(tuningSpelling([39, 44, 49, 54, 58, 63])).toBe('flat');
+		expect(tuningSpelling([37, 45, 50, 55, 59, 64])).toBe('sharp');
+	});
+
+	it('knows the usual tuning for four to eight strings', () => {
+		expect([2, 3, 4, 5, 6, 7, 8, 9].map((count) => usualTuning(count)?.length)).toEqual([
+			undefined,
+			undefined,
+			4,
+			5,
+			6,
+			7,
+			8,
+			undefined
+		]);
+		expect(withLowerString([28, 33, 38, 43])).toEqual([...usualTuning(5)!]);
+		expect(withLowerString([23, 28])).toEqual([21, 23, 28]);
+	});
+
+	it('writes basses in bass clef', () => {
+		expect(
+			TUNINGS.filter((preset) => tuningClef(preset.notes) === 'bass').map(({ id }) => id)
+		).toEqual(['bass']);
 	});
 
 	it('spells notation with key-aware accidentals and correct octaves', () => {

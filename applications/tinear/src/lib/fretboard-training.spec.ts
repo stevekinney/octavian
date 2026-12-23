@@ -67,6 +67,11 @@ describe('settings', () => {
 				false
 			)
 		).toBe('E♭ major, fret 5, 4 strings, octave 3');
+		const all = 'Chromatic, frets 0 to 12, all strings';
+		expect(fretboardSummary({ ...settings, tuning: [28, 33, 38, 43] }, false)).toBe(`${all}, Bass`);
+		expect(fretboardSummary({ ...settings, tuning: [28, 33] }, false)).toBe(
+			`${all}, custom tuning`
+		);
 	});
 
 	it('keeps choices that still fit a new neck', () => {
@@ -74,8 +79,25 @@ describe('settings', () => {
 			{ ...settings, fretCount: 24, frets: [3, 24], strings: [0, 5], octaves: [2, 6] },
 			{ tuning: [40, 45, 50, 55], fretCount: 21 }
 		);
-		expect(next).toMatchObject({ frets: [3, 21], strings: [0], octaves: [2] });
+		expect(next).toMatchObject({ frets: [3, 21], strings: [3], octaves: [2] });
 		expect(neckOctaves(next)).toEqual([2, 3, 4, 5]);
+	});
+
+	it('follows the chosen strings when one is added or removed at the low end', () => {
+		const tuning = [40, 45, 50, 55, 59, 64];
+		const chosen = { ...settings, tuning, strings: [0, 5] };
+		expect(withNeck(chosen, { tuning: [35, ...tuning] }).strings).toEqual([0, 1, 6]);
+		expect(withNeck(chosen, { tuning: tuning.slice(1) }).strings).toEqual([4]);
+		expect(withNeck(chosen, { tuning: [38, ...tuning.slice(1)] }).strings).toEqual([0, 5]);
+	});
+
+	it('goes back to all when a new neck has none of what was chosen', () => {
+		const next = withNeck(
+			{ ...settings, strings: [0], octaves: [6] },
+			{ tuning: [28, 33, 38, 43] }
+		);
+		expect(next).toMatchObject({ strings: null, octaves: null });
+		expect(withNeck({ ...settings, strings: [] }, { tuning: [28, 33] }).strings).toEqual([]);
 	});
 
 	it('remembers a full selection as all', () => {

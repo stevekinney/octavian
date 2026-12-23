@@ -3,7 +3,7 @@
 import { Chord, type GuitarBarre, type IdentifiedChord } from 'octavian';
 import type { ChordShape, VoicingSearch } from './chord-voicings.ts';
 import { printedName } from './chord-comparison.ts';
-import { TUNINGS } from './fretboard.ts';
+import { tuningName, tuningSpelling } from './fretboard.ts';
 import { midiLabel, pitchClassName, spokenName } from './music.ts';
 
 /** What is on the neck. Fingers and barres are only known for a shape the search produced. */
@@ -90,9 +90,10 @@ export function describeShape(
 	frets: readonly (number | null)[],
 	tuning: readonly number[]
 ): string {
+	const spelling = tuningSpelling(tuning);
 	return frets
 		.map((fret, index) => {
-			const name = spokenName(midiLabel(tuning[index]!));
+			const name = spokenName(midiLabel(tuning[index]!, spelling));
 			return `${name} ${fret === null ? 'muted' : fret === 0 ? 'open' : `fret ${fret}`}`;
 		})
 		.join(', ');
@@ -142,10 +143,13 @@ export function shapeOnNeck({ frets, fingers, barres }: ChordShape): NeckShape {
 	return { frets, fingers, barres };
 }
 
-export function tuningName(tuning: readonly number[]): string {
-	const preset = TUNINGS.find((entry) => sameFrets(entry.notes, tuning));
-	if (!preset) return 'Custom tuning';
-	return preset.id === 'standard' ? 'Standard tuning' : preset.label;
+/** What the tuning filter says. A saved tuning goes by its own name. */
+export function tuningFilterLabel(
+	tuning: readonly number[],
+	saved: readonly { readonly name: string; readonly notes: readonly number[] }[] = []
+): string {
+	const name = tuningName(tuning, saved);
+	return name === tuningName(tuning) ? `${name} tuning` : name;
 }
 
 /** What each filter button says: its current value, in words. */

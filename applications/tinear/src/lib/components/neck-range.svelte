@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Checkbox from '@lostgradient/cinder/checkbox';
+	import { tuningSpelling } from '../fretboard.ts';
 	import { midiLabel } from '../music.ts';
 
 	interface Props {
@@ -16,6 +18,7 @@
 	let dragging = $state<number | null>(null);
 	/** Highest string first, as the neck is drawn. */
 	const rows = $derived(tuning.map((midi, index) => ({ midi, index })).toReversed());
+	const spelling = $derived(tuningSpelling(tuning));
 	const height = $derived(rows.length * ROW - 2);
 	const markers = $derived(
 		[3, 5, 7, 9, 12, 15, 17, 19, 21, 24].filter((fret) => fret <= fretCount)
@@ -60,19 +63,18 @@
 	<div class="neck">
 		<div class="strings" role="group" aria-label="Strings">
 			{#each rows as { midi, index } (index)}
-				<button
-					type="button"
-					aria-pressed={strings.includes(index)}
-					aria-label={`String ${tuning.length - index}, ${midiLabel(midi)}`}
-					onclick={() =>
+				<Checkbox
+					id={`neck-string-${tuning.length - index}`}
+					label={midiLabel(midi, spelling)}
+					aria-label={`String ${tuning.length - index}, ${midiLabel(midi, spelling)}`}
+					checked={strings.includes(index)}
+					onValueChange={(on: boolean) =>
 						onstrings(
-							strings.includes(index)
-								? strings.filter((entry) => entry !== index)
-								: [...strings, index].toSorted((a, b) => a - b)
+							on
+								? [...strings, index].toSorted((a, b) => a - b)
+								: strings.filter((entry) => entry !== index)
 						)}
-				>
-					{midiLabel(midi)}
-				</button>
+				/>
 			{/each}
 		</div>
 		<div class="track" style:height={`${height}px`} bind:this={track}>
@@ -129,7 +131,7 @@
 			{/each}
 		</div>
 	</div>
-	<p>Drag either handle to set the frets. Turn strings on and off at the left.</p>
+	<p>Drag either handle to set the frets. Untick a string to leave it out.</p>
 </div>
 
 <style>
@@ -148,21 +150,9 @@
 		flex-direction: column;
 		gap: 2px;
 	}
-	button {
-		width: 48px;
+	.strings :global(.cinder-checkbox-field) {
 		height: 44px;
-		padding: 0;
-		border: 1px solid var(--control);
-		border-radius: 9px;
-		background: var(--face);
-		color: var(--ink);
-		font: 600 0.9375rem/1.333 var(--sans);
-		cursor: pointer;
-	}
-	button[aria-pressed='true'] {
-		border-color: var(--ink);
-		background: var(--ink);
-		color: var(--paper);
+		align-content: center;
 	}
 	.track {
 		position: relative;

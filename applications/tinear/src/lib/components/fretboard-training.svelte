@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import type { FretCount, FretPosition } from '../fretboard.ts';
-	import { notationKey, pickPosition } from '../fretboard.ts';
+	import { notationKey, pickPosition, tuningClef, tuningSpelling } from '../fretboard.ts';
 	import {
 		EXERCISES,
 		allOrSome,
@@ -35,6 +35,8 @@
 		isPageShortcut,
 		noteForKey
 	} from '../practice-scope.ts';
+	import { STRUM_STEP } from '../audio.ts';
+	import { SavedTunings } from '../saved-tunings.svelte.ts';
 	import { SoundPlayer } from '../sound-player.svelte.ts';
 	import AdvanceTimer from './advance-timer.svelte';
 	import ChoiceGroup from './choice-group.svelte';
@@ -65,6 +67,7 @@
 	const ADVANCE_AFTER = 1600;
 	const random = untrack(() => randomFrom(seed));
 	const sound = new SoundPlayer();
+	const saved = new SavedTunings();
 
 	let mixed = $state(false);
 	let mounted = $state(false);
@@ -119,7 +122,7 @@
 	const shown = $derived(session.phase === 'idle' || !question ? settings : question.settings);
 	const key = $derived(keyById(shown.keyId));
 	const spelling = $derived(key.spelling === 'flat' ? 'flat' : 'sharp');
-	const summary = $derived(fretboardSummary(settings, mixed));
+	const summary = $derived(fretboardSummary(settings, mixed, saved.items));
 	const places = $derived(
 		question ? positionsInRange(question.settings, [question.position.midi % 12]) : []
 	);
@@ -174,6 +177,7 @@
 	onMount(() => {
 		const notes = focusPitchClasses(focus);
 		if (notes.length) practiceOnly(notes);
+		saved.load();
 		mounted = true;
 		session.start();
 		return () => {
@@ -206,7 +210,7 @@
 		// The letter is enough unless another string shares it, as the two E strings do.
 		const pitch = shown.tuning[stringIndex]!;
 		const shared = shown.tuning.filter((open) => open % 12 === pitch % 12).length > 1;
-		const name = midiLabel(pitch, 'sharp');
+		const name = midiLabel(pitch, tuningSpelling(shown.tuning));
 		return `${shared ? name : name.replace(/-?\d+$/, '')} string`;
 	}
 	function pressFret(position: FretPosition) {
@@ -344,7 +348,7 @@
 							<p class="ask">Find this note</p>
 							<div class="notation">
 								<MusicNotation
-									clef="treble"
+									clef={tuningClef(question.settings.tuning)}
 									keySignature={key.signature}
 									ariaLabel={`The note to find: ${spokenName(midiLabel(question.position.midi, spelling))}`}
 									notes={[
@@ -401,6 +405,21 @@
 	note={empty ? emptyMessage : 'Changes start with the next question.'}
 	triggerRef={settingsButton}
 >
+	<TuningSettings
+		id="fretboard-tuning"
+		strings
+		tuning={settings.tuning}
+		{saved}
+		onchange={(tuning, heard) => {
+			settings = withNeck(settings, { tuning });
+			if (heard.length)
+				sound.play({
+					instrument: 'string',
+					notes: heard.map((midi) => [midi]),
+					step: STRUM_STEP
+				});
+		}}
+	/>
 	<NeckRange
 		tuning={settings.tuning}
 		fretCount={settings.fretCount}
@@ -422,22 +441,16 @@
 		values={settings.octaves ?? octaves}
 		onchange={(next) => change({ octaves: allOrSome(next, octaves.length) })}
 	/>
-	<div class="instrument">
-		<TuningSettings
-			tuning={settings.tuning}
-			onTuningChange={(tuning) => (settings = withNeck(settings, { tuning }))}
-		/>
-		<ChoiceGroup
-			id="fretboard-frets"
-			label="Frets on the neck"
-			options={([21, 22, 24] as FretCount[]).map((count) => ({
-				value: count,
-				label: String(count)
-			}))}
-			value={settings.fretCount}
-			onchange={(fretCount) => (settings = withNeck(settings, { fretCount }))}
-		/>
-	</div>
+	<ChoiceGroup
+		id="fretboard-frets"
+		label="Frets on the neck"
+		options={([21, 22, 24] as FretCount[]).map((count) => ({
+			value: count,
+			label: String(count)
+		}))}
+		value={settings.fretCount}
+		onchange={(fretCount) => (settings = withNeck(settings, { fretCount }))}
+	/>
 	<ChoiceGroup
 		id="fretboard-set-length"
 		label="Questions in a set"
@@ -502,12 +515,6 @@
 		padding: 24px 28px;
 		display: flex;
 	}
-	.instrument {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		align-items: start;
-		gap: 12px;
-	}
 	@media (max-width: 520px) {
 		.below {
 			padding: 16px;
@@ -515,6 +522,12 @@
 			align-items: stretch;
 			justify-content: flex-start;
 			gap: 14px;
+		}
+		/* Auto margins would shrink the staff to nothing in a column. */
+		.notation {
+			flex: none;
+			box-sizing: border-box;
+			width: 100%;
 		}
 		.pair {
 			gap: 14px;
@@ -540,9 +553,6 @@
 		.finished {
 			min-height: 300px;
 			padding: 20px;
-		}
-		.instrument {
-			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

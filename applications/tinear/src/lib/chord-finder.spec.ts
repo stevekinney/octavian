@@ -10,7 +10,7 @@ import {
 	firstVisibleFret,
 	otherNames,
 	readChordName,
-	tuningName
+	tuningFilterLabel
 } from './chord-finder.ts';
 import { findVoicings } from './chord-voicings.ts';
 
@@ -68,12 +68,14 @@ describe('names', () => {
 		).toMatchObject({ bass: 'B♭ in the bass', shape: 'No barres or muted strings' });
 	});
 
-	it('names a tuning', () => {
-		expect([tuningName(STANDARD), tuningName([38, 45, 50, 55, 59, 64]), tuningName([40])]).toEqual([
-			'Standard tuning',
-			'Drop D',
-			'Custom tuning'
-		]);
+	it('says which tuning it is', () => {
+		const saved = [{ name: 'Porch', notes: [40] }];
+		expect([
+			tuningFilterLabel(STANDARD),
+			tuningFilterLabel([28, 33, 38, 43]),
+			tuningFilterLabel([40]),
+			tuningFilterLabel([40], saved)
+		]).toEqual(['Standard tuning', 'Bass tuning', 'Custom tuning', 'Porch']);
 	});
 });
 

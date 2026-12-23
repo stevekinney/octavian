@@ -119,7 +119,8 @@ body {
 .cinder-button {
 	font-weight: 600;
 }
-.cinder-select {
+.cinder-select,
+.cinder-input {
 	min-height: 44px;
 }
 .cinder-select-field__label {

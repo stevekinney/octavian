@@ -20,12 +20,14 @@
 		sameFrets,
 		shapeNotes,
 		shapeOnNeck,
-		tuningName,
+		tuningFilterLabel,
 		type NeckShape,
 		type ShapeFilters
 	} from '../chord-finder.ts';
 	import type { ChordShape } from '../chord-voicings.ts';
+	import { STANDARD_TUNING, sameTuning } from '../fretboard.ts';
 	import { midiLabel } from '../music.ts';
+	import { SavedTunings } from '../saved-tunings.svelte.ts';
 	import { countOf } from '../practice-scope.ts';
 	import { ShapeSearch } from '../shape-search.svelte.ts';
 	import { SoundPlayer } from '../sound-player.svelte.ts';
@@ -35,14 +37,13 @@
 	import PlayButton from './play-button.svelte';
 	import TuningSettings from './tuning-settings.svelte';
 
-	const STANDARD = [40, 45, 50, 55, 59, 64];
 	const FRET_OPTIONS = Array.from({ length: 25 }, (_, fret) => ({
 		value: String(fret),
 		label: String(fret)
 	}));
 
 	let text = $state('C');
-	let tuning = $state.raw<readonly number[]>(STANDARD);
+	let tuning = $state.raw<readonly number[]>(STANDARD_TUNING);
 	let filters = $state.raw<ShapeFilters>(DEFAULT_FILTERS);
 	let neck = $state.raw<NeckShape>({
 		frets: [null, 3, 2, 0, 1, 0],
@@ -54,6 +55,7 @@
 	let strummed = $state<{ from: 'neck' | number; count: number }>({ from: 'neck', count: 0 });
 	const finder = new ShapeSearch();
 	const sound = new SoundPlayer();
+	const saved = new SavedTunings();
 
 	const reading = $derived(readChordName(text));
 	/** A bass note chosen for one chord means nothing for a chord without it. */
@@ -114,6 +116,7 @@
 		return () => clearTimeout(timer);
 	});
 	onMount(() => {
+		saved.load();
 		mounted = true;
 		return () => {
 			finder.stop();
@@ -144,22 +147,24 @@
 			text = printedName(found[0]?.name ?? '');
 	}
 	function changeTuning(next: readonly number[]) {
-		if (sameFrets(next, tuning)) return;
+		if (sameTuning(next, tuning)) return;
+		// The shape stays until one for the new tuning is found, unless it has the wrong strings.
+		if (next.length !== tuning.length) {
+			neck = { frets: next.map(() => null), fingers: [], barres: [] };
+			startingFret = 1;
+		}
 		tuning = [...next];
-		neck = { frets: next.map(() => null), fingers: [], barres: [] };
-		startingFret = 1;
 		placeFirst = true;
 	}
 	function filter(next: Partial<ShapeFilters>) {
 		filters = { ...filters, ...next };
 	}
+	function playStrings(midi: readonly number[]) {
+		sound.play({ instrument: 'string', notes: midi.map((note) => [note]), step: STRUM_STEP });
+	}
 	function strum(from: 'neck' | number, midi: readonly number[]) {
 		if (midi.length === 0) return;
-		sound.play({
-			instrument: 'string',
-			notes: midi.map((note) => [note]),
-			step: STRUM_STEP
-		});
+		playStrings(midi);
 		strummed = { from, count: strummed.count + 1 };
 	}
 </script>
@@ -181,6 +186,8 @@
 					label={`The shape on the neck: ${describeShape(neck.frets, tuning)}`}
 					onFretChange={(index, fret) => edit(changeFret(neck, index, fret))}
 					onBarreChange={(barre) => edit(addBarre(neck, barre))}
+					onTuningChange={changeTuning}
+					onStringPlay={(midi) => playStrings([midi])}
 				/>
 			</div>
 		</div>
@@ -231,7 +238,8 @@
 			</div>
 			<p>
 				Type a name to see its shapes, or tap the neck to find out what you are playing. Each one
-				updates the other.
+				updates the other. Retune a string and the chord stays put. The shapes change to fit the new
+				tuning.
 			</p>
 		</div>
 	</section>
@@ -347,11 +355,19 @@
 					<p>Players often leave out the fifth, or the root when a bass player has it.</p>
 				</FilterButton>
 				<FilterButton
-					value={tuningName(tuning)}
+					value={tuningFilterLabel(tuning, saved.items)}
 					label="Tuning"
-					changed={!sameFrets(tuning, STANDARD)}
+					changed={!sameTuning(tuning, STANDARD_TUNING)}
 				>
-					<TuningSettings {tuning} onTuningChange={changeTuning} />
+					<TuningSettings
+						id="finder-tuning"
+						{tuning}
+						{saved}
+						onchange={(next, heard) => {
+							changeTuning(next);
+							playStrings(heard);
+						}}
+					/>
 				</FilterButton>
 			</div>
 		</div>

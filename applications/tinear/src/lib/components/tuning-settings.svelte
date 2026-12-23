@@ -1,209 +1,246 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { tick } from 'svelte';
 	import Button from '@lostgradient/cinder/button';
 	import Input from '@lostgradient/cinder/input';
 	import Select from '@lostgradient/cinder/select';
 	import {
-		createSavedTuning,
-		loadSavedTunings,
-		readSavedTunings,
-		removeSavedTuning,
-		updateSavedTuning,
-		type SavedTuning
-	} from '../tuning-storage.ts';
-	import { parseTuning, TUNINGS } from '../fretboard.ts';
-	import { formatPitch } from '../music.ts';
+		FEWEST_STRINGS,
+		HIGHEST_OPEN_STRING,
+		LOWEST_OPEN_STRING,
+		MOST_STRINGS,
+		TUNINGS,
+		sameTuning,
+		tuningSpelling,
+		withLowerString
+	} from '../fretboard.ts';
+	import { midiLabel, spokenName } from '../music.ts';
+	import type { SavedTunings } from '../saved-tunings.svelte.ts';
 
 	interface Props {
+		id: string;
 		tuning: readonly number[];
-		onTuningChange: (notes: readonly number[]) => void;
+		saved: SavedTunings;
+		/** Show a control for each string. Leave it out where the strings are tuned on the neck. */
+		strings?: boolean;
+		/** `heard` is what changed: the one string that moved, or all of them. */
+		onchange: (tuning: readonly number[], heard: readonly number[]) => void;
 	}
+	let { id, tuning, saved, strings = false, onchange }: Props = $props();
 
-	let { tuning, onTuningChange }: Props = $props();
-	let savedTunings = $state<SavedTuning[]>([]);
-	let selectedId = $state<string>();
-	let customText = $derived(
-		tuning
-			.map((midi) => formatPitch({ pc: midi % 12, octave: Math.floor(midi / 12) - 1 }, 'sharp'))
-			.join(' ')
-	);
-	let customError = $state('');
-	let savedName = $state('');
-	let savedError = $state('');
-	let storageWarning = $state('');
-
-	const builtinOptions = TUNINGS.map((preset) => ({ value: preset.id, label: preset.label }));
+	let name = $state('');
+	const preset = $derived(TUNINGS.find((entry) => sameTuning(entry.notes, tuning)));
+	const kept = $derived(preset ? undefined : saved.matching(tuning));
+	const base = $derived(saved.items.find((entry) => entry.id === saved.base));
+	const custom = $derived(!preset && !kept);
+	const spelling = $derived(tuningSpelling(tuning));
 	const options = $derived([
-		...builtinOptions,
-		{ value: 'custom', label: 'Custom tuning' },
-		...savedTunings.map((preset) => ({ value: preset.id, label: `Saved: ${preset.name}` }))
+		...TUNINGS.map((entry) => ({ value: entry.id, label: entry.label })),
+		...saved.items.map((entry) => ({ value: entry.id, label: entry.name })),
+		...(custom ? [{ value: 'custom', label: 'Custom' }] : [])
 	]);
-	const selection = $derived.by(() => {
-		const id =
-			selectedId ??
-			TUNINGS.find((preset) => sameNotes(preset.notes, tuning))?.id ??
-			savedTunings.find((preset) => sameNotes(preset.notes, tuning))?.id ??
-			'custom';
-		const builtin = TUNINGS.find((preset) => preset.id === id);
-		return builtin && !sameNotes(builtin.notes, tuning) ? 'custom' : id;
-	});
-	const selectedSaved = $derived(savedTunings.find((preset) => preset.id === selection));
 
-	onMount(() => {
-		const result = readSavedTunings();
-		if (result.ok) savedTunings = [...result.value];
-		else storageWarning = result.error;
-	});
-
-	function sameNotes(a: readonly number[], b: readonly number[]) {
-		return a.length === b.length && a.every((note, index) => note === b[index]);
+	function choose(value: string) {
+		const own = saved.items.find((entry) => entry.id === value);
+		const notes = own?.notes ?? TUNINGS.find((entry) => entry.id === value)?.notes;
+		if (!notes) return;
+		saved.base = own?.id;
+		saved.message = '';
+		onchange([...notes], notes);
 	}
-
-	function changeSelection(value: string) {
-		selectedId = value;
-		customError = '';
-		savedError = '';
-		savedName = '';
-		const preset =
-			TUNINGS.find((item) => item.id === value) ?? savedTunings.find((item) => item.id === value);
-		if (preset) {
-			if ('name' in preset) savedName = preset.name;
-			onTuningChange([...preset.notes]);
-		}
+	function retune(index: number, midi: number) {
+		onchange(tuning.with(index, midi), [midi]);
 	}
-
-	function applyCustom() {
-		const parsed = parseTuning(customText);
-		if (!parsed) {
-			customError =
-				'Enter 2–8 notes with octaves, low string to high string (for example E2 A2 D3 G3 B3 E4).';
-			return;
-		}
-		customError = '';
-		selectedId = selectedSaved ? selection : 'custom';
-		onTuningChange([...parsed]);
+	function addString() {
+		const next = withLowerString(tuning);
+		onchange(next, [next[0]!]);
 	}
-
-	function saveNew() {
-		const parsed = parseTuning(customText);
-		if (!parsed) {
-			customError = 'Enter 2–8 notes with octaves before saving.';
-			return;
-		}
-		const result = createSavedTuning(savedName, parsed);
-		if (!result.ok) {
-			savedError = result.error;
-			return;
-		}
-		onTuningChange([...result.value.notes]);
-		savedTunings = [...loadSavedTunings()];
-		selectedId = result.value.id;
-		savedName = result.value.name;
-		savedError = '';
-	}
-
-	function updateSelected() {
-		if (!selectedSaved) return;
-		const parsed = parseTuning(customText);
-		if (!parsed) {
-			customError = 'Enter 2–8 notes before updating.';
-			return;
-		}
-		const result = updateSavedTuning(selectedSaved.id, savedName || selectedSaved.name, parsed);
-		if (!result.ok) {
-			savedError = result.error;
-			return;
-		}
-		savedTunings = [...loadSavedTunings()];
-		onTuningChange([...result.value.notes]);
-		savedName = result.value.name;
-		savedError = '';
-	}
-
-	function removeSelected() {
-		if (!selectedSaved) return;
-		const result = removeSavedTuning(selectedSaved.id);
-		if (!result.ok) {
-			savedError = result.error;
-			return;
-		}
-		savedTunings = [...result.value];
-		selectedId = 'custom';
-		savedError = '';
+	/** Saving and removing take away the button that was pressed, so the menu gets the focus. */
+	async function finish(done: boolean) {
+		if (!done) return;
+		name = '';
+		await tick();
+		document.getElementById(id)?.focus();
 	}
 </script>
 
 <div class="tuning-settings">
 	<Select
-		id="fretboard-tuning"
+		{id}
 		label="Tuning"
 		{options}
-		value={selection}
-		onchange={(event) => changeSelection(event.currentTarget.value)}
+		value={preset?.id ?? kept?.id ?? 'custom'}
+		onchange={(event) => choose(event.currentTarget.value)}
 	/>
-	{#if selection === 'custom' || selectedSaved}
-		<form
-			class="custom-tuning"
-			onsubmit={(event) => {
-				event.preventDefault();
-				applyCustom();
-			}}
+	{#if strings}
+		<div
+			class="strings"
+			role="group"
+			aria-label="Strings, low to high"
+			style:--half={Math.ceil(tuning.length / 2)}
 		>
-			<Input
-				id="custom-tuning"
-				label="Open strings, low to high"
-				bind:value={customText}
-				error={customError}
-			/>
-			<Button type="submit">Apply tuning</Button>
-		</form>
-		<div class="saved-tuning">
-			<Input
-				id="saved-tuning-name"
-				label={selectedSaved ? 'Saved tuning name' : 'Save tuning as'}
-				bind:value={savedName}
-				error={savedError}
-			/>
+			{#each tuning as midi, index (tuning.length - index)}
+				{const number = $derived(tuning.length - index)}
+				{const label = $derived(midiLabel(midi, spelling))}
+				<div class="string" role="group" aria-label={`String ${number}`}>
+					<button
+						type="button"
+						aria-label={`Tune string ${number} up`}
+						disabled={midi >= HIGHEST_OPEN_STRING}
+						onclick={() => retune(index, midi + 1)}
+					>
+						<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+							<path d="M3 9h12M9 3v12" />
+						</svg>
+					</button>
+					<span class="note" aria-hidden="true">{label}</span>
+					<span class="cinder-sr-only" aria-live="polite">{spokenName(label)}</span>
+					<button
+						type="button"
+						aria-label={`Tune string ${number} down`}
+						disabled={midi <= LOWEST_OPEN_STRING}
+						onclick={() => retune(index, midi - 1)}
+					>
+						<svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
+							<path d="M3 9h12" />
+						</svg>
+					</button>
+				</div>
+			{/each}
+		</div>
+		<div class="count">
+			<span aria-live="polite">{tuning.length} strings</span>
 			<div class="actions">
-				<Button type="button" onclick={saveNew}>Save as new</Button>
-				{#if selectedSaved}
-					<Button type="button" onclick={updateSelected}>Update</Button>
-					<Button type="button" variant="secondary" onclick={removeSelected}>Remove</Button>
-				{/if}
+				<Button
+					variant="secondary"
+					disabled={tuning.length <= FEWEST_STRINGS}
+					onclick={() => onchange(tuning.slice(1), [])}
+				>
+					Remove lowest
+				</Button>
+				<Button
+					variant="secondary"
+					disabled={tuning.length >= MOST_STRINGS || tuning[0]! <= LOWEST_OPEN_STRING}
+					onclick={addString}
+				>
+					Add lower
+				</Button>
 			</div>
 		</div>
 	{/if}
-	{#if storageWarning}<p class="warning" aria-live="polite">{storageWarning}</p>{/if}
+	{#if custom}
+		<form
+			onsubmit={(event) => {
+				event.preventDefault();
+				finish(saved.save(name, tuning));
+			}}
+		>
+			<div class="name">
+				<Input
+					id={`${id}-name`}
+					label="Name it to keep it"
+					autocomplete="off"
+					bind:value={name}
+					error={saved.message}
+				/>
+			</div>
+			<div class="actions">
+				<Button type="submit" variant="secondary">Save</Button>
+				{#if base}
+					<Button variant="secondary" onclick={() => finish(saved.update(base, tuning))}>
+						Update {base.name}
+					</Button>
+				{/if}
+			</div>
+		</form>
+	{:else}
+		{#if kept}
+			<div class="actions">
+				<Button variant="secondary" onclick={() => finish(saved.remove(kept.id))}>
+					Remove {kept.name}
+				</Button>
+			</div>
+		{/if}
+		{#if saved.message}<p role="status">{saved.message}</p>{/if}
+	{/if}
 </div>
 
 <style>
-	.tuning-settings,
-	.custom-tuning,
-	.saved-tuning,
-	.actions {
-		display: grid;
-		gap: var(--cinder-space-2);
-	}
-	.custom-tuning,
-	.saved-tuning {
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: end;
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-	}
 	.tuning-settings {
 		container-type: inline-size;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
 	}
-	.warning {
-		color: var(--cinder-text-muted);
+	.strings {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+		gap: 6px;
+	}
+	/* Seven or eight do not fit across a phone, so they go in two even rows. */
+	@container (max-width: 390px) {
+		.strings:has(> :nth-child(7)) {
+			grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+		}
+	}
+	.string {
+		min-width: 0;
+		border: 1px solid var(--control);
+		border-radius: 10px;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+	}
+	button {
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 9px;
+		background: transparent;
+		color: var(--ink);
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		touch-action: manipulation;
+	}
+	button:hover:not(:disabled) {
+		background: color-mix(in srgb, var(--ink) 8%, transparent);
+	}
+	button:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+	path {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+	.note {
+		font: 500 1.5rem/2rem var(--serif);
+		text-align: center;
+		white-space: nowrap;
+	}
+	.count,
+	.actions,
+	form {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.count {
+		align-items: center;
+		justify-content: space-between;
+	}
+	form {
+		align-items: flex-end;
 		margin: 0;
 	}
-	@container (max-width: 520px) {
-		.custom-tuning,
-		.saved-tuning {
-			grid-template-columns: 1fr;
-		}
+	.name {
+		flex: 1 1 160px;
+		min-width: 0;
+	}
+	p {
+		margin: 0;
+		color: var(--subtle);
 	}
 </style>

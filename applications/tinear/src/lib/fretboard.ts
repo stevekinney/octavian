@@ -32,8 +32,60 @@ export const TUNINGS: readonly TuningPreset[] = [
 	{ id: 'openD', label: 'Open D', notes: [38, 45, 50, 54, 57, 62] },
 	{ id: 'openE', label: 'Open E', notes: [40, 47, 52, 56, 59, 64] },
 	{ id: 'DADGAD', label: 'DADGAD', notes: [38, 45, 50, 55, 57, 62] },
-	{ id: 'openG', label: 'Open G', notes: [38, 43, 50, 55, 59, 62] }
+	{ id: 'openG', label: 'Open G', notes: [38, 43, 50, 55, 59, 62] },
+	{ id: 'bass', label: 'Bass', notes: [28, 33, 38, 43] }
 ] as const;
+
+export const STANDARD_TUNING: readonly number[] = TUNINGS[0]!.notes;
+export const FEWEST_STRINGS = 2;
+export const MOST_STRINGS = 8;
+/** How far a string can be tuned, from A0 to E5. */
+export const LOWEST_OPEN_STRING = 21;
+export const HIGHEST_OPEN_STRING = 76;
+
+export function sameTuning(first: readonly number[], second: readonly number[]): boolean {
+	return first.length === second.length && first.every((midi, index) => midi === second[index]);
+}
+
+/** The preset's label, the name it was saved under, or "Custom". */
+export function tuningName(
+	tuning: readonly number[],
+	saved: readonly { readonly name: string; readonly notes: readonly number[] }[] = []
+): string {
+	return (
+		TUNINGS.find((preset) => sameTuning(preset.notes, tuning))?.label ??
+		saved.find((entry) => sameTuning(entry.notes, tuning))?.name ??
+		'Custom'
+	);
+}
+
+/** Tunings a half step down read E♭ and B♭, not D♯ and A♯. */
+export function tuningSpelling(tuning: readonly number[]): 'flat' | 'sharp' {
+	return tuning.some((midi) => midi % 12 === 3 || midi % 12 === 10) ? 'flat' : 'sharp';
+}
+
+/** What an instrument with this many strings is usually tuned to, when there is a usual one. */
+export function usualTuning(strings: number): readonly number[] | null {
+	const bass = [28, 33, 38, 43];
+	const usual: Record<number, readonly number[]> = {
+		4: bass,
+		5: [23, ...bass],
+		6: STANDARD_TUNING,
+		7: [35, ...STANDARD_TUNING],
+		8: [30, 35, ...STANDARD_TUNING]
+	};
+	return usual[strings] ?? null;
+}
+
+/** One more string, a fourth below the lowest. */
+export function withLowerString(tuning: readonly number[]): readonly number[] {
+	return [Math.max(LOWEST_OPEN_STRING, tuning[0]! - 5), ...tuning];
+}
+
+/** Basses are read in bass clef, and everything higher in treble. */
+export function tuningClef(tuning: readonly number[]): 'bass' | 'treble' {
+	return Math.max(...tuning) < 52 ? 'bass' : 'treble';
+}
 
 const FRET_COUNTS: readonly number[] = [21, 22, 24];
 const KEY_TONICS: Record<string, string> = {
@@ -144,28 +196,4 @@ export function notationKey(midi: number, keyId: string): string {
 function vexflowNote(note: Note): string {
 	const name = note.note.replace('♯', '#').replace('♭', 'b');
 	return `${name.toLowerCase()}/${note.octave}`;
-}
-
-/** Parse space-separated scientific-pitch names into low-to-high MIDI notes. */
-export function parseTuning(text: string): readonly number[] | null {
-	if (typeof text !== 'string') return null;
-	const tokens = text.trim().split(/\s+/);
-	if (
-		tokens.length < 2 ||
-		tokens.length > 8 ||
-		tokens.some((token) => !/^[A-Ga-g](?:#|b|♯|♭)?-?\d+$/.test(token))
-	)
-		return null;
-	const notes: number[] = [];
-	for (const token of tokens) {
-		const match = /^([A-Ga-g])(#|b|♯|♭)?(-?\d+)$/.exec(token);
-		if (!match) return null;
-		const pc =
-			NATURAL_PITCH_CLASSES[match[1].toUpperCase()] +
-			(match[2] === '#' || match[2] === '♯' ? 1 : match[2] ? -1 : 0);
-		const midi = (Number(match[3]) + 1) * 12 + pc;
-		if (!Number.isInteger(midi) || midi < 0 || midi > 103) return null;
-		notes.push(midi);
-	}
-	return notes;
 }
