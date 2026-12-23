@@ -17,10 +17,11 @@ node packages/octavian/dist/browser/index.js # Run the browser-safe ESM build
 
 ```bash
 bun run test              # Run all workspace tests with Turborepo
-bun run --cwd packages/octavian test src/utils  # Run tests in a specific directory
-bun run --cwd packages/octavian test logger     # Run tests matching a pattern
+bun run --cwd packages/octavian test src/midi   # Run tests in a specific directory
+bun run --cwd packages/octavian test chord      # Run test files whose path matches
 bun run --cwd packages/octavian test --watch    # Watch mode
 bun run --cwd packages/octavian test:ci         # Generate coverage
+bun run --cwd applications/tinear test:e2e:production e2e/chords.e2e.ts  # Run one browser spec
 ```
 
 ### Code Quality
@@ -33,7 +34,7 @@ bun run typecheck:test   # TypeScript type checking (test files)
 bun run format           # Format all files with Prettier
 bun run format:check     # Check formatting without changes
 bun run check            # Fast local sanity: format:check + lint + typecheck
-bun run validate         # Full gate: format:check + lint + typecheck + typecheck:test + test + build + package:check
+bun run validate         # Full gate: format, lint, types, tests, build and package checks
 ```
 
 ### Utilities
@@ -46,9 +47,10 @@ bun run package:check    # Run publint + @arethetypeswrong/cli on packed tarball
 ## Workspace Layout
 
 The repository root is a private Bun workspace orchestrated by Turborepo. The publishable `octavian`
-package lives in `packages/octavian`; repository hooks remain in `scripts/hooks`. Run shared quality
-gates from the repository root. Run package-relative scripts and direct Bun test commands from
-`packages/octavian`.
+package lives in `packages/octavian`, and the private Tin Ear application lives in
+`applications/tinear`, which has its own `AGENTS.md`. Repository hooks remain in `scripts/hooks`.
+Run shared quality gates from the repository root. Run package-relative scripts and direct Bun test
+commands from `packages/octavian`.
 
 ## Architecture Overview
 
@@ -57,7 +59,8 @@ variables, and no `.env` file. Everything is pure logic over well-typed, catalog
 
 ### Core Value Objects
 
-All domain objects are immutable and frozen at construction time.
+All domain objects are immutable. Their state lives in private `#fields`, so the classes are not
+wrapped in `Object.freeze`. The note arrays they return are frozen; `toJSON()` objects are not.
 
 - **`Note`** (`packages/octavian/src/note.ts`): An immutable musical note carrying its spelling
   (`NoteName`), octave (`Octave`), MIDI key (`MidiKey`), frequency (`Frequency`), and chromatic
@@ -124,21 +127,32 @@ values.
   `isNoteNameWithOctave`, `isInterval`, `isChordSuffix`, `isChordSymbol`, `isScaleType`), and note
   string parsing (`parseNoteName`, `parseNoteNameWithOctave`).
 
-### Published Entry Point
+### Published Entry Points
 
-`packages/octavian/src/index.ts` is the single re-export barrel. Everything the library exposes to
-consumers is listed there. There are no secondary entry points.
+The package has a main entry point, `octavian` (`packages/octavian/src/index.ts`), and eight
+subpaths: `sequences`, `notation`, `pitch`, `midi`, `midi-file`, `perf-timing` (source in
+`src/performance-timing`), `web-audio` and `web-midi`. Each subpath has its own `index.ts` barrel.
+
+To add one, add its entry to `packages/octavian/tsdown.config.ts`, a matching `exports` condition in
+`packages/octavian/package.json`, and a runtime assertion in
+`packages/octavian/scripts/smoke-checks.mjs`.
 
 ### Library Packaging
 
-Build output targets both Node and Bun via `packages/octavian/scripts/build.ts`:
+The package is ESM-only, with no runtime dependencies and no CommonJS build.
+`packages/octavian/scripts/build.ts` runs two steps:
 
-- `packages/octavian/dist/browser/index.js` — ESM bundle, `Bun.build target: 'browser'`, no external
-  deps (zero runtime dependencies)
-- `packages/octavian/dist/index.d.ts` — shared TypeScript declarations
+- `tsdown` writes one browser-safe ESM file per entry point, plus shared chunks, to
+  `packages/octavian/dist/browser/`.
+- `tsc` writes the declarations to `packages/octavian/dist/`, with `isolatedDeclarations` enabled.
 
-The `exports` map in `packages/octavian/package.json` routes consumers automatically to the single
-browser-safe bundle.
+Each `exports` entry also has a `source` condition that points at the TypeScript source. Tin Ear
+opts in to it, so it reads library changes without a rebuild. `publint`, `@arethetypeswrong/cli` and
+`validate-artifacts.ts` check the result.
+
+`octavian` lists plain version numbers for its development dependencies, never `catalog:`, because
+`npm publish` does not rewrite that. Every other workspace uses the root catalog where it has an
+entry.
 
 ### Source Constraints
 
@@ -154,10 +168,12 @@ browser-safe bundle.
 Hooks are configured in `lefthook.yml` and implemented in `scripts/hooks/`:
 
 - **pre-commit** (inline in `lefthook.yml`): formats staged files with Prettier, runs `oxlint --fix`
-  on staged files, checks that `bun.lock` is staged when `package.json` changes.
-- **pre-push**: runs `bun run validate` (the full gate).
-- **post-checkout** (`scripts/hooks/post-checkout.ts`): installs deps when `package.json` +
-  `bun.lock` changed between branches; surfaces config changes.
+  on staged files, checks that `bun.lock` is staged when `package.json` changes, and runs the type
+  check.
+- **pre-push**: runs the format check, lint, type checks and `test:ci` in parallel. Builds and
+  package checks run in continuous integration.
+- **post-checkout** (`scripts/hooks/post-checkout.ts`): installs deps when `bun.lock` changed
+  between branches; surfaces config changes.
 - **post-merge** (`scripts/hooks/post-merge.ts`): installs/cleans when deps or config changed;
   detects leftover conflict markers; shows merge statistics.
 
@@ -183,3 +199,49 @@ for subprocess calls.
 3. Export any new public names from `packages/octavian/src/index.ts`.
 4. Write colocated `.test.ts` coverage before opening a pull request.
 5. Run `bun run validate` to confirm all gates pass.
+
+## Import Organization
+
+Keep imports in this order:
+
+1. Bun built-ins (e.g., `import { file, write } from 'bun'`)
+2. Node built-ins (e.g., `import { readFile } from 'node:fs'`)
+3. External packages (e.g., `import { fc } from 'fast-check'`)
+4. Relative imports (e.g., `./local-module.js`)
+
+No path alias (`@/*`) — use relative imports everywhere.
+
+## Error Taxonomy
+
+- `TypeError` — shape/type validation failures (unsupported note names, unrecognized chord suffixes,
+  mismatched serialized data)
+- `RangeError` — numeric bounds violations (MIDI out of 0..127, octave out of -1..9, frequency ≤ 0)
+- Plain `Error` — not used (programmer configuration errors were removed in the factory-cycle
+  cleanup)
+
+## Bun-Specific Considerations
+
+- Always use `bun` commands, not `npm` or `yarn`.
+- The lockfile in this repo is `bun.lock`.
+- Bun provides native TypeScript execution without precompilation.
+- For one-off package execution, use `bun x` for packages already in `devDependencies` rather than
+  `bunx`, which can pull remote versions.
+
+### Prefer Bun Built-ins Over Node
+
+When possible, use Bun's native APIs in scripts and tests. Do not use them in
+`packages/octavian/src/`—published code must be Node-compatible.
+
+| Task          | Use (Bun)                                | Avoid (Node)                     |
+| ------------- | ---------------------------------------- | -------------------------------- |
+| Read file     | `Bun.file(path).text()`                  | `fs.readFileSync(path, 'utf-8')` |
+| Write file    | `Bun.write(path, data)`                  | `fs.writeFileSync(path, data)`   |
+| HTTP server   | `Bun.serve()`                            | `http.createServer()` or Express |
+| Hashing       | `Bun.hash()` or `new Bun.CryptoHasher()` | `crypto.createHash()`            |
+| Spawn process | `Bun.spawn()` or `Bun.$`                 | `child_process.spawn()`          |
+| Sleep         | `Bun.sleep(ms)`                          | `setTimeout` with promisify      |
+| Environment   | `Bun.env.VAR`                            | `process.env.VAR`                |
+| Glob          | `Bun.Glob`                               | `glob` package                   |
+
+When a Bun equivalent doesn't exist or Node's API is more appropriate, use the `node:` prefix for
+clarity (e.g., `import { join } from 'node:path'`).

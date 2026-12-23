@@ -32,7 +32,6 @@ tmp/
 # Environment and config
 .env
 .env.*
-!.env.example
 .vercel
 .vscode/*
 !.vscode/extensions.json
