@@ -1,4 +1,6 @@
 <script lang="ts">
+	// oxlint-disable-next-line import/default -- browser-worker-plugin.ts turns this import into a URL
+	import voicingWorkerUrl from '../chord-voicings.worker.ts' with { type: 'file' };
 	import { onDestroy } from 'svelte';
 	import { Chord } from 'octavian';
 	import Button from '@lostgradient/cinder/button';
@@ -112,9 +114,7 @@
 			bassPitchClass: selectedBass === 'any' ? null : Number(selectedBass)
 		};
 		try {
-			const activeWorker = new Worker(new URL('../chord-voicings.worker.ts', import.meta.url), {
-				type: 'module'
-			});
+			const activeWorker = new Worker(voicingWorkerUrl, { type: 'module' });
 			worker = activeWorker;
 			activeWorker.onmessage = (event: MessageEvent<VoicingResponse>) => {
 				if (worker !== activeWorker) return;

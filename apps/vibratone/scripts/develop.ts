@@ -11,6 +11,7 @@ const { values } = parseArgs({
 const server = await developApplication({
 	routesDirectory: 'src/routes',
 	browserConditions: ['source'],
+	browserPlugins: ['./scripts/browser-worker-plugin.ts'],
 	serverConditions: ['source'],
 	...(values.port ? { port: Number(values.port) } : {}),
 	...(values.ip ? { hostname: values.ip } : {})

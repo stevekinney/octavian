@@ -14,6 +14,10 @@ declare module '*/velveteen-registry.js' {
 	export const registry: NonNullable<ApplicationOptions['registry']>;
 }
 // Bun's bundler turns these imports into a stylesheet and a public URL.
+declare module '*.worker.ts' {
+	const url: string;
+	export default url;
+}
 declare module '*.css';
 declare module '*.svg' {
 	const url: string;

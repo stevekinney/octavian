@@ -6,6 +6,8 @@ import { dirname, join } from 'node:path';
 
 import { buildProduction } from '@lostgradient/velveteen/build';
 
+import browserWorkerPlugin from './browser-worker-plugin.ts';
+
 const project = join(import.meta.dir, '..');
 const artifact = join(project, 'artifact');
 // Resolve the octavian workspace package to its TypeScript source, as development does.
@@ -17,6 +19,7 @@ const generation = await buildProduction({
 	staticDirectory: join(project, 'static'),
 	outputDirectory: join(project, 'output'),
 	browserConditions: conditions,
+	browserPlugins: [browserWorkerPlugin],
 	serverConditions: conditions
 });
 
