@@ -28,15 +28,18 @@
       "outputs": []
     },
     "test": {
+      "dependsOn": ["workspace-source"],
       "outputs": []
     },
     "test:ci": {
+      "dependsOn": ["workspace-source"],
       "outputs": ["coverage/**"]
     },
     "test:e2e": {
       "cache": false
     },
     "typecheck": {
+      "dependsOn": ["workspace-source"],
       "outputs": []
     },
     "typecheck:test": {
@@ -47,7 +50,11 @@
       "outputs": []
     },
     "verify:workspace-resolution": {
+      "dependsOn": ["workspace-source"],
       "outputs": []
+    },
+    "workspace-source": {
+      "dependsOn": ["^workspace-source"]
     }
   }
 }

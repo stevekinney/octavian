@@ -2,7 +2,7 @@
 
 This repository is a Bun workspace orchestrated by Turborepo. It contains the published `octavian`
 music theory library in [`packages/octavian`](./packages/octavian) and the private Tin Ear
-application in [`apps/tinear`](./apps/tinear).
+application in [`applications/tinear`](./applications/tinear).
 
 ## Development
 

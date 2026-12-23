@@ -40,13 +40,13 @@
 		"@testing-library/user-event": "^14.6.15",
 		"@types/node": "^26.6.12",
 		"happy-dom": "^21.0.4",
-		"oxlint": "^1.99.0",
+		"oxlint": "catalog:",
 		"playwright": "^1.66.1",
-		"prettier": "^3.10.3",
-		"prettier-plugin-svelte": "^4.2.0",
+		"prettier": "catalog:",
+		"prettier-plugin-svelte": "catalog:",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
-		"typescript": "^7.1.2",
+		"typescript": "catalog:",
 		"wrangler": "^4.177.0"
 	}
 }
