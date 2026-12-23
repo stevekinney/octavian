@@ -4,6 +4,7 @@ import type {
   ChordInformation,
   ChordQuality,
   ChordSuffix,
+  ChordSymbol,
 } from './chord-catalog-types.js';
 
 export const CANONICAL_CHORDS: Record<CanonicalChordSuffix, ChordInformation> = {
@@ -242,6 +243,49 @@ export const CHORD_ALIASES: Record<ChordAliasKey, CanonicalChordSuffix> = {
   majorAddNine: 'addNine',
   sixNine: 'sixthAddNine',
 };
+
+/**
+ * Alternate symbols map to canonical suffixes here, not in `CHORD_ALIASES`, so they stay out of the
+ * `CHORDS` catalog keys and the alias lists that chord identification derives from them.
+ */
+export const ALTERNATE_CHORD_SYMBOL_SUFFIXES: ReadonlyMap<ChordSymbol, CanonicalChordSuffix> =
+  new Map<ChordSymbol, CanonicalChordSuffix>([
+    ['M', 'major'],
+    ['maj', 'major'],
+    ['min', 'minor'],
+    ['-', 'minor'],
+    ['°', 'diminished'],
+    ['+', 'augmented'],
+    ['sus', 'suspendedFourth'],
+    ['min6', 'minorSixth'],
+    ['-6', 'minorSixth'],
+    ['M7', 'majorSeventh'],
+    ['Δ', 'majorSeventh'],
+    ['Δ7', 'majorSeventh'],
+    ['min7', 'minorSeventh'],
+    ['-7', 'minorSeventh'],
+    ['°7', 'diminishedSeventh'],
+    ['ø', 'halfDiminishedSeventh'],
+    ['ø7', 'halfDiminishedSeventh'],
+    ['m7♭5', 'halfDiminishedSeventh'],
+    ['min7b5', 'halfDiminishedSeventh'],
+    ['min7♭5', 'halfDiminishedSeventh'],
+    ['-7b5', 'halfDiminishedSeventh'],
+    ['-7♭5', 'halfDiminishedSeventh'],
+    ['maj7♯5', 'augmentedMajorSeventh'],
+    ['M9', 'majorNinth'],
+    ['Δ9', 'majorNinth'],
+    ['min9', 'minorNinth'],
+    ['-9', 'minorNinth'],
+    ['M11', 'majorEleventh'],
+    ['Δ11', 'majorEleventh'],
+    ['min11', 'minorEleventh'],
+    ['-11', 'minorEleventh'],
+    ['M13', 'majorThirteenth'],
+    ['Δ13', 'majorThirteenth'],
+    ['min13', 'minorThirteenth'],
+    ['-13', 'minorThirteenth'],
+  ]);
 
 // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
 export const CHORDS: Readonly<Record<ChordSuffix, ChordInformation>> = Object.freeze({
