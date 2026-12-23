@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 
 import { Scale } from './scale.ts';
+import { resolveScaleType, type ScaleType } from './scales.ts';
 
 describe('Scale', () => {
+  it.each(['altered', 'toString', ''])('rejects the unknown scale type "%s"', (type) => {
+    const create = () => Scale.create('C4', type as ScaleType);
+    expect(create).toThrow(TypeError);
+    expect(create).toThrow(`Unsupported scale type: ${type}.`);
+    expect(() => resolveScaleType(type as ScaleType)).toThrow(TypeError);
+  });
+
   it('creates scales and recreates them from serialized data', () => {
     const scale = Scale.create('C4', 'ionian');
     expect(scale.root.toString()).toBe('C4');

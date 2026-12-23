@@ -65,6 +65,8 @@ jobs:
         with: { bun-version: "1.5.0" }
       - run: bun install --frozen-lockfile
       - run: bun x playwright install --with-deps chromium
+        # Run where Playwright is a dependency; elsewhere `bun x` fetches the latest release.
+        working-directory: apps/vibratone
       - run: bun run test:e2e
 
   build:
