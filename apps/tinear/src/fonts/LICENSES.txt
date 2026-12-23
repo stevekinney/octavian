@@ -1,0 +1,13 @@
+Every font in this folder is licensed under the SIL Open Font License, Version 1.1.
+The full license is at https://openfontlicense.org
+
+schibsted-grotesk.woff2
+Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+
+eb-garamond-500.woff2, eb-garamond-600.woff2
+Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
+
+accidentals-text.woff2, accidentals-display.woff2
+The sharp and flat from Bravura, resized, moved to U+266F and U+266D, and renamed as the license asks.
+Copyright 2015 Steinberg Media Technologies GmbH (https://github.com/steinbergmedia/bravura),
+with Reserved Font Name "Bravura".

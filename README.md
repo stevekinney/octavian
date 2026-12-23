@@ -1,8 +1,8 @@
 # Octavian
 
 This repository is a Bun workspace orchestrated by Turborepo. It contains the published `octavian`
-music theory library in [`packages/octavian`](./packages/octavian) and the private Vibratone
-application in [`apps/vibratone`](./apps/vibratone).
+music theory library in [`packages/octavian`](./packages/octavian) and the private Tin Ear
+application in [`apps/tinear`](./apps/tinear).
 
 ## Development
 
@@ -20,7 +20,7 @@ bunx turbo run test --filter=octavian
 bunx turbo run build package:check --filter=octavian
 ```
 
-Vibratone depends on `octavian` through `workspace:*`. Its build and TypeScript configuration opt in
+Tin Ear depends on `octavian` through `workspace:*`. Its build and TypeScript configuration opt in
 to Octavian's `source` export condition, so local development and builds read the library's
 TypeScript source directly. Regular npm consumers do not enable that condition and continue to
 receive the compiled JavaScript and declaration files from `dist`.

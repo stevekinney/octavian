@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - run: bun install --frozen-lockfile
       - run: bun run format:check
 
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - run: bun install --frozen-lockfile
       - run: bun run lint
 
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run typecheck:test
@@ -46,7 +46,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - run: bun install --frozen-lockfile
       - run: bun run test:ci
       - name: Upload coverage
@@ -57,12 +57,12 @@ jobs:
           path: packages/octavian/coverage/lcov.info
           if-no-files-found: ignore
 
-  vibratone-e2e:
+  tinear-e2e:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - run: bun install --frozen-lockfile
       - run: bun x playwright install --with-deps chromium
       - run: bun run test:e2e
@@ -72,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - run: bun install --frozen-lockfile
       - run: bun run build
       - name: Upload dist
@@ -87,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - uses: actions/setup-node@v7
         with: { node-version: '22' }
       - run: bun install --frozen-lockfile
@@ -107,7 +107,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
@@ -139,7 +139,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.5.0" }
+        with: { bun-version: '1.5.0' }
       - name: Download dist
         uses: actions/download-artifact@v8
         with:

@@ -86,6 +86,15 @@ describe('parseChordName', () => {
     expect(chord.inversionIndex).toBe(1);
   });
 
+  it.each([
+    ['Bb/D', 1],
+    ['Bb/F', 2],
+    ['Am/E', 2],
+    ['G7/F', 3],
+  ])('parses %s, whose bass is above the B-to-C octave break', (name, inversion) => {
+    expect(parseChordName(name).inversionIndex).toBe(inversion);
+  });
+
   it('parses slash chord C7b9/G', () => {
     const chord = parseChordName('C7b9/G');
     expect(chord.root.note).toBe('C');

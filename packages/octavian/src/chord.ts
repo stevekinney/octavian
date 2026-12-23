@@ -186,13 +186,15 @@ export class Chord {
     const { root, suffix, symbol, bass } = parseChordParts(name);
     const chord = new Chord(root, suffix);
     if (bass !== null) {
-      try {
-        return chord.slash(bass);
-      } catch {
+      // The name gives no octave, so "Bb/D" means whichever D the chord has, not D4.
+      const requested = Note.create(bass).chromaticIndex;
+      const index = chord.#baseNotes.findIndex((note) => note.chromaticIndex === requested);
+      if (index === -1) {
         throw new TypeError(
           `Bass note "${bass}" is not a chord tone of ${root}${symbol} — slash chords are parsed as inversions and the bass must be a chord tone. In chord name "${name.trim()}".`,
         );
       }
+      return chord.inversion(toInversionCount(index));
     }
     return chord;
   }
