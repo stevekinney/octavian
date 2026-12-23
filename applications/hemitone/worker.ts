@@ -23,7 +23,10 @@ export default {
 			registry,
 			template,
 			assets: fetchAssetSource(environment.ASSETS),
-			platform: environment
+			platform: environment,
+			// A deploy removes the last version's files, so a tab opened before it cannot load the next
+			// page in place. Load that page afresh instead of leaving the link dead.
+			documentFallback: true
 		});
 		return (await application).fetch(request);
 	}

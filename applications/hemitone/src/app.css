@@ -328,8 +328,15 @@ body {
 	font-size: 0.875rem;
 	font-weight: 600;
 }
+/* Focusing the drawer while it is still off the screen scrolls the dialog sideways, which cancels the
+   slide and makes it jump. Remove once Cinder stops doing that (COR-3522). */
+.cinder-drawer {
+	overflow: clip;
+}
 .cinder-drawer__panel {
 	background: var(--face);
+	/* Solid while it slides, so the page does not show through the settings. */
+	opacity: 1;
 }
 .cinder-drawer__header {
 	padding: 16px 16px 8px 24px;

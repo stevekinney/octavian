@@ -127,3 +127,25 @@ for (const width of VIEWPORTS) {
 		});
 	}
 }
+
+test('the settings slide in from the edge of the screen', async ({ page }) => {
+	await page.goto('/ear-training');
+	const lefts = page.evaluate(
+		() =>
+			new Promise<number[]>((resolve) => {
+				const seen: number[] = [];
+				const sample = () => {
+					const panel = document.querySelector('.cinder-drawer__panel');
+					if (panel) seen.push(panel.getBoundingClientRect().left);
+					if (panel && getComputedStyle(panel).translate === 'none') resolve(seen);
+					else requestAnimationFrame(sample);
+				};
+				sample();
+			})
+	);
+	await openSettings(page);
+	const [first, ...rest] = await lefts;
+	// It starts off the screen and only ever moves towards its resting place.
+	expect(first).toBeGreaterThanOrEqual(page.viewportSize()!.width);
+	expect(rest).toEqual(rest.toSorted((a, b) => b - a));
+});

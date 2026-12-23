@@ -55,3 +55,18 @@ test('every page is one link away, names itself, and has its own sharing details
 	}
 	expect(errors).toEqual([]);
 });
+
+test('a link works in a tab left open while a new version was deployed', async ({ page }) => {
+	await page.goto('/ear-training');
+	// Each build names its files afresh, so the file this tab asks for is no longer there.
+	const missing = page.waitForResponse(
+		(response) => response.url().includes('/_assets/entries/node-') && response.status() === 404
+	);
+	await page.route('**/_assets/entries/node-*.js', (route) => route.fulfill({ status: 404 }), {
+		times: 1
+	});
+	await link(page, 'Chord training').click();
+	await missing;
+	await expect(page).toHaveURL('/chord-training');
+	await expect(link(page, 'Chord training')).toHaveAttribute('aria-current', 'page');
+});
