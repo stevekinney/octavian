@@ -13,8 +13,8 @@
 </script>
 
 <script lang="ts">
-	import type { FretCount, FretPosition } from '../fretboard.ts';
-	import { formatPitch } from '../music.ts';
+	import { tuningSpelling, type FretCount, type FretPosition } from '../fretboard.ts';
+	import { midiLabel } from '../music.ts';
 	import MarkIcon from './mark-icon.svelte';
 
 	interface Props {
@@ -68,7 +68,7 @@
 	const markerFrets = new Set([3, 5, 7, 9, 12, 15, 17, 19, 21, 24]);
 
 	function noteName(midi: number) {
-		return formatPitch({ pc: midi % 12, octave: Math.floor(midi / 12) - 1 }, 'sharp');
+		return midiLabel(midi, tuningSpelling(tuning));
 	}
 	function isTabStop({ stringIndex, fret }: FretPosition): boolean {
 		return focusPosition.stringIndex === stringIndex && focusPosition.fret === fret;

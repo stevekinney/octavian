@@ -1,7 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import type { GuitarBarre } from 'octavian';
-	import { midiLabel } from '../music.ts';
+	import { tuningSpelling } from '../fretboard.ts';
+	import { midiLabel, spokenName } from '../music.ts';
+	import StringTuner from './string-tuner.svelte';
 
 	interface Props {
 		tuning?: readonly number[];
@@ -17,6 +19,9 @@
 		label?: string;
 		onFretChange?: (stringIndex: number, fret: number | null) => void;
 		onBarreChange?: (barre: GuitarBarre) => void;
+		/** Makes the string names buttons that open a tuner under the neck. */
+		onTuningChange?: (tuning: readonly number[]) => void;
+		onStringPlay?: (midi: number) => void;
 	}
 
 	let {
@@ -30,7 +35,9 @@
 		strum = 0,
 		label = 'Chord diagram',
 		onFretChange,
-		onBarreChange
+		onBarreChange,
+		onTuningChange,
+		onStringPlay
 	}: Props = $props();
 	const defaultFrets: readonly (number | null)[] = [null, 3, 2, 0, 1, 0];
 	const standardTuning = [40, 45, 50, 55, 59, 64];
@@ -44,7 +51,14 @@
 	const right = 210;
 	const top = 40;
 	const bottom = 210;
+	/** Names that are buttons sit under the drawing, not in it. */
+	const height = $derived(onTuningChange ? 214 : 238);
+	/** Counted from the top string, which stays put when lower ones come and go. */
+	let picked = $state<number | null>(null);
+	const names = $state<HTMLButtonElement[]>([]);
 	const stringGap = $derived((right - left) / Math.max(1, tuning.length - 1));
+	/** Seven and eight strings are close enough together that full-size dots would touch. */
+	const dotScale = $derived(Math.min(1, stringGap / 32));
 	const renderFretCount = $derived(
 		Number.isInteger(fretCount) && fretCount >= 1 && fretCount <= 24
 			? Math.min(fretCount, Math.max(0, 25 - startingFret))
@@ -129,7 +143,19 @@
 		);
 	}
 	function tuningLabel(stringIndex: number) {
-		return midiLabel(safeTuning[stringIndex]!, 'sharp');
+		return midiLabel(safeTuning[stringIndex]!, tuningSpelling(safeTuning));
+	}
+	const pickedIndex = $derived(
+		picked === null || !onTuningChange ? -1 : safeTuning.length - picked
+	);
+	function pickString(stringIndex: number) {
+		const number = safeTuning.length - stringIndex;
+		picked = picked === number ? null : number;
+		if (picked !== null) onStringPlay?.(safeTuning[stringIndex]!);
+	}
+	function retune(midi: number) {
+		onTuningChange?.(safeTuning.with(pickedIndex, midi));
+		onStringPlay?.(midi);
 	}
 	function stringState(stringIndex: number) {
 		const value = valueAt(stringIndex);
@@ -170,7 +196,7 @@
 		if (svg) {
 			const rect = svg.getBoundingClientRect();
 			const svgX = ((event.clientX - rect.left) / rect.width) * width;
-			const svgY = ((event.clientY - rect.top) / rect.height) * 238;
+			const svgY = ((event.clientY - rect.top) / rect.height) * height;
 			if (svgX < left - stringGap / 2 || svgX > right + stringGap / 2) {
 				dragStart = null;
 				return;
@@ -219,7 +245,7 @@
 	{:else}
 		<figure aria-label={label}>
 			<div class="diagram">
-				<svg viewBox={`0 0 ${width} 238`} role="img" aria-label={label}>
+				<svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
 					{#each { length: renderFretCount + 1 }, index (index)}
 						<line
 							class={['wire', { nut: startingFret === 1 && index === 0 }]}
@@ -264,22 +290,24 @@
 								{#if isVisible(value)}
 									{const y = $derived(cellY(value - startingFret) + fretGap / 2)}
 									<g class={['dot', { root: isRoot(stringIndex) }]}>
-										<circle class="halo" cx={x(stringIndex)} cy={y} r="13" />
-										<circle cx={x(stringIndex)} cy={y} r="10" />
+										<circle class="halo" cx={x(stringIndex)} cy={y} r={13 * dotScale} />
+										<circle cx={x(stringIndex)} cy={y} r={10 * dotScale} />
 										{#if finger != null}
 											<text class="finger" x={x(stringIndex)} {y}>{finger}</text>
 										{/if}
 									</g>
 								{/if}
 							</g>
-							<text class="tuning" x={x(stringIndex)} y={bottom + 17}>
-								{tuningLabel(stringIndex)}
-							</text>
+							{#if !onTuningChange}
+								<text class="tuning" x={x(stringIndex)} y={bottom + 17}>
+									{tuningLabel(stringIndex)}
+								</text>
+							{/if}
 						{/each}
 					{/key}
 				</svg>
 				{#if onFretChange}
-					<div class="symbol-controls" style={`--string-count: ${safeTuning.length}`}>
+					<div class="symbol-controls">
 						{#each strings as stringIndex (stringIndex)}
 							<button
 								type="button"
@@ -298,7 +326,7 @@
 						{#each fretCells as cell (cell.stringIndex + '-' + cell.fret)}
 							<button
 								type="button"
-								style={`left: ${(Math.max(0, x(cell.stringIndex) - stringGap / 2) / width) * 100}%; width: ${((Math.min(width, x(cell.stringIndex) + stringGap / 2) - Math.max(0, x(cell.stringIndex) - stringGap / 2)) / width) * 100}%; top: ${(cellY(cell.fret - startingFret) / 238) * 100}%; height: ${(fretGap / 238) * 100}%`}
+								style={`left: ${(Math.max(0, x(cell.stringIndex) - stringGap / 2) / width) * 100}%; width: ${((Math.min(width, x(cell.stringIndex) + stringGap / 2) - Math.max(0, x(cell.stringIndex) - stringGap / 2)) / width) * 100}%; top: ${(cellY(cell.fret - startingFret) / height) * 100}%; height: ${(fretGap / height) * 100}%`}
 								aria-label={`String ${safeTuning.length - cell.stringIndex}, fret ${cell.fret}`}
 								aria-pressed={valueAt(cell.stringIndex) === cell.fret}
 								data-testid={`chord-cell-${cell.stringIndex}-${cell.fret}`}
@@ -322,25 +350,60 @@
 				{/if}
 			</div>
 		</figure>
-		{#if onFretChange}
-			<div class="window" role="group" aria-label="Frets shown">
-				<button
-					type="button"
-					aria-label="Show lower frets"
-					disabled={!mounted || startingFret <= 1}
-					onclick={() => (startingFret -= 1)}
-				>
-					−
-				</button>
-				<span aria-live="polite">Frets {startingFret} to {visibleEnd}</span>
-				<button
-					type="button"
-					aria-label="Show higher frets"
-					disabled={!mounted || visibleEnd >= 24}
-					onclick={() => (startingFret += 1)}
-				>
-					+
-				</button>
+		{#if onTuningChange}
+			<div
+				class="names"
+				role="group"
+				aria-label="Tune a string"
+				style:--gap={`${(stringGap / width) * 100}cqi`}
+			>
+				{#each strings as stringIndex (safeTuning.length - stringIndex)}
+					{const number = $derived(safeTuning.length - stringIndex)}
+					<button
+						type="button"
+						style:left={`${(x(stringIndex) / width) * 100}%`}
+						aria-label={`Retune string ${number}, ${spokenName(tuningLabel(stringIndex))}`}
+						aria-pressed={picked === number}
+						disabled={!mounted}
+						bind:this={names[stringIndex]}
+						onclick={() => pickString(stringIndex)}
+					>
+						{tuningLabel(stringIndex)}
+					</button>
+				{/each}
+			</div>
+		{/if}
+		{#if pickedIndex >= 0}
+			<div class="under">
+				<StringTuner
+					tuning={safeTuning}
+					index={pickedIndex}
+					onchange={retune}
+					onback={() => tick().then(() => names[pickedIndex]?.focus())}
+				/>
+			</div>
+		{:else if onFretChange}
+			<div class={{ under: onTuningChange }}>
+				<div class="window" role="group" aria-label="Frets shown">
+					<button
+						type="button"
+						aria-label="Show lower frets"
+						disabled={!mounted || startingFret <= 1}
+						onclick={() => (startingFret -= 1)}
+					>
+						−
+					</button>
+					<span aria-live="polite">Frets {startingFret} to {visibleEnd}</span>
+					<button
+						type="button"
+						aria-label="Show higher frets"
+						disabled={!mounted || visibleEnd >= 24}
+						onclick={() => (startingFret += 1)}
+					>
+						+
+					</button>
+				</div>
+				{#if onTuningChange}<p class="hint">Tap a string’s name to retune it.</p>{/if}
 			</div>
 		{/if}
 	{/if}
@@ -447,23 +510,69 @@
 		outline: 2px solid #ffffff;
 		outline-offset: -2px;
 	}
+	.names {
+		position: relative;
+		height: 44px;
+		container-type: inline-size;
+	}
+	.names button {
+		position: absolute;
+		top: 0;
+		width: min(54px, var(--gap) - 3px);
+		height: 44px;
+		translate: -50% 0;
+		padding: 0;
+		border: 1px solid #7d8181;
+		border-radius: 9px;
+		background: var(--black);
+		color: #ffffff;
+		font: 600 min(0.9375rem, var(--gap) * 0.42) / 1.333 var(--sans);
+		white-space: nowrap;
+		cursor: pointer;
+	}
+	.names button:hover {
+		border-color: #ffffff;
+	}
+	.names button[aria-pressed='true'] {
+		border-color: #ffffff;
+		background: #ffffff;
+		color: var(--black);
+	}
+	.names button:focus-visible {
+		outline: 2px solid #ffffff;
+		outline-offset: 2px;
+	}
+	/* The same height whether it holds the frets shown or a tuner, so nothing below moves. */
+	.under {
+		height: 124px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+	.hint {
+		min-height: 44px;
+		display: grid;
+		place-items: center;
+		color: #b4b6b6;
+		font-size: 0.9375rem;
+	}
 	.window {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 8px;
+		gap: 14px;
 		color: #b4b6b6;
 		font-size: 0.9375rem;
 	}
 	.window span {
-		min-width: 7.5em;
+		width: 116px;
 		text-align: center;
 	}
 	.window button {
-		width: 44px;
-		height: 44px;
+		width: 48px;
+		height: 48px;
 		padding: 0;
-		border: 0;
+		border: 1px solid #7d8181;
 		border-radius: 10px;
 		background: transparent;
 		color: #ffffff;

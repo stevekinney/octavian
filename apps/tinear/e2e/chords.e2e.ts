@@ -61,6 +61,35 @@ test('the filters narrow the shapes and show what they are set to', async ({ pag
 	await expect(page.getByText(/^Bass C/)).toHaveCount(0);
 });
 
+test('retuning a string keeps the chord and finds new shapes', async ({ page }) => {
+	await page.goto('/chords');
+	await expect(shapes(page)).toHaveCount(4, SEARCH);
+	const name = page.getByRole('button', { name: 'Retune string 6, E 2' });
+	const under = page.locator('.ways');
+	const before = await under.boundingBox();
+	await name.click();
+	expect(await under.boundingBox()).toEqual(before);
+	const down = page.getByRole('button', { name: 'Tune string 6 down' });
+	await down.click();
+	await down.click();
+	await expect(page.getByRole('button', { name: 'Drop D tuning' })).toBeVisible();
+	await expect(chordName(page)).toHaveValue('C');
+	await expect(shapes(page).first()).toHaveAttribute('aria-pressed', 'true', SEARCH);
+	await expect(page.locator('.ways').getByRole('img', { name: /^D 2/ }).first()).toBeVisible();
+	await page.getByRole('button', { name: 'Back to E2' }).click();
+	await expect(page.getByRole('button', { name: 'Standard tuning' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Retune string 6, E 2' })).toBeFocused();
+});
+
+test('the bass tuning finds four-string shapes', async ({ page }) => {
+	await page.goto('/chords');
+	await page.getByRole('button', { name: 'Standard tuning' }).click();
+	await page.getByRole('combobox', { name: 'Tuning' }).selectOption('bass');
+	await expect(page.getByRole('button', { name: 'Bass tuning' })).toBeVisible();
+	await expect(page.locator('#chord-notes')).toContainText('C2, E2, G2, C3', SEARCH);
+	await expect(page.getByRole('button', { name: /^Retune string/ })).toHaveCount(4);
+});
+
 test('a name that is no chord says so', async ({ page }) => {
 	await page.goto('/chords');
 	await chordName(page).fill('Hello');

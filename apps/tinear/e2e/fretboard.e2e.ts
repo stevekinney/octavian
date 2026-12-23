@@ -85,12 +85,15 @@ test('on a phone, a miss shows the guess and every place at once', async ({ page
 		.toBe(0);
 });
 
-test('reading a note asks with a staff', async ({ page }) => {
-	await page.goto('/fretboard?exercise=read&seed=browser&focus=4');
-	await expect(page.getByRole('img', { name: /^The note to find: E/ })).toBeVisible();
-	await fret(page, 6, 0).click();
-	await expect(verdict(page)).toHaveText('Correct');
-});
+for (const width of [390, 1280])
+	test(`reading a note asks with a staff at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/fretboard?exercise=read&seed=browser&focus=4');
+		const staff = page.getByRole('img', { name: /^The note to find: E/ });
+		await expect(staff.locator('svg')).toBeVisible();
+		await fret(page, 6, 0).click();
+		await expect(verdict(page)).toHaveText('Correct');
+	});
 
 test('the exercises are links', async ({ page }) => {
 	await page.goto('/fretboard');
@@ -108,7 +111,7 @@ test('the settings pick the strings, frets and notes that are asked', async ({ p
 	await page.goto('/fretboard?seed=browser');
 	let drawer = await openSettings(page);
 	for (const string of ['String 1', 'String 2', 'String 3', 'String 4', 'String 5'])
-		await drawer.getByRole('button', { name: new RegExp(`^${string},`) }).click();
+		await drawer.getByRole('checkbox', { name: new RegExp(`^${string},`) }).uncheck();
 	await drawer.getByRole('slider', { name: 'Highest fret' }).press('Home');
 	await closeSettings(page);
 	// The open question keeps the settings it was asked with. After it, one place is left: the open
@@ -119,42 +122,56 @@ test('the settings pick the strings, frets and notes that are asked', async ({ p
 	await expect(marks(page, 'note')).toHaveAttribute('data-position', '0-0');
 
 	drawer = await openSettings(page);
-	await drawer.getByRole('button', { name: /^String 6,/ }).click();
+	await drawer.getByRole('checkbox', { name: /^String 6,/ }).uncheck();
 	await expect(drawer.getByRole('status')).toContainText(/string/i);
 });
 
-test('changes the tuning, refuses a bad one, and keeps a saved one', async ({ page }) => {
+test('tunes one string at a time, and saves, updates and removes a tuning', async ({ page }) => {
 	await page.goto('/fretboard');
 	await expect(fretboard(page).getByRole('gridcell')).toHaveCount(6 * 23);
+	const summary = page.locator('button.settings');
+	await expect(summary).not.toContainText('Standard');
 	let drawer = await openSettings(page);
-	await drawer
-		.getByRole('radiogroup', { name: 'Frets on the neck' })
-		.getByRole('radio', { name: '24', exact: true })
-		.click();
 	const tuning = drawer.getByLabel('Tuning', { exact: true });
-	await tuning.selectOption('custom');
-	const strings = drawer.getByLabel('Open strings, low to high', { exact: true });
-	await strings.fill('not notes');
-	await drawer.getByRole('button', { name: 'Apply tuning' }).click();
-	await expect(drawer.getByText(/Enter 2–8 notes with octaves/)).toBeVisible();
-	await strings.fill('C2 G2 C3 F3 A3 D4');
-	await drawer.getByLabel('Save tuning as').fill('My tuning');
-	await drawer.getByRole('button', { name: 'Save as new' }).click();
-	await expect(drawer.getByRole('button', { name: 'String 6, C2' })).toBeVisible();
+	const lowest = (note: string) => drawer.getByRole('checkbox', { name: `String 6, ${note}` });
+	await drawer.getByRole('button', { name: 'Tune string 6 down' }).click();
+	await expect(tuning).toHaveValue('custom');
+	await expect(lowest('E♭2')).toBeChecked();
+	await drawer.getByRole('button', { name: 'Tune string 6 down' }).click();
+	await expect(tuning).toHaveValue('dropD');
+	await expect(lowest('D2')).toBeChecked();
+	await drawer.getByRole('button', { name: 'Tune string 6 down' }).click();
+	await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(drawer.getByText('Enter a name for this tuning.')).toBeVisible();
+	await drawer.getByLabel('Name it to keep it').fill('Porch');
+	await drawer.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(tuning).toBeFocused();
+	await closeSettings(page);
+	await expect(summary).toContainText('Porch');
 
 	await page.reload();
 	drawer = await openSettings(page);
-	await tuning.selectOption({ label: 'Saved: My tuning' });
-	await expect(drawer.getByRole('button', { name: 'String 6, C2' })).toBeVisible();
-	await strings.fill('D2 A2 D3 G3 B3 E4');
-	await drawer.getByRole('button', { name: 'Update', exact: true }).click();
+	await tuning.selectOption({ label: 'Porch' });
+	await expect(lowest('C♯2')).toBeChecked();
+	await drawer.getByRole('button', { name: 'Tune string 1 up' }).click();
+	await drawer.getByRole('button', { name: 'Update Porch' }).click();
+	await expect(drawer.getByRole('checkbox', { name: 'String 1, F4' })).toBeChecked();
+	await drawer.getByRole('button', { name: 'Remove Porch' }).click();
+	await expect(tuning).toHaveValue('custom');
+	await expect(tuning.locator('option', { hasText: 'Porch' })).toHaveCount(0);
+});
 
-	await page.reload();
-	drawer = await openSettings(page);
-	await tuning.selectOption({ label: 'Saved: My tuning' });
-	await expect(drawer.getByRole('button', { name: 'String 6, D2' })).toBeVisible();
-	await drawer.getByRole('button', { name: 'Remove', exact: true }).click();
-	await expect(tuning.locator('option', { hasText: 'My tuning' })).toHaveCount(0);
+test('plays a bass, and adds a lower string to it', async ({ page }) => {
+	await page.goto('/fretboard?exercise=read&seed=browser');
+	const drawer = await openSettings(page);
+	await drawer.getByLabel('Tuning', { exact: true }).selectOption('bass');
+	await expect(drawer.getByRole('checkbox')).toHaveCount(4);
+	await expect(drawer.getByRole('checkbox', { name: 'String 4, E1' })).toBeChecked();
+	await drawer.getByRole('button', { name: 'Add lower' }).click();
+	await expect(drawer.getByRole('checkbox', { name: 'String 5, B0' })).toBeChecked();
+	await drawer.getByRole('button', { name: 'Remove lowest' }).click();
+	await closeSettings(page);
+	await expect(page.locator('button.settings')).toContainText('all strings, Bass');
 });
 
 for (const width of VIEWPORTS) {

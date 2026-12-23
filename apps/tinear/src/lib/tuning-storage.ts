@@ -69,11 +69,6 @@ export function readSavedTunings(
 	return readStoredTunings(storage);
 }
 
-export function loadSavedTunings(storage?: Storage | null): readonly SavedTuning[] {
-	const result = readStoredTunings(storage);
-	return result.ok ? result.value : [];
-}
-
 export function saveSavedTunings(
 	tunings: readonly SavedTuning[],
 	storage?: Storage | null

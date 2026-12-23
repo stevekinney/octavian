@@ -76,4 +76,35 @@ describe('ChordChart', () => {
 		expect(screen.getByRole('alert')).toBeVisible();
 		expect(screen.getByRole('alert').textContent).toContain('2 to 8 strings');
 	});
+
+	it('retunes a string from its name and goes back to the usual pitch', async () => {
+		let tuning: readonly number[] = [40, 45, 50, 55, 59, 64];
+		const played: number[] = [];
+		const props = () => ({
+			tuning,
+			frets: [null, 3, 2, 0, 1, 0],
+			onFretChange: () => {},
+			onStringPlay: (midi: number) => played.push(midi),
+			onTuningChange: (next: readonly number[]) => (tuning = next)
+		});
+		const { rerender } = render(ChordChart, props());
+		const down = () => screen.getByRole('button', { name: 'Tune string 6 down' });
+		await user.click(screen.getByRole('button', { name: 'Retune string 6, E 2' }));
+		expect(screen.queryByText(/^Frets/)).toBeNull();
+		await user.click(down());
+		await rerender(props());
+		await user.click(down());
+		await rerender(props());
+		expect(tuning).toEqual([38, 45, 50, 55, 59, 64]);
+		expect(screen.getByText('D 2, 2 semitones down')).toBeInTheDocument();
+
+		await user.click(screen.getByRole('button', { name: 'Back to E2' }));
+		await rerender(props());
+		expect(tuning[0]).toBe(40);
+		const name = screen.getByRole('button', { name: 'Retune string 6, E 2' });
+		expect(name).toHaveFocus();
+		expect(played).toEqual([40, 39, 38, 40]);
+		await user.click(name);
+		expect(screen.getByText('Frets 1 to 5')).toBeVisible();
+	});
 });

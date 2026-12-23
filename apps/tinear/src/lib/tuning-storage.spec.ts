@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import {
 	createSavedTuning,
-	loadSavedTunings,
 	readSavedTunings,
 	removeSavedTuning,
 	saveSavedTunings,
@@ -31,7 +30,7 @@ describe('tuning storage', () => {
 		const created = createSavedTuning('Studio', notes, target);
 		expect(created.ok).toBe(true);
 		if (!created.ok) return;
-		expect(loadSavedTunings(target)).toEqual([created.value]);
+		expect(readSavedTunings(target)).toEqual({ ok: true, value: [created.value] });
 		const updated = updateSavedTuning(
 			created.value.id,
 			'Drop setup',
@@ -54,7 +53,6 @@ describe('tuning storage', () => {
 
 	it('leaves malformed stored data untouched and reports it', () => {
 		const target = storage({ [TUNING_STORAGE_KEY]: '{broken' });
-		expect(loadSavedTunings(target)).toEqual([]);
 		expect(readSavedTunings(target).ok).toBe(false);
 		expect(createSavedTuning('New', notes, target).ok).toBe(false);
 		expect(target.getItem(TUNING_STORAGE_KEY)).toBe('{broken');
@@ -71,7 +69,7 @@ describe('tuning storage', () => {
 		expect(createSavedTuning('New', notes, target).ok).toBe(false);
 		expect(updateSavedTuning(created.value.id, 'Changed', [38, 45], target).ok).toBe(false);
 		expect(removeSavedTuning(created.value.id, target).ok).toBe(false);
-		expect(loadSavedTunings(target)).toEqual([created.value]);
+		expect(readSavedTunings(target)).toEqual({ ok: true, value: [created.value] });
 		expect(createSavedTuning('Unavailable', notes, null).ok).toBe(false);
 	});
 
