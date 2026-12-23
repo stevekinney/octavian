@@ -57,7 +57,7 @@ jobs:
           path: packages/octavian/coverage/lcov.info
           if-no-files-found: ignore
 
-  tinear-e2e:
+  browser-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

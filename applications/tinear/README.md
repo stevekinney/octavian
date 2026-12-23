@@ -48,6 +48,9 @@ bun run --cwd applications/tinear test:e2e
 bun run --cwd applications/tinear build
 ```
 
+Name a file to run one browser spec, for example
+`bun run --cwd applications/tinear test:e2e:production e2e/chords.e2e.ts`. Playwright flags work too.
+
 `test` runs two `bun test` lanes: `test:server` without a DOM, and `test:dom` for components and
 rune modules on happy-dom. Component behaviour that needs real layout runs in Playwright's
 development project against `/component-fixtures`.
