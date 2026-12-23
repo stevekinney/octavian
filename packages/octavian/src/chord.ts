@@ -478,13 +478,16 @@ export class Chord {
   /**
    * Returns the inversion whose bass note matches a chord tone.
    *
+   * The bass is matched by pitch class, so its octave is ignored.
+   *
    * @param bass The desired bass note.
    * @returns The resulting slash chord.
+   * @throws {RangeError} When the bass is not a chord tone.
    */
   public slash(bass: NoteLike): Chord {
     const requestedBass = Note.create(bass);
-    const baseIndex = this.#baseNotes.findIndex((candidate) =>
-      candidate.isEnharmonicTo(requestedBass),
+    const baseIndex = this.#baseNotes.findIndex(
+      (candidate) => candidate.chromaticIndex === requestedBass.chromaticIndex,
     );
     if (baseIndex === -1) {
       throw new RangeError('Slash chords are restricted to notes already present in the chord.');

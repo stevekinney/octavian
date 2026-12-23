@@ -170,6 +170,14 @@ describe('Chord', () => {
     },
   );
 
+  it('matches slash basses by pitch class, whatever octave is requested', () => {
+    const chord = Chord.create('C4', 'major');
+    expect(chord.slash('G3').name).toBe('C/G');
+    expect(chord.slash('G6').equals(chord.inversion(2))).toBe(true);
+    expect(chord.slash('B#2').equals(chord)).toBe(true);
+    expect(() => chord.slash('D3')).toThrow(RangeError);
+  });
+
   it('supports slash chords and catalog-backed interval edits', () => {
     const chord = Chord.create('C4', 'maj7');
     expect(chord.slash('E4').equals(chord.inversion(1))).toBe(true);
