@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { Chord } from './chord.ts';
+import type { ChordSuffix } from './chords.ts';
 import { Note } from './note.ts';
 
 const alteredDominantSeventhCases = [
@@ -169,6 +170,12 @@ describe('Chord', () => {
       expect(firstInversion.name).toBe(firstInversionName);
     },
   );
+
+  it('rejects inherited object keys as unknown chord suffixes', () => {
+    expect(() => Chord.create('C4', 'toString' as ChordSuffix)).toThrow(
+      'Unsupported chord suffix or symbol: toString.',
+    );
+  });
 
   it('matches slash basses by pitch class, whatever octave is requested', () => {
     const chord = Chord.create('C4', 'major');

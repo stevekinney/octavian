@@ -50,11 +50,11 @@ const CHORD_INTERVAL_LOOKUP = new Map<string, CanonicalChordSuffix>(
 
 /** Resolves a chord suffix or symbol to its canonical chord suffix. */
 export function resolveChordSuffix(input: ChordSuffix | ChordSymbol): CanonicalChordSuffix {
-  if (input in CANONICAL_CHORDS) {
+  if (Object.hasOwn(CANONICAL_CHORDS, input)) {
     // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
     return input as CanonicalChordSuffix;
   }
-  if (input in CHORD_ALIASES) {
+  if (Object.hasOwn(CHORD_ALIASES, input)) {
     // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
     return CHORD_ALIASES[input as keyof typeof CHORD_ALIASES];
   }
