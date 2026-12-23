@@ -4,7 +4,7 @@
 	import NavigationBar from '@lostgradient/cinder/navigation-bar';
 	import NavigationItem from '@lostgradient/cinder/navigation-item';
 	import Button from '@lostgradient/cinder/button';
-	import Menu from 'lucide-svelte/icons/menu';
+	import Menu from '@lucide/svelte/icons/menu';
 	import '../app.css';
 	import favicon from '../lib/assets/favicon.svg';
 	import { getNavigationState } from '@lostgradient/velveteen/navigation';

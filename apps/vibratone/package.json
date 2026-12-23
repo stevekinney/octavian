@@ -1,7 +1,7 @@
 {
 	"name": "vibratone",
-	"private": true,
 	"version": "0.0.1",
+	"private": true,
 	"type": "module",
 	"scripts": {
 		"build": "bun scripts/package-worker.ts",
@@ -22,35 +22,35 @@
 		"typecheck": "bun run check",
 		"verify:workspace-resolution": "bun scripts/verify-octavian-source.ts"
 	},
+	"dependencies": {
+		"@lostgradient/cinder": "0.38.0",
+		"@lostgradient/velveteen": "0.8.0",
+		"@lucide/svelte": "1.96.0",
+		"octavian": "workspace:*",
+		"vexflow": "5.12.0",
+		"web-audio-api": "^1.6.0"
+	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@happy-dom/global-registrator": "^21.0.4",
-		"@playwright/test": "^1.66.0",
+		"@playwright/test": "^1.66.1",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/jest-dom": "^8.0.0",
 		"@testing-library/svelte": "^5.4.2",
 		"@testing-library/user-event": "^14.6.15",
-		"@types/node": "^24.19.5",
+		"@types/node": "^26.6.12",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",
-		"globals": "^17.15.0",
+		"globals": "^17.15.1",
 		"happy-dom": "^21.0.4",
-		"playwright": "^1.66.0",
+		"playwright": "^1.66.1",
 		"prettier": "^3.10.3",
 		"prettier-plugin-svelte": "^4.2.0",
-		"svelte": "^5.61.1",
-		"svelte-check": "^4.8.1",
+		"svelte": "^5.63.0",
+		"svelte-check": "^4.8.2",
 		"typescript": "^6.0.3",
-		"typescript-eslint": "^8.76.0",
-		"wrangler": "^4.173.1"
-	},
-	"dependencies": {
-		"@lostgradient/cinder": "0.33.0",
-		"@lostgradient/velveteen": "0.5.0",
-		"lucide-svelte": "1.0.1",
-		"octavian": "workspace:*",
-		"vexflow": "5.11.0",
-		"web-audio-api": "^1.6.0"
+		"typescript-eslint": "^8.77.0",
+		"wrangler": "^4.177.0"
 	}
 }

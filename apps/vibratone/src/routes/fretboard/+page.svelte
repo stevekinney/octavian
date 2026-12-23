@@ -403,6 +403,7 @@
 	}
 	.settings :global(.range-field > .cinder-slider) {
 		grid-column: 1 / -1;
+		column-gap: 0;
 	}
 	.settings :global(.range-field .cinder-slider__header) {
 		display: none;

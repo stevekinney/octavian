@@ -98,9 +98,9 @@
 			<CheckboxGroup id={`${idPrefix}-eligible`} label="Eligible notes" disabled={!mounted}>
 				<div class="note-options">
 					{#each pitchClasses as pitchClass (pitchClass)}
-						{@const [sharp, flat] = bothSpellings(pitchClass)}
-						{@const enharmonic = isChromatic && isBlackPitchClass(pitchClass)}
-						<div class:tonic={key.tonicPc === pitchClass}>
+						{const [sharp, flat] = $derived(bothSpellings(pitchClass))}
+						{const enharmonic = $derived(isChromatic && isBlackPitchClass(pitchClass))}
+						<div class={{ tonic: key.tonicPc === pitchClass }}>
 							<Checkbox
 								label={enharmonic ? `${sharp}/${flat}` : noteLabel(pitchClass, key.spelling)}
 								aria-label={enharmonic ? `${sharp} or ${flat}` : undefined}

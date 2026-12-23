@@ -66,6 +66,11 @@
 		gap: var(--cinder-space-2);
 	}
 
+	/* The value shows beside the label, so its hidden column must not leave a gap after the track. */
+	:global(.octave-slider) {
+		column-gap: 0;
+	}
+
 	:global(.octave-slider .cinder-slider__header) {
 		display: none;
 	}

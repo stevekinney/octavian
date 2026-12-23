@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Card from '@lostgradient/cinder/card';
-	import Check from 'lucide-svelte/icons/check';
-	import X from 'lucide-svelte/icons/x';
+	import Check from '@lucide/svelte/icons/check';
+	import X from '@lucide/svelte/icons/x';
 	import { getPracticeState } from '../state.svelte.ts';
 	import { WHITE_PITCH_CLASSES, bothSpellings, noteLabel } from '../music.ts';
 
@@ -61,11 +61,10 @@
 	<div class="keyboard" role="group" aria-label="Piano keyboard">
 		<div class="white-row">
 			{#each whiteKeys as pc (pc)}
-				{@const kind = revealKind(pc)}
+				{const kind = $derived(revealKind(pc))}
 				<button
 					type="button"
-					class="white-key"
-					class:disabled={!eligible(pc)}
+					class={['white-key', { disabled: !eligible(pc) }]}
 					data-reveal={kind}
 					disabled={!eligible(pc) || !interactive}
 					aria-label={keyName(pc)}
@@ -87,12 +86,11 @@
 		</div>
 
 		{#each blackKeys as key (key.pc)}
-			{@const kind = revealKind(key.pc)}
-			{@const [sharp] = bothSpellings(key.pc)}
+			{const kind = $derived(revealKind(key.pc))}
+			{const [sharp] = $derived(bothSpellings(key.pc))}
 			<button
 				type="button"
-				class="black-key"
-				class:disabled={!eligible(key.pc)}
+				class={['black-key', { disabled: !eligible(key.pc) }]}
 				data-reveal={kind}
 				disabled={!eligible(key.pc) || !interactive}
 				style:left="{(key.gapIndex + 1) * (100 / 7)}%"

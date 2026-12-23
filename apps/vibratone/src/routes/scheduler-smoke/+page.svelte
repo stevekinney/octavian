@@ -3,8 +3,8 @@
 	import Button from '@lostgradient/cinder/button';
 	import Card from '@lostgradient/cinder/card';
 	import { onDestroy, onMount } from 'svelte';
-	import Play from 'lucide-svelte/icons/play';
-	import Square from 'lucide-svelte/icons/square';
+	import Play from '@lucide/svelte/icons/play';
+	import Square from '@lucide/svelte/icons/square';
 	import { getSynth } from '../../lib/audio.ts';
 	import { createScheduler, toScheduledEvents, type Scheduler } from '../../lib/audio-scheduler.ts';
 	import { pitchToFrequency, type Pitch } from '../../lib/music.ts';

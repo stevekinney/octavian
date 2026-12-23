@@ -77,8 +77,7 @@ function matchChordSymbol(
 ): { readonly symbol: ChordSymbol; readonly rest: string } | null {
   // Empty or slash-only → major triad (empty symbol).
   if (input === '' || input.startsWith('/')) {
-    // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
-    return { symbol: '' as ChordSymbol, rest: input };
+    return { symbol: '', rest: input };
   }
 
   for (const symbol of CHORD_SYMBOLS_BY_LENGTH) {

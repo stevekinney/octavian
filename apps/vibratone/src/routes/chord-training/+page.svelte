@@ -6,7 +6,7 @@
 	import Checkbox from '@lostgradient/cinder/checkbox';
 	import CheckboxGroup from '@lostgradient/cinder/checkbox-group';
 	import Select from '@lostgradient/cinder/select';
-	import Play from 'lucide-svelte/icons/play';
+	import Play from '@lucide/svelte/icons/play';
 	import { KEYS } from '../../lib/music.ts';
 	import { ChordAudio } from '../../lib/chord-audio.ts';
 	import {
