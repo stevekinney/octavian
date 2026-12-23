@@ -45,10 +45,10 @@
 	import DrillVerdict from './drill-verdict.svelte';
 	import Fretboard, { type FretMark } from './fretboard.svelte';
 	import HeardSound from './heard-sound.svelte';
-	import MusicNotation from './music-notation.svelte';
 	import NeckRange from './neck-range.svelte';
 	import NextButton from './next-button.svelte';
 	import NotePad from './note-pad.svelte';
+	import NoteStaff from './note-staff.svelte';
 	import ScaleFields from './scale-fields.svelte';
 	import SetReview from './set-review.svelte';
 	import SetScore from './set-score.svelte';
@@ -362,13 +362,11 @@
 						{:else}
 							<p class="ask">Find this note</p>
 							<div class="notation">
-								<MusicNotation
+								<NoteStaff
 									clef={tuningClef(question.settings.tuning)}
-									keySignature={key.signature}
-									ariaLabel={`The note to find: ${spokenName(midiLabel(question.position.midi, spelling))}`}
-									notes={[
-										{ keys: [notationKey(question.position.midi, key.signature)], duration: 'q' }
-									]}
+									signature={key.signature}
+									noteKey={notationKey(question.position.midi, key.signature)}
+									label={`The note to find: ${spokenName(midiLabel(question.position.midi, spelling))}`}
 								/>
 							</div>
 						{/if}

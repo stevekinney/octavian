@@ -1,4 +1,4 @@
-/** Where a key signature and its key note sit on a five-line staff, for the clefs Hemitone drills. */
+/** Where key signatures and notes sit on a five-line staff, for the clefs Hemitone drills. */
 
 export type StaffClef = 'treble' | 'bass' | 'alto' | 'tenor';
 
@@ -50,4 +50,59 @@ export function letterStep(clef: StaffClef, letter: string): number {
 /** The letter drawn at a number of steps below the top line. */
 export function letterAt(clef: StaffClef, step: number): string {
 	return LETTERS[(((TOP_LINE[clef] - step) % 7) + 7) % 7]!;
+}
+
+/** Sharps (positive) or flats (negative) in each major signature that practice notates. */
+const MAJOR_SIGNATURES = {
+	C: 0,
+	G: 1,
+	D: 2,
+	A: 3,
+	E: 4,
+	B: 5,
+	'F#': 6,
+	F: -1,
+	Bb: -2,
+	Eb: -3,
+	Ab: -4,
+	Db: -5
+} as const;
+
+export type MajorSignature = keyof typeof MAJOR_SIGNATURES;
+
+const SHARP_LETTERS = 'FCGDAEB';
+
+export type Accidental = 'sharp' | 'flat' | 'natural';
+
+export type StaffNote = {
+	/** Sharps in the key signature when positive, flats when negative. */
+	signature: number;
+	/** Steps below the top line. Below 0 or above 8 is off the staff. */
+	step: number;
+	/** The sign the note needs beside it, given what the key signature already says. */
+	accidental: Accidental | null;
+	/** Steps of the ledger lines that carry the note to the staff. */
+	ledgers: number[];
+};
+
+/** Place a note key such as `c#/4` on a staff under a major key signature. */
+export function staffNote(clef: StaffClef, signature: MajorSignature, noteKey: string): StaffNote {
+	const match = /^([a-g])(#|b)?\/(-?\d+)$/.exec(noteKey);
+	if (!match) throw new TypeError(`Not a note key: ${noteKey}`);
+	const [, lowercase, sign, octave] = match;
+	const letter = lowercase!.toUpperCase();
+	const step = TOP_LINE[clef] - (Number(octave) * 7 + LETTERS.indexOf(letter));
+
+	const count = MAJOR_SIGNATURES[signature];
+	const order = SHARP_LETTERS.indexOf(letter);
+	const inKey = count > 0 && order < count ? '#' : count < 0 && 6 - order < -count ? 'b' : '';
+	const written = sign ?? '';
+	const accidental =
+		written === inKey ? null : written === '#' ? 'sharp' : written === 'b' ? 'flat' : 'natural';
+
+	const ledgers: number[] = [];
+	for (let line = -2; line >= step; line -= 2) ledgers.push(line);
+	for (let line = 10; line <= step; line += 2) ledgers.push(line);
+
+	return { signature: count, step, accidental, ledgers };
 }

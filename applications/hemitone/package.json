@@ -28,7 +28,6 @@
 		"@lostgradient/velveteen": "0.8.0",
 		"@lucide/svelte": "1.96.0",
 		"octavian": "workspace:*",
-		"vexflow": "5.12.0",
 		"web-audio-api": "^1.6.0"
 	},
 	"devDependencies": {

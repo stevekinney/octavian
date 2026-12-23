@@ -111,6 +111,23 @@ for (const width of [390, 1280])
 		await expect(verdict(page)).toHaveText('Correct');
 	});
 
+test('the staff arrives with its question, not after another download', async ({ page }) => {
+	// Note what the staff holds at the moment it is first on the page, however slow the machine.
+	await page.addInitScript(() => {
+		const observer = new MutationObserver(() => {
+			const staff = document.querySelector('[aria-label^="The note to find"]');
+			if (!staff) return;
+			observer.disconnect();
+			Object.assign(window, { drawnOnArrival: staff.querySelector('svg') !== null });
+		});
+		observer.observe(document, { childList: true, subtree: true });
+	});
+	await page.goto('/fretboard?exercise=read&seed=browser&focus=4');
+	await expect
+		.poll(() => page.evaluate(() => (window as { drawnOnArrival?: boolean }).drawnOnArrival))
+		.toBe(true);
+});
+
 test('the exercises are links', async ({ page }) => {
 	await page.goto('/fretboard');
 	const exercises = page.getByRole('navigation', { name: 'Exercise' });
