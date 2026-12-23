@@ -4,12 +4,10 @@
 	import { onMount, type Component } from 'svelte';
 	import ChordChart from '../../lib/components/chord-chart.svelte';
 	import Fretboard from '../../lib/components/fretboard.svelte';
-	import MusicNotation from '../../lib/components/music-notation.svelte';
 
 	const components = {
 		'chord-chart': ChordChart,
-		fretboard: Fretboard,
-		'music-notation': MusicNotation
+		fretboard: Fretboard
 	} as Record<string, Component<Record<string, unknown>>>;
 
 	let name = $state<string | null>(null);

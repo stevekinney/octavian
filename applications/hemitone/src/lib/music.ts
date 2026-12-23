@@ -8,7 +8,7 @@
  */
 
 import { Note, Scale, createMidiKey, midiToFrequency } from 'octavian';
-import type { KeySignature } from './notation.ts';
+import type { MajorSignature } from './staff.ts';
 
 /** A pitch class: an integer 0–11 where 0 = C and 11 = B. */
 export type PitchClass = number;
@@ -87,7 +87,7 @@ export type KeyDefinition = {
 	spelling: Spelling;
 	mode: ModeName;
 	/** The major key signature used to notate this mode. */
-	signature: KeySignature;
+	signature: MajorSignature;
 };
 
 /**
@@ -108,7 +108,7 @@ const ROOT_DEFINITIONS = [
 	['Eb', 'E♭', 3, 'flat', 'Eb'],
 	['Ab', 'A♭', 8, 'flat', 'Ab'],
 	['Db', 'D♭', 1, 'flat', 'Db']
-] as const satisfies readonly [string, string, PitchClass, Spelling, KeySignature][];
+] as const satisfies readonly [string, string, PitchClass, Spelling, MajorSignature][];
 
 const ROOT_BY_PC = new Map<number, (typeof ROOT_DEFINITIONS)[number]>(
 	ROOT_DEFINITIONS.map((root) => [root[2], root])

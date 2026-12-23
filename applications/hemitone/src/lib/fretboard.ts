@@ -160,12 +160,12 @@ export function pickPosition(
 	return positions[index];
 }
 
-/** Convert a MIDI number to VexFlow's lowercase note key under a major key spelling. */
+/** Convert a MIDI number to a lowercase staff note key, such as `c#/4`, under a major key spelling. */
 export function notationKey(midi: number, keyId: string): string {
 	if (!Number.isInteger(midi) || midi < 0 || midi > 127) return '';
 	const key = keyById(keyId);
 	const tonic = KEY_TONICS[key.id];
-	if (!tonic) return vexflowNote(Note.fromMidi(midi, 'sharps'));
+	if (!tonic) return lowercaseNoteKey(Note.fromMidi(midi, 'sharps'));
 
 	const tonicLetter = tonic[0];
 	const tonicPc = normalizePitchClass(key.tonicPc ?? 0);
@@ -186,14 +186,14 @@ export function notationKey(midi: number, keyId: string): string {
 	}
 	const spelling = spellings.get(midi % 12);
 	if (!spelling || Math.abs(spelling.accidental) > 2) {
-		return vexflowNote(Note.fromMidi(midi, key.spelling === 'flat' ? 'flats' : 'sharps'));
+		return lowercaseNoteKey(Note.fromMidi(midi, key.spelling === 'flat' ? 'flats' : 'sharps'));
 	}
 	const octave =
 		Math.floor((midi - NATURAL_PITCH_CLASSES[spelling.letter] - spelling.accidental) / 12) - 1;
 	return `${spelling.letter.toLowerCase()}${'#'.repeat(Math.max(0, spelling.accidental))}${'b'.repeat(Math.max(0, -spelling.accidental))}/${octave}`;
 }
 
-function vexflowNote(note: Note): string {
+function lowercaseNoteKey(note: Note): string {
 	const name = note.note.replace('♯', '#').replace('♭', 'b');
 	return `${name.toLowerCase()}/${note.octave}`;
 }
