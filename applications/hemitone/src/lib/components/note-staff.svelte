@@ -50,6 +50,7 @@
 			{#each { length: 5 }, line (line)}
 				<line x2="100%" y1={y(line * 2)} y2={y(line * 2)} />
 			{/each}
+			<line x1="0.5" x2="0.5" y1={y(0)} y2={y(8)} />
 			<path d={CLEFS[clef].path} transform={place(6, CLEFS[clef].line * 2)} />
 			{#each signatureSteps(clef, note.signature) as step, index (index)}
 				<path
