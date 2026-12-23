@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { INTERVALS, resolveInterval } from './intervals.ts';
-import { CHORDS, resolveChordSuffix } from './chords.ts';
+import { CHORDS, CHORD_SYMBOLS, resolveChordSuffix } from './chords.ts';
 import { SCALES, resolveScaleType } from './scales.ts';
 import { isInterval, isChordSuffix, isScaleType } from './music-utilities.ts';
 import {
@@ -39,6 +39,10 @@ describe('chord catalog', () => {
     expect(resolveChordSuffix('dominantSeventhSuspendedSecond')).toBe(
       'dominantSeventhSuspendedSecond',
     );
+  });
+
+  it.each(CHORD_SYMBOLS)('chord symbol "%s" resolves to a key that exists in CHORDS', (symbol) => {
+    expect(CHORDS).toHaveProperty(resolveChordSuffix(symbol));
   });
 
   const chordKeys = Object.keys(CHORDS).filter(isChordSuffix);

@@ -25,7 +25,9 @@ describe('readChordName', () => {
 		['Cmin7', 'Cm7'],
 		['C-7', 'Cm7'],
 		['CM7', 'Cmaj7'],
-		['Cmaj', 'C']
+		['Cmaj', 'C'],
+		['CMaj7', 'Cmaj7'],
+		['F-7/C', 'Fm7/C']
 	])('reads %p as %p', (text, name) => {
 		expect(readChordName(text)?.name).toBe(name);
 	});

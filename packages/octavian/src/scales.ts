@@ -373,6 +373,7 @@ const MODE_TO_SCALE_TYPE: Record<ModeName, CanonicalScaleType> = {
  *
  * @param type The scale name to resolve.
  * @returns The canonical scale name.
+ * @throws {TypeError} When the scale name is not in the catalog.
  */
 export function resolveScaleType(type: ScaleType): CanonicalScaleType {
   switch (type) {
@@ -391,6 +392,9 @@ export function resolveScaleType(type: ScaleType): CanonicalScaleType {
     case 'wholeHalfDiminished':
       return 'diminished';
     default:
+      if (!Object.hasOwn(SCALES, type)) {
+        throw new TypeError(`Unsupported scale type: ${String(type)}.`);
+      }
       return type;
   }
 }

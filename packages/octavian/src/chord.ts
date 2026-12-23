@@ -186,15 +186,13 @@ export class Chord {
     const { root, suffix, symbol, bass } = parseChordParts(name);
     const chord = new Chord(root, suffix);
     if (bass !== null) {
-      // The name gives no octave, so "Bb/D" means whichever D the chord has, not D4.
-      const requested = Note.create(bass).chromaticIndex;
-      const index = chord.#baseNotes.findIndex((note) => note.chromaticIndex === requested);
-      if (index === -1) {
+      try {
+        return chord.slash(bass);
+      } catch {
         throw new TypeError(
           `Bass note "${bass}" is not a chord tone of ${root}${symbol} — slash chords are parsed as inversions and the bass must be a chord tone. In chord name "${name.trim()}".`,
         );
       }
-      return chord.inversion(toInversionCount(index));
     }
     return chord;
   }
@@ -480,13 +478,16 @@ export class Chord {
   /**
    * Returns the inversion whose bass note matches a chord tone.
    *
+   * The bass is matched by pitch class, so its octave is ignored.
+   *
    * @param bass The desired bass note.
    * @returns The resulting slash chord.
+   * @throws {RangeError} When the bass is not a chord tone.
    */
   public slash(bass: NoteLike): Chord {
     const requestedBass = Note.create(bass);
-    const baseIndex = this.#baseNotes.findIndex((candidate) =>
-      candidate.isEnharmonicTo(requestedBass),
+    const baseIndex = this.#baseNotes.findIndex(
+      (candidate) => candidate.chromaticIndex === requestedBass.chromaticIndex,
     );
     if (baseIndex === -1) {
       throw new RangeError('Slash chords are restricted to notes already present in the chord.');

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test.ts';
 import { COLOR_SCHEMES, VIEWPORTS, expectNoSidewaysScroll } from './drill.ts';
 
 async function saveHistory(page: Page) {

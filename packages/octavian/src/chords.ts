@@ -5,7 +5,12 @@ import type {
   ChordSuffix,
   ChordQuality,
 } from './chord-catalog-types.js';
-import { CANONICAL_CHORDS, CHORD_ALIASES, CHORD_QUALITY_BY_SUFFIX } from './chord-catalog-data.js';
+import {
+  ALTERNATE_CHORD_SYMBOL_SUFFIXES,
+  CANONICAL_CHORDS,
+  CHORD_ALIASES,
+  CHORD_QUALITY_BY_SUFFIX,
+} from './chord-catalog-data.js';
 export { CHORDS } from './chord-catalog-data.js';
 export { CHORD_SYMBOLS } from './chord-catalog-types.js';
 export type {
@@ -25,13 +30,16 @@ export type {
 } from './chord-catalog-types.js';
 export { createChordName, createSlashChordName } from './chord-catalog-types.js';
 
-const CHORD_SYMBOL_TO_SUFFIX = new Map<ChordSymbol, CanonicalChordSuffix>(
-  Object.entries(CANONICAL_CHORDS).map(([suffix, information]) => [
-    information.symbol,
-    // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
-    suffix as CanonicalChordSuffix,
-  ]),
-);
+const CHORD_SYMBOL_TO_SUFFIX = new Map<string, CanonicalChordSuffix>([
+  ...ALTERNATE_CHORD_SYMBOL_SUFFIXES,
+  ...Object.entries(CANONICAL_CHORDS).map(
+    ([suffix, information]): [string, CanonicalChordSuffix] => [
+      information.symbol,
+      // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
+      suffix as CanonicalChordSuffix,
+    ],
+  ),
+]);
 const CHORD_INTERVAL_LOOKUP = new Map<string, CanonicalChordSuffix>(
   Object.entries(CANONICAL_CHORDS).map(([suffix, information]) => [
     information.intervals.join('|'),
@@ -42,16 +50,15 @@ const CHORD_INTERVAL_LOOKUP = new Map<string, CanonicalChordSuffix>(
 
 /** Resolves a chord suffix or symbol to its canonical chord suffix. */
 export function resolveChordSuffix(input: ChordSuffix | ChordSymbol): CanonicalChordSuffix {
-  if (input in CANONICAL_CHORDS) {
+  if (Object.hasOwn(CANONICAL_CHORDS, input)) {
     // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
     return input as CanonicalChordSuffix;
   }
-  if (input in CHORD_ALIASES) {
+  if (Object.hasOwn(CHORD_ALIASES, input)) {
     // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
     return CHORD_ALIASES[input as keyof typeof CHORD_ALIASES];
   }
-  // oxlint-disable-next-line typescript-eslint/no-unsafe-type-assertion
-  const symbolMatch = CHORD_SYMBOL_TO_SUFFIX.get(input as ChordSymbol);
+  const symbolMatch = CHORD_SYMBOL_TO_SUFFIX.get(input);
   if (symbolMatch) return symbolMatch;
   throw new TypeError(`Unsupported chord suffix or symbol: ${input}.`);
 }

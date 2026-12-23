@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test.ts';
 
 // Component tests that need real layout, fonts, or SVG geometry, which happy-dom lacks. They
 // drive the development-only `/component-fixtures` page; the rest of each component's tests run

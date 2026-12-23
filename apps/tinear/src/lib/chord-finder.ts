@@ -37,7 +37,10 @@ function tryParse(name: string): Chord | null {
 	}
 }
 
-/** Read a chord name the way people type one: printed accidentals, a small root, "min" or "M7". */
+/**
+ * Read a chord name the way people type one: printed accidentals, a small root, "min" or "M7".
+ * The name that comes back is the usual spelling, whichever one was typed.
+ */
 export function readChordName(text: string): { name: string; chord: Chord } | null {
 	const plain = text
 		.trim()
@@ -47,9 +50,9 @@ export function readChordName(text: string): { name: string; chord: Chord } | nu
 	const usual = plain
 		.replace(/^([A-G][#b]?)(?:min|-)/, '$1m')
 		.replace(/^([A-G][#b]?)(?:M|Maj)(?=\d|$|\/)/, '$1maj');
-	for (const name of [plain, usual, usual.replace(/maj(?=$|\/)/, '')]) {
+	for (const name of [plain, usual]) {
 		const chord = tryParse(name);
-		if (chord) return { name, chord };
+		if (chord) return { name: chord.name, chord };
 	}
 	return null;
 }

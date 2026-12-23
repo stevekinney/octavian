@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import * as fc from 'fast-check';
 import { Chord } from './chord.js';
+import { CHORD_SYMBOLS, resolveChordSuffix } from './chords.js';
 import { Key } from './key.js';
+import { NATURALS } from './note-spellings.js';
 import { Scale } from './scale.js';
 import {
   formatChord,
@@ -93,6 +95,73 @@ describe('parseChordName', () => {
     ['G7/F', 3],
   ])('parses %s, whose bass is above the B-to-C octave break', (name, inversion) => {
     expect(parseChordName(name).inversionIndex).toBe(inversion);
+  });
+
+  it.each([
+    ['G/D', ['D5', 'G5', 'B5']],
+    ['F/C', ['C5', 'F5', 'A5']],
+    ['Am/C', ['C5', 'E5', 'A5']],
+    ['A/C#', ['C#5', 'E5', 'A5']],
+    ['G7/F', ['F5', 'G5', 'B5', 'D6']],
+    ['Am7/C', ['C5', 'E5', 'G5', 'A5']],
+  ])('parses slash chord %s, whose bass lies in the next octave', (name, notes) => {
+    const chord = parseChordName(name);
+    expect(chord.notes.map(String)).toEqual(notes);
+    expect(chord.name as string).toBe(name);
+  });
+
+  it('parses every inversion of every catalog chord on every natural root', () => {
+    for (const root of NATURALS) {
+      for (const suffix of new Set(CHORD_SYMBOLS.map(resolveChordSuffix))) {
+        const chord = Chord.create(root, suffix);
+        for (const note of chord.notes) {
+          const slash = chord.slash(note);
+          const parsed = parseChordName(slash.name);
+          expect(parsed.bass.note).toBe(note.note);
+          expect(parsed.sameChromaticIndexes(slash)).toBe(true);
+        }
+      }
+    }
+  });
+
+  it.each([
+    ['CM', 'major'],
+    ['Cmaj', 'major'],
+    ['Cmin', 'minor'],
+    ['C-', 'minor'],
+    ['C°', 'diminished'],
+    ['C+', 'augmented'],
+    ['Csus', 'suspendedFourth'],
+    ['CM7', 'majorSeventh'],
+    ['CΔ', 'majorSeventh'],
+    ['CΔ7', 'majorSeventh'],
+    ['Cmin7', 'minorSeventh'],
+    ['C-7', 'minorSeventh'],
+    ['C°7', 'diminishedSeventh'],
+    ['Cø', 'halfDiminishedSeventh'],
+    ['Cø7', 'halfDiminishedSeventh'],
+    ['Cm7♭5', 'halfDiminishedSeventh'],
+    ['Cmin7b5', 'halfDiminishedSeventh'],
+    ['C-7b5', 'halfDiminishedSeventh'],
+    ['Cmaj7♯5', 'augmentedMajorSeventh'],
+    ['Cmin6', 'minorSixth'],
+    ['C-6', 'minorSixth'],
+    ['CM9', 'majorNinth'],
+    ['CΔ9', 'majorNinth'],
+    ['Cmin9', 'minorNinth'],
+    ['C-9', 'minorNinth'],
+    ['CM11', 'majorEleventh'],
+    ['Cmin11', 'minorEleventh'],
+    ['C-11', 'minorEleventh'],
+    ['CM13', 'majorThirteenth'],
+    ['Cmin13', 'minorThirteenth'],
+    ['C-13', 'minorThirteenth'],
+  ])('parses the alternate spelling %s as %s', (name, suffix) => {
+    expect(parseChordName(name).suffix as string).toBe(suffix);
+  });
+
+  it('combines alternate spellings with a slash bass', () => {
+    expect(parseChordName('F-7/C').name as string).toBe('Fm7/C');
   });
 
   it('parses slash chord C7b9/G', () => {

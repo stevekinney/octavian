@@ -525,10 +525,14 @@ noteNameToChromaticIndex('C#'); // 1
 ```ts
 import { CHORD_SYMBOLS, resolveChordSuffix } from 'octavian';
 
-CHORD_SYMBOLS; // ["m", "m7", "maj7", "dim", ...] — short display symbols
+CHORD_SYMBOLS; // ["m", "m7", "maj7", "dim", ...] — every accepted chord symbol
 resolveChordSuffix('m7'); // "minorSeventh"
 resolveChordSuffix('Δ7'); // "majorSeventh"
 ```
+
+Common alternate spellings such as `M7`, `Δ7`, `-7`, `min7`, `ø7`, `°7`, and `sus` are accepted
+wherever a chord symbol is. Chord names always use the canonical symbol, so
+`Chord.parse('C-7').name` is `"Cm7"`.
 
 ## Key Signatures
 
