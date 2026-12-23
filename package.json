@@ -1,7 +1,7 @@
 {
   "name": "octavian-monorepo",
   "private": true,
-  "description": "Workspace for the Octavian music theory library and Tin Ear application.",
+  "description": "Workspace for the Octavian music theory library and Hemitone application.",
   "license": "MIT",
   "author": "Steve Kinney <hello@stevekinney.net>",
   "type": "module",

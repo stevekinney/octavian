@@ -21,7 +21,7 @@ bun run --cwd packages/octavian test src/midi   # Run tests in a specific direct
 bun run --cwd packages/octavian test chord      # Run test files whose path matches
 bun run --cwd packages/octavian test --watch    # Watch mode
 bun run --cwd packages/octavian test:ci         # Generate coverage
-bun run --cwd applications/tinear test:e2e:production e2e/chords.e2e.ts  # Run one browser spec
+bun run --cwd applications/hemitone test:e2e:production e2e/chords.e2e.ts  # Run one browser spec
 ```
 
 ### Code Quality
@@ -47,8 +47,8 @@ bun run package:check    # Run publint + @arethetypeswrong/cli on packed tarball
 ## Workspace Layout
 
 The repository root is a private Bun workspace orchestrated by Turborepo. The publishable `octavian`
-package lives in `packages/octavian`, and the private Tin Ear application lives in
-`applications/tinear`, which has its own `AGENTS.md`. Repository hooks remain in `scripts/hooks`.
+package lives in `packages/octavian`, and the private Hemitone application lives in
+`applications/hemitone`, which has its own `AGENTS.md`. Repository hooks remain in `scripts/hooks`.
 Run shared quality gates from the repository root. Run package-relative scripts and direct Bun test
 commands from `packages/octavian`.
 
@@ -146,7 +146,7 @@ The package is ESM-only, with no runtime dependencies and no CommonJS build.
   `packages/octavian/dist/browser/`.
 - `tsc` writes the declarations to `packages/octavian/dist/`, with `isolatedDeclarations` enabled.
 
-Each `exports` entry also has a `source` condition that points at the TypeScript source. Tin Ear
+Each `exports` entry also has a `source` condition that points at the TypeScript source. Hemitone
 opts in to it, so it reads library changes without a rebuild. `publint`, `@arethetypeswrong/cli` and
 `validate-artifacts.ts` check the result.
 
