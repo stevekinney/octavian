@@ -17,7 +17,7 @@
         "typescript": "catalog:",
       },
     },
-    "apps/tinear": {
+    "applications/tinear": {
       "name": "tinear",
       "version": "0.0.1",
       "dependencies": {
@@ -38,13 +38,13 @@
         "@testing-library/user-event": "^14.6.15",
         "@types/node": "^26.6.12",
         "happy-dom": "^21.0.4",
-        "oxlint": "^1.99.0",
+        "oxlint": "catalog:",
         "playwright": "^1.66.1",
-        "prettier": "^3.10.3",
-        "prettier-plugin-svelte": "^4.2.0",
+        "prettier": "catalog:",
+        "prettier-plugin-svelte": "catalog:",
         "svelte": "^5.63.0",
         "svelte-check": "^4.8.2",
-        "typescript": "^7.1.2",
+        "typescript": "catalog:",
         "wrangler": "^4.177.0",
       },
     },
@@ -1089,7 +1089,7 @@
 
     "thenify-all": ["thenify-all@1.6.0", "", { "dependencies": { "thenify": ">= 3.1.0 < 4" } }, "sha512-RNxQH/qI8/t3thXJDwcstUO4zeqo64+Uy/+sNVRBx4Xn2OX+OZ9oP+iJnNFqplFra2ZUVeKCSa2oVWi3T4uVmA=="],
 
-    "tinear": ["tinear@workspace:apps/tinear"],
+    "tinear": ["tinear@workspace:applications/tinear"],
 
     "tinyexec": ["tinyexec@1.6.0", "", {}, "sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw=="],
 
