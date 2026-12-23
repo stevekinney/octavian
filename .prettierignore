@@ -1,9 +1,9 @@
 # Build artifacts
 dist/
-apps/vibratone/.velveteen/
-apps/vibratone/.wrangler/
-apps/vibratone/artifact/
-apps/vibratone/output/
+apps/tinear/.velveteen/
+apps/tinear/.wrangler/
+apps/tinear/artifact/
+apps/tinear/output/
 build/
 coverage/
 test-results/

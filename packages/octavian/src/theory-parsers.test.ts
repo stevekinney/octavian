@@ -89,6 +89,15 @@ describe('parseChordName', () => {
   });
 
   it.each([
+    ['Bb/D', 1],
+    ['Bb/F', 2],
+    ['Am/E', 2],
+    ['G7/F', 3],
+  ])('parses %s, whose bass is above the B-to-C octave break', (name, inversion) => {
+    expect(parseChordName(name).inversionIndex).toBe(inversion);
+  });
+
+  it.each([
     ['G/D', ['D5', 'G5', 'B5']],
     ['F/C', ['C5', 'F5', 'A5']],
     ['Am/C', ['C5', 'E5', 'A5']],
