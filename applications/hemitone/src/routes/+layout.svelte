@@ -6,7 +6,7 @@
 	import Button from '@lostgradient/cinder/button';
 	import '../app.css';
 	import { getNavigationState } from '@lostgradient/velveteen/navigation';
-	import EarMark from '../lib/components/ear-mark.svelte';
+	import LogoMark from '../lib/components/logo-mark.svelte';
 	import SiteFooter from '../lib/components/site-footer.svelte';
 
 	const pages = [
@@ -41,7 +41,7 @@
 <div class="site">
 	<NavigationBar class="site-navigation" label="Primary" bind:mobileMenuOpen>
 		{#snippet brand()}
-			<a class="brand" href="/ear-training"><EarMark />Hemitone</a>
+			<a class="brand" href="/ear-training"><LogoMark />Hemitone</a>
 		{/snippet}
 		{#snippet menuToggle(attributes)}
 			<span class="menu">

@@ -9,7 +9,7 @@
 		| 'chord-finder';
 
 	const CARD_DESCRIPTIONS: Record<SharingCard, string> = {
-		hemitone: 'Hemitone in white letters, with a coral dot on the i.',
+		hemitone: 'Hemitone. A dot cut in half, with the coral half one step higher.',
 		'ear-training': 'Ear training. A vibraphone with a coral ball on the bar being played.',
 		'chord-training': 'Chord training. A vibraphone with three mallets, one of them coral.',
 		'key-signatures': 'Key signatures. A treble staff with four sharps and a coral note.',
