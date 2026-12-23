@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 
 for (const width of [320, 768, 1280]) {
 	for (const colorScheme of ['light', 'dark'] as const) {

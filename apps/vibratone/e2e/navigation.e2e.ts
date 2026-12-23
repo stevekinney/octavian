@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 
-const navigation = (page: import('@playwright/test').Page) =>
+const navigation = (page: import('./test.ts').Page) =>
 	page.getByRole('navigation', { name: 'Primary navigation' });
 
 test('opens and closes the mobile navigation with the menu button', async ({ page }) => {

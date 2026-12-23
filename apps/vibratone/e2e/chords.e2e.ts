@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 
 test('identifies the default C shape and supports open and muted string editing', async ({
 	page

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test.ts';
 
 /** The on-screen piano (scoped so its keys aren't confused with setup chips). */
 function keyboard(page: Page) {
@@ -181,7 +181,7 @@ for (const viewport of viewports) {
 		await expect(cNote).toBeChecked();
 		await expect(eligible.getByRole('checkbox', { checked: true })).toHaveCount(7);
 		const octaveHeading = await page.locator('.octave-field').evaluate((element) => {
-			const label = element.querySelector('label')!.getBoundingClientRect();
+			const label = element.querySelector('.cinder-form-field__label')!.getBoundingClientRect();
 			const summary = element
 				.querySelector('.cinder-form-field__description')!
 				.getBoundingClientRect();

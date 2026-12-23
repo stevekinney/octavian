@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 
 test('plays and scores a fixed-root chord exercise', async ({ page }) => {
 	await page.goto('/chord-training');
