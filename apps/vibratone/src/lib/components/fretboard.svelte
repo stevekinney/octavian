@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { FretCount, FretPosition } from '$lib/fretboard';
-	import { formatPitch } from '$lib/music';
+	import type { FretCount, FretPosition } from '../fretboard.ts';
+	import { formatPitch } from '../music.ts';
 	import StringTuningControl from './string-tuning-control.svelte';
 
 	interface Props {
@@ -160,7 +160,7 @@
 	}
 </script>
 
-<div class="fretboard-shell" data-testid="fretboard" class:vertical>
+<div class={['fretboard-shell', { vertical }]} data-testid="fretboard">
 	<span id={highlightedDescription} class="cinder-sr-only">Highlighted note</span>
 	<div class="fretboard-scroll" {@attach captureContainer}>
 		<div
@@ -186,7 +186,7 @@
 			</div>
 			<div class="inlays" aria-hidden="true">
 				{#each frets.filter((fret) => markerFrets.has(fret)) as fret (fret)}
-					<div class="inlay" class:double={fret === 12 || fret === 24} style={`--fret: ${fret}`}>
+					<div class={['inlay', { double: fret === 12 || fret === 24 }]} style={`--fret: ${fret}`}>
 						<span></span>{#if fret === 12 || fret === 24}<span></span>{/if}
 					</div>
 				{/each}
@@ -211,14 +211,18 @@
 						{/if}
 					</div>
 					{#each columns as column (column)}
-						{@const current = position(row, column)}
+						{const current = $derived(position(row, column))}
 						<button
 							type="button"
 							role="gridcell"
-							class="fret"
-							class:nut={current.fret === 0}
-							class:highlighted={samePosition(highlighted, current)}
-							class:selected={samePosition(selected, current)}
+							class={[
+								'fret',
+								{
+									nut: current.fret === 0,
+									highlighted: samePosition(highlighted, current),
+									selected: samePosition(selected, current)
+								}
+							]}
 							data-position={`${current.stringIndex}-${current.fret}`}
 							data-highlighted={samePosition(highlighted, current)}
 							tabindex={samePosition(focusPosition, current) ? 0 : -1}

@@ -1,9 +1,11 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { beforeEach, describe, expect, it } from 'bun:test';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { userEvent } from '@testing-library/user-event';
 import Harness from './piano-keyboard.test-harness.svelte';
-import { createPracticeState } from '$lib/state.svelte';
-import { keyById, noteLabel } from '$lib/music';
+import { createPracticeState } from '../state.svelte.ts';
+import { keyById, noteLabel } from '../music.ts';
+
+const user = userEvent.setup();
 
 beforeEach(() => {
 	localStorage.clear();
@@ -17,9 +19,9 @@ describe('piano-keyboard — eligibility', () => {
 		render(Harness, { state });
 
 		// White keys are labelled by their letter (exact, so "C" ≠ "C♯").
-		await expect.element(page.getByRole('button', { name: 'C', exact: true })).toBeEnabled();
+		expect(screen.getByRole('button', { name: 'C' })).toBeEnabled();
 		// Chromatic black keys carry both enharmonic spellings in their name.
-		await expect.element(page.getByRole('button', { name: 'C♯ or D♭' })).toBeEnabled();
+		expect(screen.getByRole('button', { name: 'C♯ or D♭' })).toBeEnabled();
 	});
 
 	it('disables keys whose pitch class is not eligible', async () => {
@@ -31,8 +33,8 @@ describe('piano-keyboard — eligibility', () => {
 		state.play();
 		render(Harness, { state });
 
-		await expect.element(page.getByRole('button', { name: 'C', exact: true })).toBeEnabled();
-		await expect.element(page.getByRole('button', { name: 'D', exact: true })).toBeDisabled();
+		expect(screen.getByRole('button', { name: 'C' })).toBeEnabled();
+		expect(screen.getByRole('button', { name: 'D' })).toBeDisabled();
 	});
 });
 
@@ -46,9 +48,7 @@ describe('piano-keyboard — guessing', () => {
 		const answerPc = state.current!.pc;
 		render(Harness, { state });
 
-		await page
-			.getByRole('button', { name: noteLabel(answerPc, state.spelling), exact: true })
-			.click();
+		await user.click(screen.getByRole('button', { name: noteLabel(answerPc, state.spelling) }));
 
 		expect(state.phase).toBe('revealed');
 		expect(state.guessedPc).toBe(answerPc);
@@ -68,9 +68,7 @@ describe('piano-keyboard — guessing', () => {
 		const wrongPc = whites.find((pc) => pc !== answerPc)!;
 		render(Harness, { state });
 
-		await page
-			.getByRole('button', { name: noteLabel(wrongPc, state.spelling), exact: true })
-			.click();
+		await user.click(screen.getByRole('button', { name: noteLabel(wrongPc, state.spelling) }));
 
 		expect(state.phase).toBe('revealed');
 		expect(state.guessedPc).toBe(wrongPc);
@@ -87,7 +85,7 @@ describe('piano-keyboard — guessing', () => {
 		render(Harness, { state });
 
 		// D is disabled; clicking it must not advance the round.
-		await page.getByRole('button', { name: 'D', exact: true }).click({ force: true });
+		await fireEvent.click(screen.getByRole('button', { name: 'D' }));
 		expect(state.phase).toBe('guessing');
 		expect(state.session.total).toBe(0);
 	});
@@ -102,6 +100,6 @@ describe('piano-keyboard — labels follow the key spelling', () => {
 
 		expect(keyById('F').spelling).toBe('flat');
 		// B♭ (pc 10) is in F major and should be enabled and labelled as a flat.
-		await expect.element(page.getByRole('button', { name: 'B♭', exact: true })).toBeEnabled();
+		expect(screen.getByRole('button', { name: 'B♭' })).toBeEnabled();
 	});
 });

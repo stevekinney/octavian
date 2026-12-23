@@ -5,8 +5,9 @@ node_modules
 .vercel
 .netlify
 .wrangler
-/.svelte-kit
-/build
+.velveteen
+/output
+/artifact
 
 # OS
 .DS_Store
@@ -18,9 +19,6 @@ Thumbs.db
 !.env.example
 !.env.test
 
-# Vite
-vite.config.js.timestamp-*
-vite.config.ts.timestamp-*
 # Playwright
 test-results
 tmp/

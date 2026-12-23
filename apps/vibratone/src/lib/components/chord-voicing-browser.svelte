@@ -1,4 +1,6 @@
 <script lang="ts">
+	// oxlint-disable-next-line import/default -- browser-worker-plugin.ts turns this import into a URL
+	import voicingWorkerUrl from '../chord-voicings.worker.ts' with { type: 'file' };
 	import { onDestroy } from 'svelte';
 	import { Chord } from 'octavian';
 	import Button from '@lostgradient/cinder/button';
@@ -12,7 +14,7 @@
 		VoicingRequest,
 		VoicingResponse,
 		VoicingSearch
-	} from '$lib/chord-voicings';
+	} from '../chord-voicings.ts';
 
 	let { tuning }: { tuning: readonly number[] } = $props();
 	let chordName = $state('C');
@@ -112,9 +114,7 @@
 			bassPitchClass: selectedBass === 'any' ? null : Number(selectedBass)
 		};
 		try {
-			const activeWorker = new Worker(new URL('../chord-voicings.worker.ts', import.meta.url), {
-				type: 'module'
-			});
+			const activeWorker = new Worker(voicingWorkerUrl, { type: 'module' });
 			worker = activeWorker;
 			activeWorker.onmessage = (event: MessageEvent<VoicingResponse>) => {
 				if (worker !== activeWorker) return;
@@ -223,8 +223,10 @@
 	</div>
 	<div class="actions">
 		<Button variant="primary" onclick={search}>Find voicings</Button>{#if busy}<Button
-				onclick={cancel}>Cancel search</Button
-			>{/if}
+				onclick={cancel}
+			>
+				Cancel search
+			</Button>{/if}
 	</div>
 	{#if error}<p role="alert">{error}</p>{/if}
 	<p role="status">

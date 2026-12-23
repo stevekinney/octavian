@@ -7,10 +7,10 @@
 	import Button from '@lostgradient/cinder/button';
 	import Alert from '@lostgradient/cinder/alert';
 	import Card from '@lostgradient/cinder/card';
-	import Check from 'lucide-svelte/icons/check';
-	import Play from 'lucide-svelte/icons/play';
-	import { getPracticeState } from '$lib/state.svelte';
-	import { formatPitch, noteLabel } from '$lib/music';
+	import Check from '@lucide/svelte/icons/check';
+	import Play from '@lucide/svelte/icons/play';
+	import { getPracticeState } from '../state.svelte.ts';
+	import { formatPitch, noteLabel } from '../music.ts';
 
 	const practiceState = getPracticeState();
 
@@ -68,7 +68,7 @@
 			<Alert variant="danger" class="audio-error">{practiceState.audioError}</Alert>
 		{/if}
 
-		<div class="reveal" class:empty={!revealed && practiceState.canPlay} aria-live="polite">
+		<div class={['reveal', { empty: !revealed && practiceState.canPlay }]} aria-live="polite">
 			<p class="status" data-tone={statusTone}>{statusText}</p>
 			{#if revealed}
 				<div class="reveal-answer">

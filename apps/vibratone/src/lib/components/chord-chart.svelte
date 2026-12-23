@@ -228,11 +228,11 @@
 				<svg viewBox={`0 0 ${width} 238`} role="img" aria-label={label}>
 					{#each fretLabels as fret, index (fret)}
 						<line
+							class={{ nut: startingFret === 1 && index === 0 }}
 							x1={left}
 							x2={right}
 							y1={cellY(index)}
 							y2={cellY(index)}
-							class:nut={startingFret === 1 && index === 0}
 						/>
 						<text x={right + 12} y={cellY(index) + 4}>{fret}</text>
 					{/each}
@@ -253,14 +253,16 @@
 									class="finger"
 									x={x(stringIndex)}
 									y={cellY(valueAt(stringIndex)! - startingFret) + fretGap / 2 + 4}
-									>{safeFingers[stringIndex]}</text
-								>{/if}
+								>
+									{safeFingers[stringIndex]}
+								</text>{/if}
 						{/if}
-						<text class="tuning" x={x(stringIndex)} y={bottom + 24}>{tuningLabel(stringIndex)}</text
-						>
+						<text class="tuning" x={x(stringIndex)} y={bottom + 24}>
+							{tuningLabel(stringIndex)}
+						</text>
 					{/each}
 					{#each barres as barre (barre.finger + '-' + barre.fret + '-' + barre.fromString)}
-						{@const y = barreY(barre.fret)}
+						{const y = $derived(barreY(barre.fret))}
 						{#if y !== null}<line
 								class="barre"
 								x1={x(barre.fromString)}
@@ -271,8 +273,10 @@
 								class="barre-finger"
 								x={(x(barre.fromString) + x(barre.toString)) / 2}
 								{y}
-								dominant-baseline="central">{barre.finger}</text
-							>{/if}
+								dominant-baseline="central"
+							>
+								{barre.finger}
+							</text>{/if}
 					{/each}
 				</svg>
 				{#if onFretChange}
@@ -286,12 +290,13 @@
 								aria-pressed={valueAt(stringIndex) === 0}
 								disabled={!mounted}
 								onclick={() => toggleOpenMute(stringIndex)}
-								>{valueAt(stringIndex) === null
+							>
+								{valueAt(stringIndex) === null
 									? '×'
 									: valueAt(stringIndex) === 0
 										? '○'
-										: valueAt(stringIndex)}</button
-							>
+										: valueAt(stringIndex)}
+							</button>
 						{/each}
 					</div>
 				{/if}

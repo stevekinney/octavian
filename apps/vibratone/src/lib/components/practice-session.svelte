@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
-	import { createPracticeState, setPracticeState } from '$lib/state.svelte';
-	import ScoreBar from '$lib/components/score-bar.svelte';
-	import PracticeCard from '$lib/components/practice-card.svelte';
-	import PianoKeyboard from '$lib/components/piano-keyboard.svelte';
-	import SetupCard from '$lib/components/setup-card.svelte';
+	import { createPracticeState, setPracticeState } from '../state.svelte.ts';
+	import ScoreBar from './score-bar.svelte';
+	import PracticeCard from './practice-card.svelte';
+	import PianoKeyboard from './piano-keyboard.svelte';
+	import SetupCard from './setup-card.svelte';
 
 	type Props = {
 		seed: string | null;

@@ -1,17 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 
 const viewports = [320, 768, 1280];
 const colorSchemes = ['light', 'dark'] as const;
 
-function fretboard(page: import('@playwright/test').Page) {
+function fretboard(page: import('./test.ts').Page) {
 	return page.getByRole('grid', { name: 'Guitar fretboard' });
 }
 
-function eligibleNotes(page: import('@playwright/test').Page) {
+function eligibleNotes(page: import('./test.ts').Page) {
 	return page.getByRole('group', { name: 'Eligible notes' });
 }
 
-async function useDeterministicPosition(page: import('@playwright/test').Page) {
+async function useDeterministicPosition(page: import('./test.ts').Page) {
 	await page.addInitScript(() => {
 		Math.random = () => 0;
 	});

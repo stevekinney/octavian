@@ -8,19 +8,19 @@
 	import Slider from '@lostgradient/cinder/slider';
 	import FormField from '@lostgradient/cinder/form-field';
 	import SegmentedControl, { Segment } from '@lostgradient/cinder/segmented-control';
-	import TuningSettings from '$lib/components/tuning-settings.svelte';
-	import Fretboard from '$lib/components/fretboard.svelte';
-	import MusicNotation from '$lib/components/music-notation.svelte';
-	import NoteScope from '$lib/components/note-scope.svelte';
-	import { keyById, noteLabel, bothSpellings, scalePitchClassSet } from '$lib/music';
+	import TuningSettings from '../../lib/components/tuning-settings.svelte';
+	import Fretboard from '../../lib/components/fretboard.svelte';
+	import MusicNotation from '../../lib/components/music-notation.svelte';
+	import NoteScope from '../../lib/components/note-scope.svelte';
+	import { keyById, noteLabel, bothSpellings, scalePitchClassSet } from '../../lib/music.ts';
 	import {
 		eligiblePositions,
 		pickPosition,
 		notationKey,
 		type FretCount,
 		type FretPosition
-	} from '$lib/fretboard';
-	import type { KeySignature } from '$lib/notation';
+	} from '../../lib/fretboard.ts';
+	import type { KeySignature } from '../../lib/notation.ts';
 
 	type Mode = 'name' | 'text' | 'notation';
 	const modes: { value: Mode; label: string }[] = [
@@ -173,7 +173,7 @@
 			}}
 		/>
 	</header>
-	<Card elevation="none">
+	<Card edge="border">
 		<Fretboard
 			{tuning}
 			{fretCount}
@@ -219,9 +219,9 @@
 		{#if current && mode === 'name'}
 			<div class="answers" role="group" aria-label="Name the highlighted note">
 				{#each pitchClasses.filter( (pitchClass) => eligible.includes(pitchClass) ) as pitchClass (pitchClass)}
-					<Button disabled={answered || !current} onclick={() => guess(pitchClass)}
-						>{label(pitchClass)}</Button
-					>
+					<Button disabled={answered || !current} onclick={() => guess(pitchClass)}>
+						{label(pitchClass)}
+					</Button>
 				{/each}
 			</div>
 		{/if}
@@ -235,12 +235,12 @@
 				</p>{/if}
 		</div>
 		{#snippet footer()}<div class="footer">
-				<span>{correct} of {total} correct</span><Button disabled={!answered} onclick={next}
-					>Next note</Button
-				>
+				<span>{correct} of {total} correct</span><Button disabled={!answered} onclick={next}>
+					Next note
+				</Button>
 			</div>{/snippet}
 	</Card>
-	<Card elevation="none">
+	<Card edge="border">
 		<div class="settings">
 			<NoteScope
 				idPrefix="fretboard-key"
@@ -403,6 +403,7 @@
 	}
 	.settings :global(.range-field > .cinder-slider) {
 		grid-column: 1 / -1;
+		column-gap: 0;
 	}
 	.settings :global(.range-field .cinder-slider__header) {
 		display: none;

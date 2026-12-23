@@ -45,21 +45,21 @@
     "turbo": "catalog:",
     "typescript": "catalog:"
   },
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "bun": ">=1.4.2",
     "node": ">=22.14.0"
   },
   "catalog": {
-    "@types/bun": "^1.4.2",
-    "chalk": "^6.0.0",
-    "lefthook": "^2.1.14",
-    "oxlint": "^1.83.0",
-    "oxlint-tsgolint": "^7.0.2001",
-    "prettier": "^3.9.6",
-    "prettier-plugin-svelte": "^4.1.1",
-    "sort-package-json": "^4.0.0",
-    "turbo": "^2.10.13",
-    "typescript": "^7.0.2"
+    "@types/bun": "^1.5.0",
+    "chalk": "^6.0.1",
+    "lefthook": "^2.3.3",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "prettier": "^3.10.3",
+    "prettier-plugin-svelte": "^4.2.0",
+    "sort-package-json": "^4.2.1",
+    "turbo": "^2.11.17",
+    "typescript": "^7.1.2"
   }
 }

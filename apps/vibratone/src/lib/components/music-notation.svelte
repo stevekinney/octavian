@@ -6,7 +6,7 @@
 		NotationMeasure,
 		NotationNote,
 		NotationOptions
-	} from '$lib/notation';
+	} from '../notation.ts';
 
 	let {
 		clef = 'treble',
@@ -186,5 +186,7 @@
 	}
 	.measures :global(svg) {
 		display: block;
+		/* Cinder's reset caps every svg at its container; a dense measure scrolls instead. */
+		max-width: none;
 	}
 </style>

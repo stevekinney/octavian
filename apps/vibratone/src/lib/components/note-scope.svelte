@@ -16,7 +16,7 @@
 		keyById,
 		noteLabel,
 		scalePitchClassSet
-	} from '$lib/music';
+	} from '../music.ts';
 
 	interface Props {
 		keyId: string;
@@ -91,14 +91,16 @@
 				size="sm"
 				class={matchesKey ? 'match-key concealed' : 'match-key'}
 				aria-label={`Reset notes to ${key.label}`}
-				onclick={onResetNotes}>Reset</Button
+				onclick={onResetNotes}
 			>
+				Reset
+			</Button>
 			<CheckboxGroup id={`${idPrefix}-eligible`} label="Eligible notes" disabled={!mounted}>
 				<div class="note-options">
 					{#each pitchClasses as pitchClass (pitchClass)}
-						{@const [sharp, flat] = bothSpellings(pitchClass)}
-						{@const enharmonic = isChromatic && isBlackPitchClass(pitchClass)}
-						<div class:tonic={key.tonicPc === pitchClass}>
+						{const [sharp, flat] = $derived(bothSpellings(pitchClass))}
+						{const enharmonic = $derived(isChromatic && isBlackPitchClass(pitchClass))}
+						<div class={{ tonic: key.tonicPc === pitchClass }}>
 							<Checkbox
 								label={enharmonic ? `${sharp}/${flat}` : noteLabel(pitchClass, key.spelling)}
 								aria-label={enharmonic ? `${sharp} or ${flat}` : undefined}

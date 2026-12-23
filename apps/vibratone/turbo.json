@@ -1,8 +1,18 @@
 {
 	"extends": ["//"],
 	"tasks": {
+		"build": {
+			"dependsOn": ["^build"],
+			"outputs": ["output/**", "artifact/**"]
+		},
 		"test:ci": {
 			"outputs": []
+		},
+		"dev": {
+			"dependsOn": ["^build"]
+		},
+		"test:e2e": {
+			"dependsOn": ["^build"]
 		}
 	}
 }

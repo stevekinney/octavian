@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { render } from 'vitest-browser-svelte';
+import { describe, expect, it } from 'bun:test';
+import { render } from '@testing-library/svelte';
 import ChordName from './chord-name.svelte';
 
 describe('ChordName', () => {

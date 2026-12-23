@@ -16,27 +16,27 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
+        with: { bun-version: "1.5.0" }
       - run: bun install --frozen-lockfile
       - run: bun run format:check
 
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
+        with: { bun-version: "1.5.0" }
       - run: bun install --frozen-lockfile
       - run: bun run lint
 
   typecheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
+        with: { bun-version: "1.5.0" }
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run typecheck:test
@@ -44,16 +44,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
+        with: { bun-version: "1.5.0" }
       - run: bun install --frozen-lockfile
-      - run: bun x playwright install --with-deps chromium
-        # Run where Playwright is a dependency; elsewhere `bun x` fetches the latest release.
-        working-directory: apps/vibratone
       - run: bun run test:ci
       - name: Upload coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
@@ -63,9 +60,9 @@ jobs:
   vibratone-e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
+        with: { bun-version: "1.5.0" }
       - run: bun install --frozen-lockfile
       - run: bun x playwright install --with-deps chromium
         # Run where Playwright is a dependency; elsewhere `bun x` fetches the latest release.
@@ -75,13 +72,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
+        with: { bun-version: "1.5.0" }
       - run: bun install --frozen-lockfile
       - run: bun run build
       - name: Upload dist
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dist
           path: packages/octavian/dist/
@@ -90,14 +87,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
-      - uses: actions/setup-node@v5
+        with: { bun-version: "1.5.0" }
+      - uses: actions/setup-node@v7
         with: { node-version: '22' }
       - run: bun install --frozen-lockfile
       - name: Download dist
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist
           path: packages/octavian/dist/
@@ -110,14 +107,14 @@ jobs:
       matrix:
         node-version: ['22', '24']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
-      - uses: actions/setup-node@v5
+        with: { bun-version: "1.5.0" }
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
       - name: Download dist
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist
           path: packages/octavian/dist/
@@ -142,11 +139,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with: { bun-version: "1.4.2" }
+        with: { bun-version: "1.5.0" }
       - name: Download dist
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: dist
           path: packages/octavian/dist/

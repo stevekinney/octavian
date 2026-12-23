@@ -1,9 +1,9 @@
 <script lang="ts">
 	import Card from '@lostgradient/cinder/card';
-	import Check from 'lucide-svelte/icons/check';
-	import X from 'lucide-svelte/icons/x';
-	import { getPracticeState } from '$lib/state.svelte';
-	import { WHITE_PITCH_CLASSES, bothSpellings, noteLabel } from '$lib/music';
+	import Check from '@lucide/svelte/icons/check';
+	import X from '@lucide/svelte/icons/x';
+	import { getPracticeState } from '../state.svelte.ts';
+	import { WHITE_PITCH_CLASSES, bothSpellings, noteLabel } from '../music.ts';
 
 	const state = getPracticeState();
 
@@ -57,15 +57,14 @@
 	}
 </script>
 
-<Card class="keyboard-wrapper" padding="none" elevation="none">
+<Card class="keyboard-wrapper" padding="none" edge="border">
 	<div class="keyboard" role="group" aria-label="Piano keyboard">
 		<div class="white-row">
 			{#each whiteKeys as pc (pc)}
-				{@const kind = revealKind(pc)}
+				{const kind = $derived(revealKind(pc))}
 				<button
 					type="button"
-					class="white-key"
-					class:disabled={!eligible(pc)}
+					class={['white-key', { disabled: !eligible(pc) }]}
 					data-reveal={kind}
 					disabled={!eligible(pc) || !interactive}
 					aria-label={keyName(pc)}
@@ -73,12 +72,13 @@
 				>
 					{#if isTonic(pc)}<span class="tonic-dot" aria-hidden="true"></span>{/if}
 					{#if kind === 'correct'}
-						<span class="mark mark-correct" aria-hidden="true"
-							><Check size={18} strokeWidth={2.5} /></span
-						>
+						<span class="mark mark-correct" aria-hidden="true">
+							<Check size={18} strokeWidth={2.5} />
+						</span>
 					{:else if kind === 'wrong'}
-						<span class="mark mark-wrong" aria-hidden="true"><X size={18} strokeWidth={2.5} /></span
-						>
+						<span class="mark mark-wrong" aria-hidden="true">
+							<X size={18} strokeWidth={2.5} />
+						</span>
 					{/if}
 					<span class="key-label">{noteLabel(pc, state.spelling)}</span>
 				</button>
@@ -86,12 +86,11 @@
 		</div>
 
 		{#each blackKeys as key (key.pc)}
-			{@const kind = revealKind(key.pc)}
-			{@const [sharp] = bothSpellings(key.pc)}
+			{const kind = $derived(revealKind(key.pc))}
+			{const [sharp] = $derived(bothSpellings(key.pc))}
 			<button
 				type="button"
-				class="black-key"
-				class:disabled={!eligible(key.pc)}
+				class={['black-key', { disabled: !eligible(key.pc) }]}
 				data-reveal={kind}
 				disabled={!eligible(key.pc) || !interactive}
 				style:left="{(key.gapIndex + 1) * (100 / 7)}%"
@@ -100,9 +99,9 @@
 			>
 				{#if isTonic(key.pc)}<span class="tonic-dot" aria-hidden="true"></span>{/if}
 				{#if kind === 'correct'}
-					<span class="mark mark-correct" aria-hidden="true"
-						><Check size={16} strokeWidth={2.5} /></span
-					>
+					<span class="mark mark-correct" aria-hidden="true">
+						<Check size={16} strokeWidth={2.5} />
+					</span>
 				{:else if kind === 'wrong'}
 					<span class="mark mark-wrong" aria-hidden="true"><X size={16} strokeWidth={2.5} /></span>
 				{/if}

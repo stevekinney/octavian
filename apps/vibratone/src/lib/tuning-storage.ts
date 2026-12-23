@@ -1,4 +1,3 @@
-import { browser } from '$app/environment';
 import { localStorageOrNull } from './persistence';
 
 export const TUNING_STORAGE_KEY = 'vibratone:saved-tunings';
@@ -46,7 +45,7 @@ export function isSavedTunings(value: unknown): value is readonly SavedTuning[] 
 
 function storageOrNull(storage?: Storage | null): Storage | null {
 	if (storage !== undefined) return storage;
-	return browser ? localStorageOrNull() : null;
+	return localStorageOrNull();
 }
 
 function readStoredTunings(storage?: Storage | null): TuningStorageResult<readonly SavedTuning[]> {

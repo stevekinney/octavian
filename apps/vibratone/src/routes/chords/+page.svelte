@@ -4,10 +4,10 @@
 	import Card from '@lostgradient/cinder/card';
 	import Checkbox from '@lostgradient/cinder/checkbox';
 	import SegmentedControl, { Segment } from '@lostgradient/cinder/segmented-control';
-	import ChordName from '$lib/components/chord-name.svelte';
-	import ChordChart from '$lib/components/chord-chart.svelte';
-	import ChordVoicingBrowser from '$lib/components/chord-voicing-browser.svelte';
-	import TuningSettings from '$lib/components/tuning-settings.svelte';
+	import ChordName from '../../lib/components/chord-name.svelte';
+	import ChordChart from '../../lib/components/chord-chart.svelte';
+	import ChordVoicingBrowser from '../../lib/components/chord-voicing-browser.svelte';
+	import TuningSettings from '../../lib/components/tuning-settings.svelte';
 
 	let utility = $state('identify');
 	let tuning = $state<readonly number[]>([40, 45, 50, 55, 59, 64]);
@@ -74,9 +74,9 @@
 		disabled={!mounted}
 		bind:value={utility}
 	>
-		<Segment value="identify">Identify a shape</Segment><Segment value="voicings"
-			>Find voicings</Segment
-		>
+		<Segment value="identify">Identify a shape</Segment><Segment value="voicings">
+			Find voicings
+		</Segment>
 	</SegmentedControl>
 	{#if utility === 'identify'}
 		<Card>
@@ -122,11 +122,11 @@
 				</div>
 			</div>
 		</Card>
-	{:else}<Card
-			><div class="workspace-body">
+	{:else}<Card>
+			<div class="workspace-body">
 				<TuningSettings {tuning} onTuningChange={changeTuning} /><ChordVoicingBrowser {tuning} />
-			</div></Card
-		>{/if}
+			</div>
+		</Card>{/if}
 </main>
 
 <style>

@@ -2,9 +2,9 @@
 	import Card from '@lostgradient/cinder/card';
 	import FormField from '@lostgradient/cinder/form-field';
 	import Slider from '@lostgradient/cinder/slider';
-	import NoteScope from '$lib/components/note-scope.svelte';
-	import { MAX_OCTAVE, MIN_OCTAVE } from '$lib/round';
-	import { getPracticeState } from '$lib/state.svelte';
+	import NoteScope from './note-scope.svelte';
+	import { MAX_OCTAVE, MIN_OCTAVE } from '../round.ts';
+	import { getPracticeState } from '../state.svelte.ts';
 
 	const state = getPracticeState();
 
@@ -64,6 +64,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--cinder-space-2);
+	}
+
+	/* The value shows beside the label, so its hidden column must not leave a gap after the track. */
+	:global(.octave-slider) {
+		column-gap: 0;
 	}
 
 	:global(.octave-slider .cinder-slider__header) {

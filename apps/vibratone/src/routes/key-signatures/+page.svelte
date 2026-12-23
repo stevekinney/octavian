@@ -3,8 +3,8 @@
 	import Button from '@lostgradient/cinder/button';
 	import Card from '@lostgradient/cinder/card';
 	import SegmentedControl, { Segment } from '@lostgradient/cinder/segmented-control';
-	import MusicNotation from '$lib/components/music-notation.svelte';
-	import type { Clef } from '$lib/notation';
+	import MusicNotation from '../../lib/components/music-notation.svelte';
+	import type { Clef } from '../../lib/notation.ts';
 
 	const signatures = [
 		{ key: 'Cb', label: 'C♭ major', count: -7 },
@@ -58,7 +58,7 @@
 <svelte:head><title>Major key signatures · Vibratone</title></svelte:head>
 
 <main class="exercise">
-	<Card elevation="none">
+	<Card edge="border">
 		<div class="clef-controls">
 			<SegmentedControl
 				id="signature-clef"
@@ -86,8 +86,10 @@
 				<Button
 					variant={answer !== null && signature.key === current?.key ? 'primary' : 'secondary'}
 					disabled={answer !== null || !current}
-					onclick={() => guess(signature.key)}>{signature.label}</Button
+					onclick={() => guess(signature.key)}
 				>
+					{signature.label}
+				</Button>
 			{/each}
 		</div>
 		<div class="feedback" aria-live="polite" aria-atomic="true">
@@ -97,9 +99,9 @@
 		</div>
 		{#snippet footer()}
 			<div class="footer">
-				<span>{correct} of {total} correct</span><Button disabled={answer === null} onclick={next}
-					>Next signature</Button
-				>
+				<span>{correct} of {total} correct</span><Button disabled={answer === null} onclick={next}>
+					Next signature
+				</Button>
 			</div>
 		{/snippet}
 	</Card>

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 import {
 	ATTEMPT_LOG_KEY,
 	MAX_ATTEMPT_LOG_EVENTS,
@@ -7,13 +7,6 @@ import {
 	loadAttemptLog
 } from './attempt-log.ts';
 import type { AttemptEvent } from './schema.ts';
-
-vi.mock('$app/environment', () => ({
-	browser: true,
-	building: false,
-	dev: false,
-	version: ''
-}));
 
 function createMockStorage(initial: Record<string, string> = {}): Storage {
 	const map = new Map(Object.entries(initial));
