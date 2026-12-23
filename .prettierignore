@@ -1,9 +1,9 @@
 # Build artifacts
 dist/
-applications/tinear/.velveteen/
-applications/tinear/.wrangler/
-applications/tinear/artifact/
-applications/tinear/output/
+applications/hemitone/.velveteen/
+applications/hemitone/.wrangler/
+applications/hemitone/artifact/
+applications/hemitone/output/
 build/
 coverage/
 test-results/

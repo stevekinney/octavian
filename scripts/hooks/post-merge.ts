@@ -28,7 +28,7 @@ const configFiles = [
   'tsconfig.json',
   'bunfig.toml',
   'turbo.json',
-  'applications/tinear/tsconfig.json',
+  'applications/hemitone/tsconfig.json',
   'packages/octavian/tsconfig.json',
   'packages/octavian/tsconfig.build.json',
   'packages/octavian/tsconfig.test.json',
