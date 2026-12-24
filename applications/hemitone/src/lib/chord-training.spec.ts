@@ -45,6 +45,13 @@ describe('chord training catalog', () => {
 		expect(chords[1].chord.quality).toBe('minor');
 	});
 
+	it('names chords in a minor key by its signature', () => {
+		const roots = (key: string) =>
+			diatonicChords(key, 4, false, 0).map(({ chord }) => chord.root.note as string);
+		expect(roots('C:aeolian')).toEqual(['C', 'D', 'Eb', 'F', 'G', 'Ab', 'Bb']);
+		expect(roots('Db:aeolian')).toEqual(['C#', 'D#', 'E', 'F#', 'G#', 'A', 'B']);
+	});
+
 	it('clamps unsupported inversions to the last chord tone', () => {
 		expect(chordAt(0, 'major', 4, 6).inversionIndex).toBe(2);
 	});

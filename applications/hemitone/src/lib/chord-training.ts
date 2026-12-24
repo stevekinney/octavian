@@ -6,7 +6,8 @@ import {
 	chordQualityForSuffix,
 	resolveChordSuffix,
 	type ChordQuality,
-	type ModeName
+	type ModeName,
+	type NoteLike
 } from 'octavian';
 import { FLAT_NAMES, SHARP_NAMES, type KeyDefinition, keyById } from './music.ts';
 
@@ -130,7 +131,7 @@ export function diatonicChords(
 	const key = keyById(keyId);
 	if (key.tonicPc === null) return [];
 	const scale = Scale.create(
-		Note.fromMidi((octave + 1) * 12 + key.tonicPc, key.spelling === 'flat' ? 'flats' : 'sharps'),
+		Note.create(`${key.short.replace('♯', '#').replace('♭', 'b')}${octave}` as NoteLike),
 		keyMode(key)
 	);
 	const chords = includeSevenths ? scale.seventhChords() : scale.chords();

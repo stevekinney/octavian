@@ -61,14 +61,23 @@ const MAJOR_SIGNATURES = {
 	E: 4,
 	B: 5,
 	'F#': 6,
+	'C#': 7,
 	F: -1,
 	Bb: -2,
 	Eb: -3,
 	Ab: -4,
-	Db: -5
+	Db: -5,
+	Gb: -6,
+	Cb: -7
 } as const;
 
 export type MajorSignature = keyof typeof MAJOR_SIGNATURES;
+
+/** The major signature with this many sharps (positive) or flats (negative), seven at most. */
+export function majorSignature(count: number): MajorSignature {
+	const signatures = Object.keys(MAJOR_SIGNATURES) as MajorSignature[];
+	return signatures.find((signature) => MAJOR_SIGNATURES[signature] === count)!;
+}
 
 const SHARP_LETTERS = 'FCGDAEB';
 

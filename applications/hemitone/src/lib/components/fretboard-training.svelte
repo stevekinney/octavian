@@ -123,7 +123,7 @@
 	/** What the neck shows: the question's own settings, or the current ones between sets. */
 	const shown = $derived(session.phase === 'idle' || !question ? settings : question.settings);
 	const key = $derived(keyById(shown.keyId));
-	const spelling = $derived(key.spelling === 'flat' ? 'flat' : 'sharp');
+	const spelling = $derived(key.spelling);
 	const summary = $derived(fretboardSummary(settings, usualNotes !== null, saved.items));
 	const places = $derived(
 		question ? positionsInRange(question.settings, [question.position.midi % 12]) : []
@@ -365,7 +365,7 @@
 								<NoteStaff
 									clef={tuningClef(question.settings.tuning)}
 									signature={key.signature}
-									noteKey={notationKey(question.position.midi, key.signature)}
+									noteKey={notationKey(question.position.midi, spelling)}
 									label={`The note to find: ${spokenName(midiLabel(question.position.midi, spelling))}`}
 								/>
 							</div>

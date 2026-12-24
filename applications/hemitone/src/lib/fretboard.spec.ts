@@ -11,6 +11,8 @@ import {
 	usualTuning,
 	withLowerString
 } from './fretboard.ts';
+import { KEYS, keyById, scalePitchClassSet } from './music.ts';
+import { staffNote } from './staff.ts';
 
 describe('fretboard model', () => {
 	it('contains the expected low-to-high tuning presets', () => {
@@ -125,10 +127,21 @@ describe('fretboard model', () => {
 	});
 
 	it('spells notation with key-aware accidentals and correct octaves', () => {
-		expect(notationKey(61, 'C')).toBe('c#/4');
-		expect(notationKey(61, 'Db')).toBe('db/4');
-		expect(notationKey(65, 'B')).toBe('f/4');
-		expect(notationKey(60, 'Db')).toBe('c/4');
-		expect(notationKey(64, 'chromatic')).toBe('e/4');
+		const written = (midi: number, id: string) => notationKey(midi, keyById(id).spelling);
+		expect(written(61, 'C')).toBe('c#/4');
+		expect(written(61, 'Db')).toBe('db/4');
+		expect(written(65, 'B')).toBe('f/4');
+		expect(written(60, 'Db')).toBe('c/4');
+		expect(written(64, 'chromatic')).toBe('e/4');
+		expect(written(65, 'F#')).toBe('e#/4');
+		expect(written(59, 'Ab:aeolian')).toBe('cb/4');
+	});
+
+	it('needs no accidental beside a note that is in the key', () => {
+		for (const key of KEYS.filter(({ tonicPc }) => tonicPc !== null))
+			for (const pc of scalePitchClassSet(key)) {
+				const note = staffNote('treble', key.signature, notationKey(60 + pc, key.spelling));
+				expect([key.id, pc, note.accidental]).toEqual([key.id, pc, null]);
+			}
 	});
 });

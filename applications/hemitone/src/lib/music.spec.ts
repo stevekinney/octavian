@@ -100,10 +100,36 @@ describe('keyById', () => {
 		expect(keyById('does-not-exist').id).toBe('chromatic');
 	});
 
-	it('assigns sharp keys sharp spelling and flat keys flat spelling', () => {
-		expect(keyById('D').spelling).toBe('sharp');
-		expect(keyById('F').spelling).toBe('flat');
-		expect(keyById('C').spelling).toBe('sharp');
+	it('names notes outside the key the way its signature leans', () => {
+		expect(noteLabel(10, keyById('D').spelling)).toBe('A♯');
+		expect(noteLabel(6, keyById('F').spelling)).toBe('G♭');
+		expect(noteLabel(6, keyById('C').spelling)).toBe('F♯');
+	});
+
+	it('spells every scale with seven different letters', () => {
+		const wrong = KEYS.filter(({ tonicPc }) => tonicPc !== null).flatMap((key) => {
+			const names = [...scalePitchClassSet(key)].map((pc) => noteLabel(pc, key.spelling));
+			return new Set(names.map((name) => name[0])).size === 7 ? [] : [`${key.id}: ${names}`];
+		});
+		expect(wrong).toEqual([]);
+	});
+
+	it.each([
+		['F#', 'F♯ G♯ A♯ B C♯ D♯ E♯'],
+		['F#:lydian', 'F♯ G♯ A♯ B♯ C♯ D♯ E♯'],
+		['D:aeolian', 'D E F G A B♭ C'],
+		['C:dorian', 'C D E♭ F G A B♭'],
+		['Ab:aeolian', 'A♭ B♭ C♭ D♭ E♭ F♭ G♭']
+	])('spells %s as it is written', (id, names) => {
+		const key = keyById(id);
+		expect([...scalePitchClassSet(key)].map((pc) => noteLabel(pc, key.spelling)).join(' ')).toBe(
+			names
+		);
+	});
+
+	it('writes a key that would need eight flats with sharps', () => {
+		expect(keyById('Db:aeolian')).toMatchObject({ short: 'C♯', signature: 'E' });
+		expect(keyById('Eb:locrian')).toMatchObject({ short: 'D♯', signature: 'E' });
 	});
 
 	it('parses persisted modal IDs and exposes their parent signatures', () => {
@@ -211,6 +237,11 @@ describe('formatPitch', () => {
 		expect(formatPitch({ pc: 1, octave: 4 }, 'sharp')).toBe('C♯4');
 	});
 
+	it('numbers the octave by the letter, not the sound', () => {
+		expect(formatPitch({ pc: 11, octave: 3 }, keyById('Ab:aeolian').spelling)).toBe('C♭4');
+		expect(formatPitch({ pc: 0, octave: 4 }, keyById('F#:lydian').spelling)).toBe('B♯3');
+	});
+
 	it('renders the same pitch with flat spelling', () => {
 		expect(formatPitch({ pc: 1, octave: 4 }, 'flat')).toBe('D♭4');
 	});
@@ -219,6 +250,6 @@ describe('formatPitch', () => {
 describe('KeyDefinition shape', () => {
 	it('exposes the fields the UI consumes', () => {
 		const key: KeyDefinition = keyById('Bb');
-		expect(key).toMatchObject({ id: 'Bb', short: 'B♭', tonicPc: 10, spelling: 'flat' });
+		expect(key).toMatchObject({ id: 'Bb', short: 'B♭', tonicPc: 10, signature: 'Bb' });
 	});
 });
