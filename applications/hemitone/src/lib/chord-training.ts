@@ -186,3 +186,12 @@ export function supportedInversions(
 		label
 	}));
 }
+
+/** The most columns, up to a limit, that leave the last row at least half full. */
+export function evenColumns(count: number, most: number): number {
+	for (let columns = Math.min(count, most); columns > 1; columns--) {
+		const last = count % columns;
+		if (last === 0 || last >= columns / 2) return columns;
+	}
+	return 1;
+}

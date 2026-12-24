@@ -137,6 +137,19 @@ describe('DrillSession', () => {
 		expect(session.answers).toHaveLength(1);
 	});
 
+	it('restarts part-way without moving on by itself or reporting the set', () => {
+		const { session, pass, asked, finished } = createHarness();
+		session.start();
+		session.guess(1);
+		pass(600);
+		session.start();
+		pass(5000);
+		expect(session.phase).toBe('ask');
+		expect(session.questionNumber).toBe(1);
+		expect(asked).toEqual([1, 1]);
+		expect(finished).toEqual([]);
+	});
+
 	it('clears the last set when a new one starts', () => {
 		const { session } = createHarness();
 		session.start();

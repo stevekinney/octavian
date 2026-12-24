@@ -82,6 +82,7 @@ test('clearing the history asks first', async ({ page }) => {
 	await clear.click();
 	await dialog.getByRole('button', { name: 'Clear history' }).click();
 	await expect(page.getByRole('heading', { name: 'Nothing here yet' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Progress', level: 1 })).toBeFocused();
 	expect(await page.evaluate(() => localStorage.getItem('hemitone:sets'))).toBeNull();
 });
 

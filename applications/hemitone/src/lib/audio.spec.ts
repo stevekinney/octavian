@@ -4,10 +4,12 @@ import {
 	NOTE_STEP,
 	STRING_PARTIALS,
 	STRUM_STEP,
+	Synth,
 	chordGain,
 	midiFrequency,
 	scheduleSound
 } from './audio.ts';
+import { createFakeAudioContext } from './audio/__mocks__/fake-audio-context.ts';
 
 describe('scheduleSound', () => {
 	it('rings a mallet note at one, four and ten times its frequency', () => {
@@ -57,4 +59,15 @@ describe('chordGain', () => {
 it('tunes to A4 = 440 Hz', () => {
 	expect(midiFrequency(69)).toBe(440);
 	expect(midiFrequency(57)).toBe(220);
+});
+
+it('wakes a context that is suspended or interrupted, and leaves a running one alone', () => {
+	const resumed = ['suspended', 'interrupted', 'running'].filter((state) => {
+		let calls = 0;
+		const resume = () => Promise.resolve(void (calls += 1));
+		const context = Object.assign(createFakeAudioContext(), { state, resume });
+		void new Synth(context).resume();
+		return calls === 1;
+	});
+	expect(resumed).toEqual(['suspended', 'interrupted']);
 });

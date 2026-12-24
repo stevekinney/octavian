@@ -5,6 +5,7 @@ import {
 	answerUntil,
 	closeSettings,
 	expectNoSidewaysScroll,
+	expectRestart,
 	openSettings
 } from './drill.ts';
 
@@ -15,19 +16,14 @@ const press = (page: Page, key: string) => () =>
 		.getByRole('button', { name: `${key} major`, exact: true })
 		.click();
 
-test('a missed card flips to the answer, flips back, and waits', async ({ page }) => {
+test('a missed card turns over to the answer and waits', async ({ page }) => {
 	await page.goto('/key-signatures?seed=browser&focus=G,D');
 	await expect(page.getByText('Which major key is this?')).toBeVisible();
 	await press(page, 'C')();
 	await expect(page.getByText('Not quite', { exact: true })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Next card' })).toBeFocused();
 
-	await page.getByRole('button', { name: 'Flip the card' }).click();
-	const back = page.getByRole('button', { name: 'Flip back to the answer' });
-	await expect(back).toBeFocused();
-	await expect(page.getByText('Which major key is this?')).toHaveCount(0);
-	await back.click();
-	await expect(page.getByRole('button', { name: 'Next card' })).toBeFocused();
+	await expect(page.getByRole('img', { name: /The key note, .* is marked/ })).toBeVisible();
 });
 
 test('a right card is dealt away by itself, and the deck ends with the ones missed', async ({
@@ -47,6 +43,17 @@ test('a right card is dealt away by itself, and the deck ends with the ones miss
 	await expect(page.getByText('Which major key is this?')).toBeVisible();
 });
 
+test('a deck can be restarted, and a deck of only the misses left', async ({ page }) => {
+	await page.goto('/key-signatures?seed=browser&focus=G,D');
+	await press(page, 'C')();
+	await expectRestart(page, 'key-signatures', 'Card 1 of 2');
+	await expect(page.getByText('Which major key is this?')).toBeVisible();
+	await page.getByRole('button', { name: 'Back to all 15 keys' }).click();
+	await expect(page.getByText('Card 1 of 15', { exact: true })).toBeVisible();
+	await expect(page.locator('button.settings')).toContainText('Major keys');
+	await expect(page.getByRole('button', { name: 'Back to all 15 keys' })).toHaveCount(0);
+});
+
 test('the clef can be changed, and only then does the summary say so', async ({ page }) => {
 	await page.goto(TWO_KEYS);
 	await expect(page.getByRole('img', { name: /treble/i })).toBeVisible();
@@ -60,6 +67,20 @@ test('home goes to ear training and keeps the seed', async ({ page }) => {
 	await page.goto('/?seed=route-test');
 	await expect(page).toHaveURL('/ear-training?seed=route-test');
 });
+
+for (const size of [
+	{ width: 320, height: 568, last: 'A' },
+	{ width: 375, height: 667, last: 'A♭' }
+]) {
+	test(`shows keys to press under the card at ${size.width} by ${size.height}`, async ({
+		page
+	}) => {
+		await page.setViewportSize(size);
+		await page.goto('/key-signatures?seed=browser');
+		await expect(page.getByText('Which major key is this?')).toBeInViewport({ ratio: 1 });
+		await expect(answers(page).getByText(size.last, { exact: true })).toBeInViewport({ ratio: 1 });
+	});
+}
 
 for (const width of VIEWPORTS) {
 	for (const colorScheme of COLOR_SCHEMES) {

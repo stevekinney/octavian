@@ -5,6 +5,7 @@ import {
 	answerUntil,
 	closeSettings,
 	expectNoSidewaysScroll,
+	expectRestart,
 	openSettings,
 	savedAnswers,
 	verdict
@@ -61,6 +62,28 @@ test('finishing a set shows the score, the mix-ups and a set of only those notes
 		'aria-disabled',
 		'true'
 	);
+});
+
+test('a set can be restarted part-way', async ({ page }) => {
+	await page.goto(TWO_NOTES);
+	await start(page);
+	await answerUntil(page, 'Not quite', press(page, 'C'), 'Next note');
+	await expectRestart(page, 'ear-training', 'Question 1 of 20');
+	await expect(page.getByRole('button', { name: 'Play the note again' })).toBeFocused();
+});
+
+test('a set of only the misses leads back to the usual notes', async ({ page }) => {
+	await page.goto(TWO_NOTES);
+	const back = page.getByRole('button', { name: 'Back to usual notes' });
+	const summary = page.locator('button.settings');
+	await expect(summary).toContainText('Notes you mixed up');
+	await start(page);
+	await answerUntil(page, 'Not quite', press(page, 'C'), 'Next note');
+	await back.click();
+	await expect(summary).toContainText('Chromatic, octave 4, 12 notes');
+	await expect(back).toHaveCount(0);
+	await expect(page.getByText('Question 1 of 20', { exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Play the note again' })).toBeFocused();
 });
 
 test('settings open in a drawer, keep the focus, and survive a reload', async ({ page }) => {

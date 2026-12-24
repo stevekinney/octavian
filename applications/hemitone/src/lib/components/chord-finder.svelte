@@ -3,6 +3,7 @@
 	import { Note, createMidiKey, identifyGuitarChords, type IdentifiedChord } from 'octavian';
 	import Button from '@lostgradient/cinder/button';
 	import Checkbox from '@lostgradient/cinder/checkbox';
+	import CheckboxGroup from '@lostgradient/cinder/checkbox-group';
 	import Select from '@lostgradient/cinder/select';
 	import { STRUM_STEP } from '../audio.ts';
 	import { printedName } from '../chord-comparison.ts';
@@ -13,14 +14,13 @@
 		belongsTo,
 		changeFret,
 		describeShape,
-		filterLabels,
+		filterSummary,
 		firstVisibleFret,
 		otherNames,
 		readChordName,
 		sameFrets,
 		shapeNotes,
 		shapeOnNeck,
-		tuningFilterLabel,
 		type NeckShape,
 		type ShapeFilters
 	} from '../chord-finder.ts';
@@ -33,9 +33,11 @@
 	import { SoundPlayer } from '../sound-player.svelte.ts';
 	import ChoiceGroup from './choice-group.svelte';
 	import ChordChart from './chord-chart.svelte';
-	import FilterButton from './filter-button.svelte';
 	import PlayButton from './play-button.svelte';
-	import TuningSettings from './tuning-settings.svelte';
+	import SettingsButton from './settings-button.svelte';
+	import SettingsDrawer from './settings-drawer.svelte';
+	import TuningKeeper from './tuning-keeper.svelte';
+	import TuningMenu from './tuning-menu.svelte';
 
 	const FRET_OPTIONS = Array.from({ length: 25 }, (_, fret) => ({
 		value: String(fret),
@@ -51,6 +53,8 @@
 		barres: []
 	});
 	let startingFret = $state(1);
+	let filtersOpen = $state(false);
+	let filterButton = $state<HTMLButtonElement | null>(null);
 	/** Where a strum came from, and a count so the same strings can ring twice. */
 	let strummed = $state<{ from: 'neck' | number; count: number }>({ from: 'neck', count: 0 });
 	const finder = new ShapeSearch();
@@ -64,8 +68,8 @@
 			? filters.bassPitchClass
 			: null
 	);
-	const labels = $derived(
-		filterLabels({ ...filters, bassPitchClass: bass }, reading?.chord ?? null)
+	const narrowed = $derived(
+		filterSummary({ ...filters, bassPitchClass: bass }, reading?.chord ?? null)
 	);
 	const search = $derived(
 		reading ? { ...filters, bassPitchClass: bass, chord: reading.name, tuning } : null
@@ -159,6 +163,10 @@
 	function filter(next: Partial<ShapeFilters>) {
 		filters = { ...filters, ...next };
 	}
+	function clearFilters() {
+		filters = DEFAULT_FILTERS;
+		filterButton?.focus();
+	}
 	function playStrings(midi: readonly number[]) {
 		sound.play({ instrument: 'string', notes: midi.map((note) => [note]), step: STRUM_STEP });
 	}
@@ -174,6 +182,15 @@
 	<section class="card finder" aria-label="Chord">
 		<div class="screen neck">
 			<div class="chart">
+				<TuningMenu
+					id="finder-tuning"
+					{tuning}
+					{saved}
+					onchange={(next) => {
+						changeTuning(next);
+						playStrings(next);
+					}}
+				/>
 				<ChordChart
 					{tuning}
 					frets={neck.frets}
@@ -241,134 +258,22 @@
 				updates the other. Retune a string and the chord stays put. The shapes change to fit the new
 				tuning.
 			</p>
+			<TuningKeeper menu="finder-tuning" {tuning} {saved} />
 		</div>
 	</section>
 
 	<section class="ways" aria-labelledby="ways-heading">
 		<div class="heading">
 			<h2 id="ways-heading">{chordName ? `Ways to play ${chordName}` : 'Ways to play it'}</h2>
-			<div class="filters" role="group" aria-label="Narrow the shapes">
-				<FilterButton value={labels.bass} label="Bass note" changed={bass !== null}>
-					<ChoiceGroup
-						id="finder-bass"
-						label="Lowest note"
-						options={[
-							{ value: 'any', label: 'Any' },
-							...(reading?.chord.notes ?? []).map((note) => ({
-								value: String(note.chromaticIndex),
-								label: printedName(note.note)
-							}))
-						]}
-						value={bass === null ? 'any' : String(bass)}
-						onchange={(value) => filter({ bassPitchClass: value === 'any' ? null : Number(value) })}
-					/>
-				</FilterButton>
-				<FilterButton
-					value={labels.frets}
-					label="Frets"
-					changed={filters.minFret !== 0 || filters.maxFret !== 22}
-				>
-					<div class="pair">
-						<Select
-							id="finder-first-fret"
-							label="First fret"
-							options={FRET_OPTIONS}
-							value={String(filters.minFret)}
-							onchange={(event) => {
-								const minFret = Number(event.currentTarget.value);
-								filter({ minFret, maxFret: Math.max(minFret, filters.maxFret) });
-							}}
-						/>
-						<Select
-							id="finder-last-fret"
-							label="Last fret"
-							options={FRET_OPTIONS}
-							value={String(filters.maxFret)}
-							onchange={(event) => {
-								const maxFret = Number(event.currentTarget.value);
-								filter({ maxFret, minFret: Math.min(maxFret, filters.minFret) });
-							}}
-						/>
-					</div>
-				</FilterButton>
-				<FilterButton value={labels.span} label="Span" changed={filters.maxFretSpan !== 3}>
-					<ChoiceGroup
-						id="finder-span"
-						label="Frets a hand may stretch"
-						options={[0, 1, 2, 3, 4, 5].map((span) => ({ value: span, label: String(span) }))}
-						value={filters.maxFretSpan}
-						onchange={(maxFretSpan) => filter({ maxFretSpan })}
-					/>
-				</FilterButton>
-				<FilterButton
-					value={labels.fingers}
-					label="Fingers"
-					changed={filters.availableFingers !== 4}
-				>
-					<ChoiceGroup
-						id="finder-fingers"
-						label="Fingers to use"
-						options={[1, 2, 3, 4].map((count) => ({ value: count, label: String(count) }))}
-						value={filters.availableFingers}
-						onchange={(availableFingers) => filter({ availableFingers })}
-					/>
-				</FilterButton>
-				<FilterButton
-					value={labels.shape}
-					label="Shape"
-					changed={!filters.allowBarres || !filters.allowOpen || !filters.allowMuted}
-				>
-					<Checkbox
-						id="finder-barres"
-						label="Barres"
-						checked={filters.allowBarres}
-						onValueChange={(allowBarres: boolean) => filter({ allowBarres })}
-					/>
-					<Checkbox
-						id="finder-open"
-						label="Open strings"
-						checked={filters.allowOpen}
-						onValueChange={(allowOpen: boolean) => filter({ allowOpen })}
-					/>
-					<Checkbox
-						id="finder-muted"
-						label="Muted strings"
-						checked={filters.allowMuted}
-						onValueChange={(allowMuted: boolean) => filter({ allowMuted })}
-					/>
-				</FilterButton>
-				<FilterButton
-					value={labels.tones}
-					label="Chord tones"
-					changed={filters.omissions !== 'none'}
-				>
-					<ChoiceGroup
-						id="finder-tones"
-						label="Chord tones"
-						options={[
-							{ value: 'none', label: 'All of them' },
-							{ value: 'practical', label: 'Some left out' }
-						]}
-						value={filters.omissions}
-						onchange={(omissions) => filter({ omissions })}
-					/>
-					<p>Players often leave out the fifth, or the root when a bass player has it.</p>
-				</FilterButton>
-				<FilterButton
-					value={tuningFilterLabel(tuning, saved.items)}
-					label="Tuning"
-					changed={!sameTuning(tuning, STANDARD_TUNING)}
-				>
-					<TuningSettings
-						id="finder-tuning"
-						{tuning}
-						{saved}
-						onchange={(next, heard) => {
-							changeTuning(next);
-							playStrings(heard);
-						}}
-					/>
-				</FilterButton>
+			<div class="narrow">
+				{#if narrowed}
+					<button type="button" class="text-button" onclick={clearFilters}>Show every shape</button>
+				{/if}
+				<SettingsButton
+					summary={narrowed || 'Narrow the shapes'}
+					bind:element={filterButton}
+					onclick={() => (filtersOpen = true)}
+				/>
 			</div>
 		</div>
 
@@ -436,6 +341,96 @@
 	</section>
 </main>
 
+<SettingsDrawer
+	bind:open={filtersOpen}
+	title="Narrow the shapes"
+	note={status}
+	triggerRef={filterButton}
+>
+	<ChoiceGroup
+		id="finder-bass"
+		label="Lowest note"
+		options={[
+			{ value: 'any', label: 'Any' },
+			...(reading?.chord.notes ?? []).map((note) => ({
+				value: String(note.chromaticIndex),
+				label: printedName(note.note)
+			}))
+		]}
+		value={bass === null ? 'any' : String(bass)}
+		onchange={(value) => filter({ bassPitchClass: value === 'any' ? null : Number(value) })}
+	/>
+	<div class="pair">
+		<Select
+			id="finder-first-fret"
+			label="First fret"
+			options={FRET_OPTIONS}
+			value={String(filters.minFret)}
+			onchange={(event) => {
+				const minFret = Number(event.currentTarget.value);
+				filter({ minFret, maxFret: Math.max(minFret, filters.maxFret) });
+			}}
+		/>
+		<Select
+			id="finder-last-fret"
+			label="Last fret"
+			options={FRET_OPTIONS}
+			value={String(filters.maxFret)}
+			onchange={(event) => {
+				const maxFret = Number(event.currentTarget.value);
+				filter({ maxFret, minFret: Math.min(maxFret, filters.minFret) });
+			}}
+		/>
+	</div>
+	<ChoiceGroup
+		id="finder-span"
+		label="Frets a hand may stretch"
+		options={[0, 1, 2, 3, 4, 5].map((span) => ({ value: span, label: String(span) }))}
+		value={filters.maxFretSpan}
+		onchange={(maxFretSpan) => filter({ maxFretSpan })}
+	/>
+	<ChoiceGroup
+		id="finder-fingers"
+		label="Fingers to use"
+		options={[1, 2, 3, 4].map((count) => ({ value: count, label: String(count) }))}
+		value={filters.availableFingers}
+		onchange={(availableFingers) => filter({ availableFingers })}
+	/>
+	<CheckboxGroup id="finder-allowed" label="Shapes may use">
+		<div class="allowed">
+			<Checkbox
+				id="finder-barres"
+				label="Barres"
+				checked={filters.allowBarres}
+				onValueChange={(allowBarres: boolean) => filter({ allowBarres })}
+			/>
+			<Checkbox
+				id="finder-open"
+				label="Open strings"
+				checked={filters.allowOpen}
+				onValueChange={(allowOpen: boolean) => filter({ allowOpen })}
+			/>
+			<Checkbox
+				id="finder-muted"
+				label="Muted strings"
+				checked={filters.allowMuted}
+				onValueChange={(allowMuted: boolean) => filter({ allowMuted })}
+			/>
+		</div>
+	</CheckboxGroup>
+	<ChoiceGroup
+		id="finder-tones"
+		label="Chord tones"
+		options={[
+			{ value: 'none', label: 'All of them' },
+			{ value: 'practical', label: 'Some left out' }
+		]}
+		value={filters.omissions}
+		onchange={(omissions) => filter({ omissions })}
+	/>
+	<p>Players often leave out the fifth, or the root when a bass player has it.</p>
+</SettingsDrawer>
+
 <style>
 	.finder {
 		flex-direction: row;
@@ -461,8 +456,10 @@
 		padding: 18px 18px 14px 26px;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
 		gap: 24px;
+	}
+	.words > p {
+		margin-top: auto;
 	}
 	.naming {
 		display: flex;
@@ -509,11 +506,13 @@
 		flex-direction: column;
 		gap: 16px;
 	}
-	/* Side by side, the filters would jump to a second line for every name longer than "C". */
-	.heading {
+	.heading,
+	.narrow {
 		display: flex;
-		flex-direction: column;
-		gap: 12px;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 14px;
 	}
 	.foot {
 		display: flex;
@@ -527,10 +526,10 @@
 		font: 500 2rem/1.25 var(--serif);
 		letter-spacing: -0.01em;
 	}
-	.filters {
+	.allowed {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 8px 20px;
 	}
 	.pair {
 		display: grid;
@@ -538,22 +537,34 @@
 		gap: 12px;
 	}
 	.shapes {
-		margin: 0;
+		margin-block: 0;
 		padding: 0;
 		list-style: none;
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(50% - 8px, 260px), 1fr));
-		gap: 20px 16px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px 0;
+		/* The room around each card is for the tint, so the cards still line up with the heading. */
+		margin-inline: -8px;
+	}
+	/* Shapes come four at a time, so two or four across always fills the row. */
+	@media (min-width: 740px) {
+		.shapes {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
 	}
 	.shapes:empty {
 		display: none;
 	}
 	li {
-		border-radius: 9px;
+		padding: 8px;
+		border-radius: 16px;
 	}
 	.current {
-		outline: 3px solid var(--ink);
-		outline-offset: 4px;
+		background: color-mix(in srgb, var(--dot) 26%, var(--paper));
+	}
+	.current .about {
+		color: var(--ink);
+		font-weight: 600;
 	}
 	.shape {
 		padding: 8%;
@@ -576,6 +587,7 @@
 	.about {
 		min-height: 44px;
 		margin-top: 8px;
+		padding-left: 6px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;

@@ -1,6 +1,7 @@
 <script lang="ts" generics="Question, Answer">
 	import { onMount } from 'svelte';
 	import type { DrillSession } from '../learning/drills/index.ts';
+	import SettingsButton from './settings-button.svelte';
 	import SetStrip from './set-strip.svelte';
 
 	interface Props {
@@ -11,6 +12,9 @@
 		unit?: 'question' | 'card';
 		settingsButton?: HTMLButtonElement | null;
 		onopen: () => void;
+		onrestart: () => void;
+		/** Leaves a set of only the misses. Left out when the set already uses the usual settings. */
+		back?: { readonly label: string; readonly onclick: () => void } | null;
 	}
 	let {
 		summary,
@@ -18,7 +22,9 @@
 		setLength,
 		unit = 'question',
 		settingsButton = $bindable(null),
-		onopen
+		onopen,
+		onrestart,
+		back = null
 	}: Props = $props();
 
 	// Until the page's script runs, a press would do nothing, so the button does not take one.
@@ -41,24 +47,20 @@
 </script>
 
 <div class="toolbar">
-	<button
-		bind:this={settingsButton}
-		type="button"
-		class="settings"
-		aria-haspopup="dialog"
-		disabled={!mounted}
-		onclick={onopen}
-	>
-		<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-			<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-				<path d="M2 5h6M13 5h3M2 13h3M10 13h6" />
-				<circle cx="10.5" cy="5" r="2.3" />
-				<circle cx="7.5" cy="13" r="2.3" />
-			</g>
-		</svg>
-		<span>{summary}</span>
-	</button>
+	<div class="scope">
+		<SettingsButton {summary} bind:element={settingsButton} onclick={onopen} />
+		{#if back}
+			<button type="button" class="text-button" disabled={!mounted} onclick={back.onclick}>
+				{back.label}
+			</button>
+		{/if}
+	</div>
 	<div class="progress">
+		<!-- Their room is kept from the start, so the first answer never pushes the drill down. -->
+		<div class={['ends', { waiting: session.answers.length === 0 || finished }]}>
+			<button type="button" class="text-button" onclick={onrestart}>Restart set</button>
+			<button type="button" class="text-button" onclick={() => session.finish()}>Finish set</button>
+		</div>
 		<span class="count">{count}</span>
 		{#if setLength > 0 && setLength <= LONGEST_STRIP}
 			<SetStrip
@@ -67,9 +69,6 @@
 				asking={session.phase === 'ask'}
 				{finished}
 			/>
-		{/if}
-		{#if session.answers.length > 0 && !finished}
-			<button type="button" class="text-button" onclick={() => session.finish()}>Finish set</button>
 		{/if}
 	</div>
 </div>
@@ -83,43 +82,48 @@
 		gap: 0 32px;
 		min-height: 44px;
 	}
-	.settings {
-		max-width: 100%;
-		min-height: 44px;
-		padding: 6px 14px;
-		border: 1px solid var(--control);
-		border-radius: 10px;
-		background: var(--face);
-		color: var(--ink);
-		font: 500 0.9375rem/1.333 var(--sans);
+	.scope {
 		display: flex;
-		align-items: center;
-		gap: 10px;
-		text-align: left;
-		cursor: pointer;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: 0 14px;
+		min-width: 0;
 	}
-	.settings:hover {
-		background: var(--muted);
-	}
-	.settings svg {
-		flex: none;
-	}
+	/* Everything stands on one line, level with the bottom of the settings button. */
 	.progress {
 		display: flex;
-		align-items: center;
+		align-items: flex-end;
 		gap: 14px;
 		min-width: 0;
 		min-height: 44px;
+		margin-left: auto;
 	}
-	/* On its own line from the start, so "Finish set" arriving never pushes the drill down. */
+	.toolbar .text-button {
+		display: flex;
+		align-items: flex-end;
+	}
+	.ends {
+		display: flex;
+		gap: 14px;
+	}
+	.waiting {
+		visibility: hidden;
+	}
 	@media (max-width: 520px) {
 		.progress {
 			width: 100%;
+			justify-content: space-between;
+			gap: 8px;
+		}
+		.ends {
+			order: 1;
+			gap: 10px;
 		}
 	}
 	.count {
 		color: var(--subtle);
 		font-weight: 500;
+		line-height: 20px;
 		white-space: nowrap;
 	}
 </style>

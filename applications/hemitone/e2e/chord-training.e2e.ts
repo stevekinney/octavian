@@ -5,6 +5,7 @@ import {
 	answerUntil,
 	closeSettings,
 	expectNoSidewaysScroll,
+	expectRestart,
 	openSettings,
 	savedAnswers,
 	verdict
@@ -45,6 +46,18 @@ test('the settings decide which chords can be asked and answered', async ({ page
 	await drawer.getByRole('checkbox', { name: 'Use seventh chords' }).check();
 	await closeSettings(page);
 	await expect(choices(page)).toHaveCount(7);
+});
+
+test('a set can be restarted, and a set of only the misses left', async ({ page }) => {
+	await page.goto('/chord-training?seed=browser&focus=major,minor');
+	await expect(choices(page)).toHaveCount(2);
+	await start(page);
+	await answerUntil(page, 'Not quite', () => choices(page).first().click(), 'Next chord');
+	await expectRestart(page, 'chord-training', 'Question 1 of 20');
+	await expect(choices(page)).toHaveCount(2);
+	await page.getByRole('button', { name: 'Back to usual chords' }).click();
+	await expect(choices(page)).toHaveCount(4);
+	await expect(page.getByRole('button', { name: 'Play the chord again' })).toBeFocused();
 });
 
 test('nothing to ask disables Start', async ({ page }) => {

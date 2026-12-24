@@ -3,7 +3,7 @@
 import { Chord, type GuitarBarre, type IdentifiedChord } from 'octavian';
 import type { ChordShape, VoicingSearch } from './chord-voicings.ts';
 import { printedName } from './chord-comparison.ts';
-import { tuningName, tuningSpelling } from './fretboard.ts';
+import { tuningSpelling } from './fretboard.ts';
 import { midiLabel, pitchClassName, spokenName } from './music.ts';
 
 /** What is on the neck. Fingers and barres are only known for a shape the search produced. */
@@ -143,16 +143,7 @@ export function shapeOnNeck({ frets, fingers, barres }: ChordShape): NeckShape {
 	return { frets, fingers, barres };
 }
 
-/** What the tuning filter says. A saved tuning goes by its own name. */
-export function tuningFilterLabel(
-	tuning: readonly number[],
-	saved: readonly { readonly name: string; readonly notes: readonly number[] }[] = []
-): string {
-	const name = tuningName(tuning, saved);
-	return name === tuningName(tuning) ? `${name} tuning` : name;
-}
-
-/** What each filter button says: its current value, in words. */
+/** Each filter's current value, in words. */
 export function filterLabels(filters: ShapeFilters, chord: Chord | null) {
 	const bass = chord?.notes.find((note) => note.chromaticIndex === filters.bassPitchClass);
 	const refused = [
@@ -174,4 +165,15 @@ export function filterLabels(filters: ShapeFilters, chord: Chord | null) {
 		shape: refused.length ? `No ${refused.join(' or ')}` : 'Any shape',
 		tones: filters.omissions === 'none' ? 'All chord tones' : 'Some tones left out'
 	};
+}
+
+/** Only the filters that were changed: "E in the bass, span of 4". Empty when none were. */
+export function filterSummary(filters: ShapeFilters, chord: Chord | null): string {
+	const usual = filterLabels(DEFAULT_FILTERS, chord);
+	const changed = Object.entries(filterLabels(filters, chord))
+		.filter(([name, label]) => usual[name as keyof typeof usual] !== label)
+		.map(([, label]) => label);
+	return changed
+		.map((label, index) => (index === 0 ? label : label[0]!.toLowerCase() + label.slice(1)))
+		.join(', ');
 }

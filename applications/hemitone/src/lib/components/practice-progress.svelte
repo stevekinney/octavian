@@ -8,6 +8,7 @@
 		dayLabel,
 		loadAnswers,
 		loadSets,
+		rightShare,
 		timesLabel,
 		type AnswerRecord,
 		type DrillId,
@@ -27,6 +28,7 @@
 	/** Bumped when the saved history changes under the page. */
 	let version = $state(0);
 	let confirming = $state(false);
+	let heading = $state<HTMLElement>();
 	let clearButton = $state<HTMLButtonElement | null>(null);
 
 	const page = $derived(DRILL_PAGES[drill]);
@@ -40,6 +42,14 @@
 	const hasHistory = $derived.by(() => {
 		void version;
 		return mounted && DRILLS.some((entry) => loadAnswers(entry).length || loadSets(entry).length);
+	});
+
+	/** Answers named right in each drill, out of a hundred. */
+	const shares = $derived.by(() => {
+		void version;
+		return Object.fromEntries(
+			DRILLS.map((entry) => [entry, mounted ? rightShare(loadAnswers(entry)) : null])
+		) as Record<DrillId, number | null>;
 	});
 
 	onMount(() => {
@@ -59,14 +69,19 @@
 
 <main class="page">
 	<header>
-		<h1>Progress</h1>
-		<nav class="page-links" aria-label="Drill">
+		<h1 tabindex="-1" bind:this={heading}>Progress</h1>
+		<nav class="tiles" aria-label="Drill">
 			{#each DRILLS as entry (entry)}
 				<a
 					href={entry === 'ear-training' ? '/progress' : `/progress?drill=${entry}`}
 					aria-current={entry === drill ? 'page' : undefined}
 				>
-					{DRILL_PAGES[entry].label}
+					{#if shares[entry] === null}
+						<span class="none-yet">{mounted ? 'Not started' : ''}</span>
+					{:else}
+						<span class="share">{shares[entry]}%</span>
+					{/if}
+					<span>{DRILL_PAGES[entry].label}</span>
 				</a>
 			{/each}
 		</nav>
@@ -144,17 +159,21 @@
 	{/if}
 
 	{#if hasHistory}
-		<div class="foot">
+		<section class="panel stored">
+			<div>
+				<h2>Your history</h2>
+				<p>Answers and sets from all four drills are saved in this browser and nowhere else.</p>
+			</div>
 			<button
 				bind:this={clearButton}
 				type="button"
-				class="text-button"
+				class="clear"
 				aria-haspopup="dialog"
 				onclick={() => (confirming = true)}
 			>
 				Clear history
 			</button>
-		</div>
+		</section>
 	{/if}
 </main>
 
@@ -170,15 +189,39 @@
 		version += 1;
 		confirming = false;
 	}}
+	onExitComplete={() => {
+		// The button that opened the dialog goes with the history, so the page's name takes the focus.
+		if (!hasHistory) heading?.focus();
+	}}
 />
 
 <style>
 	header {
 		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 16px 32px;
+		flex-direction: column;
+		gap: 16px;
+	}
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.tiles a {
+		padding: 12px 16px;
+	}
+	.none-yet {
+		min-height: 2.5rem;
+		display: flex;
+		align-items: center;
+		font-weight: 400;
+	}
+	.share {
+		font: 500 2rem/1.25 var(--serif);
+		letter-spacing: -0.01em;
+	}
+	@media (max-width: 700px) {
+		.tiles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
 	}
 	h1 {
 		margin: 0;
@@ -245,8 +288,24 @@
 	.score {
 		font: 500 1.625rem/1.23 var(--serif);
 	}
-	.foot {
+	.stored {
 		display: flex;
-		justify-content: flex-end;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px 32px;
+	}
+	.clear {
+		min-height: 44px;
+		padding: 0 16px;
+		border: 1px solid var(--control);
+		border-radius: 10px;
+		background: var(--face);
+		color: var(--ink);
+		font: 600 0.9375rem/1.333 var(--sans);
+		cursor: pointer;
+	}
+	.clear:hover {
+		background: var(--muted);
 	}
 </style>

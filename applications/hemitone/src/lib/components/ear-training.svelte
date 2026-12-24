@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import {
 		DEFAULT_EAR_SETTINGS,
 		EAR_OCTAVES,
@@ -66,7 +66,8 @@
 	const sound = new SoundPlayer();
 
 	let settings = $state.raw<EarSettings>(DEFAULT_EAR_SETTINGS);
-	let mixed = $state(false);
+	/** The notes to go back to while only the mixed-up ones are practiced. */
+	let usualNotes = $state.raw<readonly number[] | null>(null);
 	let ready = $state(false);
 	let settingsOpen = $state(false);
 	let rings = $state(0);
@@ -109,7 +110,7 @@
 	});
 
 	const spelling = $derived(keyById(settings.keyId).spelling);
-	const summary = $derived(earSummary(settings, mixed));
+	const summary = $derived(earSummary(settings, usualNotes !== null));
 	const empty = $derived(settings.notes.length === 0 || settings.octaves.length === 0);
 	const listening = $derived(session.phase === 'idle' || session.phase === 'ask');
 	const answered = $derived(session.phase === 'right' || session.phase === 'missed');
@@ -130,14 +131,10 @@
 				? 'Choose at least one note and one octave'
 				: session.phase === 'ask'
 					? 'Which note is it?'
-					: 'Press the dot to start')
+					: 'Press Start to begin')
 	);
 	const hint = $derived(
-		session.phase === 'missed'
-			? 'Press any key to hear it. Nothing you play now is scored.'
-			: session.phase === 'done'
-				? ''
-				: 'On a computer keyboard, C to B answer, Shift makes a sharp, and R plays the note again.'
+		session.phase === 'missed' ? 'Press any key to hear it. Nothing you play now is scored.' : ''
 	);
 	const settingsNote = $derived(
 		empty
@@ -232,13 +229,24 @@
 	function change(next: Partial<EarSettings>) {
 		settings = { ...settings, ...next };
 		// Changing the notes makes them a choice again rather than a list of misses.
-		if (next.notes) mixed = false;
-		if (!mixed) saveJSON(localStorageOrNull(), EAR_SETTINGS_KEY, settings);
+		if (next.notes) usualNotes = null;
+		if (usualNotes === null) saveJSON(localStorageOrNull(), EAR_SETTINGS_KEY, settings);
 	}
 	/** Narrow to a few notes for now. This is not saved, so the usual settings come back later. */
 	function practiceOnly(notes: number[]) {
+		usualNotes ??= settings.notes;
 		settings = { ...settings, notes };
-		mixed = true;
+	}
+	async function restart() {
+		session.start();
+		await tick();
+		playButton?.focus({ preventScroll: true });
+	}
+	async function backToUsual() {
+		if (usualNotes) change({ notes: [...usualNotes] });
+		if (session.phase !== 'idle' || session.answers.length > 0) return restart();
+		await tick();
+		playButton?.focus({ preventScroll: true });
 	}
 	function handleKeydown(event: KeyboardEvent) {
 		if (settingsOpen || !isPageShortcut(event)) return;
@@ -261,6 +269,8 @@
 		setLength={settings.setLength}
 		bind:settingsButton
 		onopen={() => (settingsOpen = true)}
+		onrestart={restart}
+		back={usualNotes && { label: 'Back to usual notes', onclick: backToUsual }}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
@@ -269,6 +279,8 @@
 			{#if listening}
 				<ListeningStage
 					{prompt}
+					problem={empty || sound.message !== ''}
+					asking={session.phase === 'ask'}
 					playLabel={session.phase === 'ask' ? 'Play the note again' : 'Start'}
 					disabled={!ready || empty}
 					{rings}
@@ -385,7 +397,12 @@
 			/>
 		{/if}
 	</section>
-	{#if hint}<p class="hint">{hint}</p>{/if}
+	{#if hint}<p
+			class={['hint', { problem: sound.message }]}
+			role={sound.message ? 'status' : undefined}
+		>
+			{hint}
+		</p>{/if}
 </main>
 
 <SettingsDrawer bind:open={settingsOpen} note={settingsNote} triggerRef={settingsButton}>

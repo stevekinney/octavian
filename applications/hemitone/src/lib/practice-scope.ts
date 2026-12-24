@@ -41,6 +41,17 @@ export function noteForKey(event: { key: string; shiftKey: boolean }): number | 
 	return natural === undefined ? null : (natural + (event.shiftKey ? 1 : 0)) % 12;
 }
 
+/** What to press for a note: "C", or "⇧C" for the sharp above it. */
+export function keyForNote(pitchClass: number): string {
+	const naturals = ['C', '', 'D', '', 'E', 'F', '', 'G', '', 'A', '', 'B'];
+	return naturals[pitchClass] || `⇧${naturals[pitchClass - 1]}`;
+}
+
+/** The same key, written the way `aria-keyshortcuts` wants it. */
+export function shortcutForNote(pitchClass: number): string {
+	return keyForNote(pitchClass).replace('⇧', 'Shift+');
+}
+
 /** True when a key press belongs to the page rather than to a field, a dialog, or the browser. */
 export function isPageShortcut(event: KeyboardEvent): boolean {
 	if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.defaultPrevented)
