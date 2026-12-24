@@ -40,6 +40,19 @@ export async function answerUntil(
 	throw new Error(`No "${wanted}" in twelve questions`);
 }
 
+/** Restart part-way, after a miss: the count goes back to one, nothing is lost from the answers or the focus. */
+export async function expectRestart(page: Page, drill: string, first: string) {
+	const answered = (await savedAnswers(page, drill)).length;
+	// After a miss the focus moves to this button a moment later, and would take the key press.
+	await expect(page.getByRole('button', { name: /^Next (note|chord|card)$/ })).toBeFocused();
+	await page.getByRole('button', { name: 'Restart set' }).press('Enter');
+	await expect(page.getByText(first, { exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Restart set' })).toHaveCount(0);
+	expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
+	expect(await savedAnswers(page, drill)).toHaveLength(answered);
+	expect(await page.evaluate(() => localStorage.getItem('hemitone:sets'))).toBeNull();
+}
+
 export async function expectNoSidewaysScroll(page: Page) {
 	await expect
 		.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'bun:test';
-import { countOf, distanceLabel, noteForKey, octavesLabel } from './practice-scope.ts';
+import {
+	countOf,
+	distanceLabel,
+	keyForNote,
+	noteForKey,
+	octavesLabel,
+	shortcutForNote
+} from './practice-scope.ts';
 
 describe('octavesLabel', () => {
 	it('names one octave, a run and a list', () => {
@@ -25,6 +32,15 @@ describe('noteForKey', () => {
 		expect(noteForKey({ key: 'F', shiftKey: true })).toBe(6);
 		expect(noteForKey({ key: 'B', shiftKey: true })).toBe(0);
 		expect(noteForKey({ key: 'h', shiftKey: false })).toBeNull();
+	});
+
+	it('gives back every note from the key shown for it', () => {
+		for (let note = 0; note < 12; note++) {
+			const label = keyForNote(note);
+			const shiftKey = label.startsWith('⇧');
+			expect(noteForKey({ key: label.replace('⇧', ''), shiftKey })).toBe(note);
+		}
+		expect([0, 1].map(shortcutForNote)).toEqual(['C', 'Shift+C']);
 	});
 });
 

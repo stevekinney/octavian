@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import Checkbox from '@lostgradient/cinder/checkbox';
 	import CheckboxGroup from '@lostgradient/cinder/checkbox-group';
 	import Select from '@lostgradient/cinder/select';
@@ -21,7 +21,8 @@
 		chordQualityLabel,
 		supportedInversions,
 		type ChordInversion,
-		type ChordQuestion
+		type ChordQuestion,
+		evenColumns
 	} from '../chord-training.ts';
 	import {
 		DrillSession,
@@ -131,14 +132,10 @@
 				? 'Choose chord types and qualities that overlap'
 				: session.phase === 'ask'
 					? 'Which chord is it?'
-					: 'Press the dot to start')
+					: 'Press Start to begin')
 	);
 	const hint = $derived(
-		session.phase === 'missed'
-			? 'Press any answer to hear it. Nothing you play now is scored.'
-			: session.phase === 'done'
-				? ''
-				: `Each new chord plays by itself. Keys 1 to ${Math.min(9, shownOptions.length)} answer, and R plays it again.`
+		session.phase === 'missed' ? 'Press any answer to hear it. Nothing you play now is scored.' : ''
 	);
 	const settingsNote = $derived(
 		empty
@@ -208,6 +205,17 @@
 		const last = inversions.at(-1)!.value;
 		if (settings.inversion > last) settings = { ...settings, inversion: last };
 	}
+	async function restart() {
+		session.start();
+		await tick();
+		playButton?.focus({ preventScroll: true });
+	}
+	async function backToUsual() {
+		only = null;
+		if (session.phase !== 'idle' || session.answers.length > 0) return restart();
+		await tick();
+		playButton?.focus({ preventScroll: true });
+	}
 	function toggled<Value>(list: readonly Value[], value: Value, on: boolean): Value[] {
 		return on ? [...list, value] : list.filter((entry) => entry !== value);
 	}
@@ -235,6 +243,8 @@
 		setLength={settings.setLength}
 		bind:settingsButton
 		onopen={() => (settingsOpen = true)}
+		onrestart={restart}
+		back={only && { label: 'Back to usual chords', onclick: backToUsual }}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
@@ -243,6 +253,8 @@
 			{#if listening}
 				<ListeningStage
 					{prompt}
+					problem={empty || sound.message !== ''}
+					asking={session.phase === 'ask'}
 					playLabel={session.phase === 'ask' ? 'Play the chord again' : 'Start'}
 					disabled={!ready || empty}
 					{rings}
@@ -324,21 +336,34 @@
 				onagain={() => session.start()}
 			/>
 		{:else}
-			<div class="choices" role="group" aria-label="Choose the chord">
-				{#each shownOptions as option (option.answer)}
-					<AnswerButton
-						large
-						label={answerLabel(option, shownOptions)}
-						spoken={spokenName(chordFullName(option))}
-						mark={markFor(option)}
-						disabled={session.phase === 'idle' || session.phase === 'right'}
-						onclick={() => press(option)}
-					/>
-				{/each}
+			<div class="frame">
+				<div
+					class="choices"
+					role="group"
+					aria-label="Choose the chord"
+					style:--columns={evenColumns(shownOptions.length, 4)}
+				>
+					{#each shownOptions as option, index (option.answer)}
+						<AnswerButton
+							large
+							shortcut={index < 9 ? String(index + 1) : undefined}
+							label={answerLabel(option, shownOptions)}
+							spoken={spokenName(chordFullName(option))}
+							mark={markFor(option)}
+							disabled={session.phase === 'idle' || session.phase === 'right'}
+							onclick={() => press(option)}
+						/>
+					{/each}
+				</div>
 			</div>
 		{/if}
 	</section>
-	{#if hint}<p class="hint">{hint}</p>{/if}
+	{#if hint}<p
+			class={['hint', { problem: sound.message }]}
+			role={sound.message ? 'status' : undefined}
+		>
+			{hint}
+		</p>{/if}
 </main>
 
 <SettingsDrawer bind:open={settingsOpen} note={settingsNote} triggerRef={settingsButton}>
@@ -444,11 +469,26 @@
 		flex-direction: column;
 		gap: 16px;
 	}
+	.frame {
+		container-type: inline-size;
+	}
+	/* The columns follow the number of answers, so no width leaves one alone on its own row. */
 	.choices {
 		padding: 13px 10px 8px;
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 8px;
+	}
+	.choices > :global(:last-child:nth-child(odd)) {
+		grid-column: 1 / -1;
+	}
+	@container (min-width: 700px) {
+		.choices {
+			grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+		}
+		.choices > :global(:last-child:nth-child(odd)) {
+			grid-column: auto;
+		}
 	}
 	.checks {
 		display: grid;
@@ -467,7 +507,6 @@
 		}
 		.choices {
 			padding: 5px 0 0;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

@@ -3,7 +3,11 @@
 	import Vibraphone from './vibraphone.svelte';
 
 	interface Props {
+		/** Said by a screen reader. Seen only when it is a problem, since the button needs no caption. */
 		prompt: string;
+		problem?: boolean;
+		/** True while a question is open, when R plays it again. */
+		asking?: boolean;
 		playLabel: string;
 		disabled?: boolean;
 		/** Goes up by one each time it sounds, which rings the button and shakes the bars. */
@@ -14,6 +18,8 @@
 	}
 	let {
 		prompt,
+		problem = false,
+		asking = false,
 		playLabel,
 		disabled = false,
 		rings,
@@ -48,7 +54,10 @@
 >
 	<PlayTriangle />
 </button>
-<span class="prompt" role="status">{prompt}</span>
+<span class={problem ? 'prompt' : 'cinder-sr-only'} role="status">{prompt}</span>
+{#if asking && !problem}
+	<span class="prompt key-only" aria-hidden="true"><kbd class="key">R</kbd> Play again</span>
+{/if}
 
 <style>
 	.picture {
@@ -78,6 +87,12 @@
 	}
 	.play:focus-visible {
 		outline-offset: 9px;
+	}
+	/* The same condition as the key label itself. */
+	@media not ((min-width: 600px) and (hover: hover) and (pointer: fine)) {
+		.key-only {
+			display: none;
+		}
 	}
 	.prompt {
 		position: absolute;
