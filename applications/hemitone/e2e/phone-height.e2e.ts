@@ -212,6 +212,26 @@ for (const size of PHONES) {
 			await expect(page.locator('[data-mark="guess"]')).toBeInViewport();
 		});
 
+		test('a guess past the last fret of the range is still on the neck', async ({ page }) => {
+			await page.goto('/fretboard?seed=browser');
+			const note = page.locator('[data-mark="note"]');
+			const pad = page.getByRole('group', { name: 'Name the marked note' });
+			// Frets 0 to 12 are asked, so from fret 8 up a guess five semitones higher is past them.
+			for (let asked = 0; asked < 20; asked++) {
+				const [string, place] = (await note.getAttribute('data-position'))!.split('-').map(Number);
+				const high = place! >= 8;
+				const guess = ([40, 45, 50, 55, 59, 64][string!]! + place! + (high ? 5 : 0)) % 12;
+				await pad.getByRole('button').nth(guess).click();
+				if (high) break;
+				await expect(page.getByText(/^\s*Correct\s*$/)).toBeVisible();
+				await expect(page.getByText(/^\s*Correct\s*$/)).toBeHidden();
+			}
+			await expect(page.getByText(/^\s*Not quite\s*$/)).toBeVisible();
+			await expect(note).toBeInViewport();
+			await expect(page.locator('[data-mark="guess"]')).toBeInViewport();
+			await expectFit(page);
+		});
+
 		for (const exercise of ['find', 'read'])
 			test(`the whole range is on screen to ${exercise} a note`, async ({ page }) => {
 				await page.goto(`/fretboard?exercise=${exercise}&seed=browser&focus=4`);

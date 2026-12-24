@@ -52,12 +52,15 @@
 	let scrollContainer: HTMLDivElement | undefined;
 	let active = $state({ stringIndex: 0, fret: 0 });
 	const vertical = $derived(orientation === 'vertical' || (orientation === 'auto' && narrow));
-	/** The first and last frets drawn. */
+	/** The first and last frets drawn. A guess can lie outside the range, and it is drawn too. */
 	const span = $derived.by((): readonly [number, number] => {
 		const [first, last] = fit && range ? range.frets : [0, fretCount];
-		if (!fit || !closeUp || marks.length === 0) return [first, last];
+		if (!fit || marks.length === 0) return [first, last];
 		const marked = marks.map((mark) => mark.fret);
-		return [Math.max(first, Math.min(...marked) - 1), Math.min(last, Math.max(...marked) + 1)];
+		const [lowest, highest] = [Math.min(...marked), Math.max(...marked)];
+		return closeUp
+			? [Math.max(0, lowest - 1), Math.min(fretCount, highest + 1)]
+			: [Math.min(first, lowest), Math.max(last, highest)];
 	});
 	const frets = $derived(
 		Array.from({ length: span[1] - span[0] + 1 }, (_, index) => span[0] + index)
