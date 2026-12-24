@@ -51,7 +51,7 @@
 	@media (max-width: 640px) and (orientation: portrait) {
 		.score {
 			flex-flow: row wrap;
-			align-items: center;
+			align-items: baseline;
 			justify-content: space-between;
 			gap: 0 12px;
 		}

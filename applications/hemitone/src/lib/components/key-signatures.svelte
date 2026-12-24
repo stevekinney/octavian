@@ -494,11 +494,19 @@
 		.back:has(> :global(.score)) {
 			padding: 14px 16px 16px;
 		}
+		.missed-title {
+			display: block;
+			flex: 1 0 100%;
+			margin: 6px 0 4px;
+			color: #b4b6b6;
+			font-size: 0.8125rem;
+			line-height: 1.2;
+		}
 		.misses {
 			display: block;
 			flex: 1 0 100%;
-			max-height: calc(100svh - 344px);
-			margin: 6px 0 14px;
+			max-height: calc(100svh - 358px);
+			margin: 0 0 14px;
 			padding: 0;
 			overflow-y: auto;
 			list-style: none;
@@ -524,7 +532,7 @@
 			display: grid;
 			grid-template-columns: repeat(2, minmax(0, 1fr));
 			column-gap: 16px;
-			max-height: calc(100svh - 326px);
+			max-height: calc(100svh - 338px);
 		}
 		.many li {
 			gap: 4px;
@@ -663,7 +671,10 @@
 		}
 		/* Five rows of keys, when nearly every one was missed. */
 		.back:has(.misses > :nth-child(13)) {
-			padding-block: 9px;
+			padding-block: 9px 16px;
+		}
+		.misses:has(> :nth-child(13)) .missed-key {
+			line-height: 1.05;
 		}
 		.back > :global(.score > .actions) {
 			margin-top: auto;
