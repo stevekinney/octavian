@@ -16,6 +16,10 @@ package.
   Velveteen does not bundle workers.
 - `/progress` reads the saved answers and links back to a drill with the weakest subjects.
 
+Each page's title, description and link-preview picture come from the `metadata` its `+page.ts`
+exports, and `src/routes/+layout.ts` holds what they share. `/sitemap.xml` lists every page except
+those marked `noindex`, so a new public page needs only its `metadata`.
+
 Everything a person saves stays in their browser's local storage, under keys that start with
 `hemitone:`.
 
