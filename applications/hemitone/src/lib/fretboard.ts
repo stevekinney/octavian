@@ -1,5 +1,4 @@
-import { Note } from 'octavian';
-import { keyById, normalizePitchClass } from './music.ts';
+import { midiLabel, normalizePitchClass, type Spelling } from './music.ts';
 
 export type FretCount = 21 | 22 | 24;
 
@@ -88,21 +87,6 @@ export function tuningClef(tuning: readonly number[]): 'bass' | 'treble' {
 }
 
 const FRET_COUNTS: readonly number[] = [21, 22, 24];
-const KEY_TONICS: Record<string, string> = {
-	C: 'C',
-	G: 'G',
-	D: 'D',
-	A: 'A',
-	E: 'E',
-	B: 'B',
-	F: 'F',
-	Bb: 'Bb',
-	Eb: 'Eb',
-	Ab: 'Ab',
-	Db: 'Db'
-};
-const NATURAL_PITCH_CLASSES: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const;
 
 function validTuning(tuning: readonly number[]): boolean {
 	return (
@@ -160,40 +144,12 @@ export function pickPosition(
 	return positions[index];
 }
 
-/** Convert a MIDI number to a lowercase staff note key, such as `c#/4`, under a major key spelling. */
-export function notationKey(midi: number, keyId: string): string {
+/** Convert a MIDI number to a staff note key, such as `c#/4`, under a key's spelling. */
+export function notationKey(midi: number, spelling: Spelling): string {
 	if (!Number.isInteger(midi) || midi < 0 || midi > 127) return '';
-	const key = keyById(keyId);
-	const tonic = KEY_TONICS[key.id];
-	if (!tonic) return lowercaseNoteKey(Note.fromMidi(midi, 'sharps'));
-
-	const tonicLetter = tonic[0];
-	const tonicPc = normalizePitchClass(key.tonicPc ?? 0);
-	const scaleLetters = Array.from(
-		{ length: 7 },
-		(_, degree) => LETTERS[(LETTERS.indexOf(tonicLetter as (typeof LETTERS)[number]) + degree) % 7]
-	);
-	const scaleIntervals = [0, 2, 4, 5, 7, 9, 11];
-	const spellings = new Map<number, { letter: string; accidental: number }>();
-	for (let degree = 0; degree < 7; degree++) {
-		const letter = scaleLetters[degree];
-		const naturalPc = NATURAL_PITCH_CLASSES[letter];
-		const pc = normalizePitchClass(tonicPc + scaleIntervals[degree]);
-		let accidental = pc - naturalPc;
-		if (accidental > 6) accidental -= 12;
-		if (accidental < -6) accidental += 12;
-		spellings.set(pc, { letter, accidental });
-	}
-	const spelling = spellings.get(midi % 12);
-	if (!spelling || Math.abs(spelling.accidental) > 2) {
-		return lowercaseNoteKey(Note.fromMidi(midi, key.spelling === 'flat' ? 'flats' : 'sharps'));
-	}
-	const octave =
-		Math.floor((midi - NATURAL_PITCH_CLASSES[spelling.letter] - spelling.accidental) / 12) - 1;
-	return `${spelling.letter.toLowerCase()}${'#'.repeat(Math.max(0, spelling.accidental))}${'b'.repeat(Math.max(0, -spelling.accidental))}/${octave}`;
-}
-
-function lowercaseNoteKey(note: Note): string {
-	const name = note.note.replace('♯', '#').replace('♭', 'b');
-	return `${name.toLowerCase()}/${note.octave}`;
+	return midiLabel(midi, spelling)
+		.toLowerCase()
+		.replace('♯', '#')
+		.replace('♭', 'b')
+		.replace(/-?\d+$/, '/$&');
 }

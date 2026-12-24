@@ -30,10 +30,9 @@
 	const COLUMNS = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13];
 	const answers = $derived(chosen === undefined);
 	function parts(pitchClass: number): string[] {
-		return pitchClassName(
-			pitchClass,
-			answers ? spelling : spelling === 'flat' ? 'flat' : 'sharp'
-		).split(' / ');
+		return pitchClassName(pitchClass, answers || spelling !== 'both' ? spelling : 'sharp').split(
+			' / '
+		);
 	}
 	function description(pitchClass: number, names: string[]): string {
 		const name = spokenName(names.join(' / '));

@@ -8,13 +8,13 @@
  */
 
 import { Note, Scale, createMidiKey, midiToFrequency } from 'octavian';
-import type { MajorSignature } from './staff.ts';
+import { majorSignature, type MajorSignature } from './staff.ts';
 
 /** A pitch class: an integer 0–11 where 0 = C and 11 = B. */
 export type PitchClass = number;
 
-/** How accidentals (the black keys) should be spelled. */
-export type Spelling = 'sharp' | 'flat' | 'both';
+/** How notes should be spelled: one way for every accidental, or a key's own twelve names. */
+export type Spelling = 'sharp' | 'flat' | 'both' | readonly string[];
 
 /** A concrete pitch: a pitch class anchored to a scientific-pitch octave. */
 export type Pitch = { pc: PitchClass; octave: number };
@@ -90,45 +90,63 @@ export type KeyDefinition = {
 	signature: MajorSignature;
 };
 
-/**
- * The selectable keys: Chromatic plus the eleven common major keys from the
- * handoff. Sharp keys (G/D/A/E/B) prefer sharp spelling; flat keys
- * (F/B♭/E♭/A♭/D♭) prefer flats; C is a no-op natural key spelled with sharps.
- */
+/** The roots to choose from, each with its major key's sharps (positive) or flats (negative). */
 const ROOT_DEFINITIONS = [
-	['C', 'C', 0, 'sharp', 'C'],
-	['G', 'G', 7, 'sharp', 'G'],
-	['D', 'D', 2, 'sharp', 'D'],
-	['A', 'A', 9, 'sharp', 'A'],
-	['E', 'E', 4, 'sharp', 'E'],
-	['B', 'B', 11, 'sharp', 'B'],
-	['F', 'F', 5, 'flat', 'F'],
-	['F#', 'F♯', 6, 'sharp', 'F#'],
-	['Bb', 'B♭', 10, 'flat', 'Bb'],
-	['Eb', 'E♭', 3, 'flat', 'Eb'],
-	['Ab', 'A♭', 8, 'flat', 'Ab'],
-	['Db', 'D♭', 1, 'flat', 'Db']
-] as const satisfies readonly [string, string, PitchClass, Spelling, MajorSignature][];
+	['C', 0, 0],
+	['G', 7, 1],
+	['D', 2, 2],
+	['A', 9, 3],
+	['E', 4, 4],
+	['B', 11, 5],
+	['F', 5, -1],
+	['F#', 6, 6],
+	['Bb', 10, -2],
+	['Eb', 3, -3],
+	['Ab', 8, -4],
+	['Db', 1, -5]
+] as const satisfies readonly [string, PitchClass, number][];
 
-const ROOT_BY_PC = new Map<number, (typeof ROOT_DEFINITIONS)[number]>(
-	ROOT_DEFINITIONS.map((root) => [root[2], root])
-);
-const modeIntervals = [0, 2, 4, 5, 7, 9, 11] as const;
+/** Sharps each mode adds to the signature of the major key on the same root. */
+const MODE_SHARPS: Record<ModeName, number> = {
+	major: 0,
+	dorian: -2,
+	phrygian: -4,
+	lydian: 1,
+	mixolydian: -1,
+	aeolian: -3,
+	locrian: -5
+};
+
+/**
+ * The twelve note names under a signature. The scale uses each of the seven letters once, so F♯
+ * major has E♯ and never F. The other five notes lean the way the signature does.
+ */
+function namesInSignature(count: number): readonly string[] {
+	const names: string[] = [...(count < 0 ? FLAT_NAMES : SHARP_NAMES)];
+	[...'CDEFGAB'].forEach((letter, index) => {
+		const order = 'FCGDAEB'.indexOf(letter);
+		const shift = order < count ? 1 : 6 - order < -count ? -1 : 0;
+		names[normalizePitchClass(WHITE_PITCH_CLASSES[index]! + shift)] =
+			letter + (shift > 0 ? '♯' : shift < 0 ? '♭' : '');
+	});
+	return names;
+}
 
 function makeKey(root: (typeof ROOT_DEFINITIONS)[number], mode: ModeName): KeyDefinition {
-	const [rootId, rootLabel, tonicPc, spelling] = root;
-	const modeIndex = MODES.findIndex((entry) => entry.value === mode);
-	const parentPc = normalizePitchClass(tonicPc - modeIntervals[modeIndex]);
-	const parent = ROOT_BY_PC.get(parentPc) ?? root;
-	const id = mode === 'major' ? rootId : `${rootId}:${mode}`;
+	const [rootId, tonicPc, majorCount] = root;
+	// No signature has eight flats, so D♭ natural minor is written as C♯ natural minor.
+	const wanted = majorCount + MODE_SHARPS[mode];
+	const count = wanted < -7 ? wanted + 12 : wanted;
+	const spelling = namesInSignature(count);
+	const short = spelling[tonicPc]!;
 	return {
-		id,
-		label: mode === 'major' ? `${rootLabel} Major` : `${rootLabel} ${MODES[modeIndex].label}`,
-		short: rootLabel,
+		id: mode === 'major' ? rootId : `${rootId}:${mode}`,
+		label: `${short} ${MODES.find((entry) => entry.value === mode)!.label}`,
+		short,
 		tonicPc,
 		spelling,
 		mode,
-		signature: parent[4]
+		signature: majorSignature(count)
 	};
 }
 
@@ -196,12 +214,12 @@ export function scalePitchClassSet(key: KeyDefinition): Set<PitchClass> {
 }
 
 /**
- * The label for a pitch class under a given spelling. White keys are spelled
- * identically in both; black keys differ. `'both'` returns the sharp name —
+ * The label for a pitch class under a given spelling. `'both'` returns the sharp name —
  * use {@link bothSpellings} when you need the stacked chromatic label.
  */
 export function noteLabel(pc: PitchClass, spelling: Spelling): string {
 	const index = normalizePitchClass(pc);
+	if (typeof spelling !== 'string') return spelling[index]!;
 	return spelling === 'flat' ? FLAT_NAMES[index] : SHARP_NAMES[index];
 }
 
@@ -227,7 +245,10 @@ export function pitchToFrequency(pitch: Pitch): number {
 
 /** Format a pitch for display, e.g. `{ pc: 1, octave: 4 }` → "C♯4". */
 export function formatPitch(pitch: Pitch, spelling: Spelling): string {
-	return `${noteLabel(pitch.pc, spelling)}${pitch.octave}`;
+	const name = noteLabel(pitch.pc, spelling);
+	// The octave goes with the letter: C♭4 is the B below C4, and B♯3 is C4 itself.
+	const crossed = name === 'C♭' ? 1 : name === 'B♯' ? -1 : 0;
+	return `${name}${pitch.octave + crossed}`;
 }
 
 /** Format a MIDI number, e.g. 61 → "C♯4". */
