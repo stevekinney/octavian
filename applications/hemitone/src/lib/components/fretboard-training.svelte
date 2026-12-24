@@ -267,7 +267,7 @@
 				noteKey={notationKey(question.position.midi, spelling)}
 				label={`The note you read: ${spokenName(midiLabel(question.position.midi, spelling))}`}
 			/>
-			<span class="asked" aria-hidden="true">question</span>
+			<span class="asked" aria-hidden="true">you read</span>
 		</div>
 	{/if}
 {/snippet}
@@ -1157,9 +1157,38 @@
 			flex-basis: 290px;
 		}
 		.read.missed .kept {
-			top: 0;
-			height: min(108px, calc(100svh - 252px));
-			translate: none;
+			height: min(96px, calc(100svh - 256px));
+		}
+	}
+	/* The two sounds share the height above the button, with the staff centered on them. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.read.missed .below > .heard {
+			flex: 1;
+		}
+		.read.missed .pair {
+			flex: 1;
+			align-content: space-evenly;
+			row-gap: 0;
+		}
+	}
+	/* Smaller to look at, and as large to press. */
+	@media (max-height: 359px) and (orientation: landscape) {
+		.read.missed .pair :global(.play) {
+			--size: 38px !important;
+		}
+		.read.missed .pair :global(.play)::after {
+			content: '';
+			position: absolute;
+			inset: -3px;
+		}
+	}
+	/* "E4 string, fret 11" stays on one line, with room to spare for wider letters. */
+	@media (max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
+		.find.missed .pair {
+			grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+		}
+		.find.missed .pair :global(.caption) {
+			font-size: 0.8125rem;
 		}
 	}
 </style>

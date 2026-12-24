@@ -241,7 +241,8 @@ for (const size of PHONES) {
 				for (const corner of [fret(page, 6, 0), fret(page, 1, 12)])
 					await expect(corner).toBeInViewport({ ratio: 1 });
 				await expectFit(page);
-				await fret(page, 6, 1).click();
+				// The longest caption a guess can have.
+				await fret(page, 1, 11).click();
 				await expect(page.getByRole('button', { name: 'Next note' })).toBeVisible();
 				await expectFit(page);
 				// What was misread stays, to compare with the answer.
