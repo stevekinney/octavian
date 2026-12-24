@@ -160,6 +160,59 @@ body {
 	border-radius: 16px;
 	background: var(--face);
 }
+/* What a page is for, in words, under the tool itself. */
+.page:has(+ .explanation) {
+	flex-grow: 0;
+}
+.explanation {
+	width: 100%;
+	max-width: 1280px;
+	margin: 0 auto;
+	padding: clamp(28px, 4vw, 48px) var(--gutter) 40px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+.explanation h2 {
+	margin: 0;
+	font: 500 2rem/1.25 var(--serif);
+	letter-spacing: -0.01em;
+}
+.explanation .points {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px 20px;
+}
+/* The columns share the cards' edges, and the room between them is kept inside. */
+.explanation .points > * {
+	padding-right: 24px;
+}
+.explanation h3 {
+	margin: 0 0 4px;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.6;
+}
+.explanation p {
+	max-width: 60ch;
+	margin: 0;
+	color: var(--subtle);
+	text-wrap: pretty;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+}
+.explanation a {
+	color: var(--ink);
+	text-underline-offset: 3px;
+}
+@media (max-width: 860px) {
+	.explanation .points {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.explanation .points > * {
+		padding-right: 0;
+	}
+}
 /* A screen is dark in both themes: it swaps every token rather than restyling its contents. */
 .screen {
 	color-scheme: dark;

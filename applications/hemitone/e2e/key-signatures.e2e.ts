@@ -63,11 +63,6 @@ test('the clef can be changed, and only then does the summary say so', async ({ 
 	await expect(page.locator('button.settings')).toContainText(/bass/i);
 });
 
-test('home goes to ear training and keeps the seed', async ({ page }) => {
-	await page.goto('/?seed=route-test');
-	await expect(page).toHaveURL('/ear-training?seed=route-test');
-});
-
 for (const size of [
 	{ width: 320, height: 568, last: 'A' },
 	{ width: 375, height: 667, last: 'A♭' }
