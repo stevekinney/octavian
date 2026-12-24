@@ -58,7 +58,7 @@
 		flex-wrap: wrap;
 		gap: 10px;
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.review {
 			min-height: 224px;
 			padding-inline: 9px;

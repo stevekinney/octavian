@@ -32,7 +32,7 @@
 
 <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label}>
 	{#each { length: 5 }, line (line)}
-		<line x2={WIDTH * 2} y1={TOP + line * SPACE} y2={TOP + line * SPACE} />
+		<line x2={WIDTH * 4} y1={TOP + line * SPACE} y2={TOP + line * SPACE} />
 	{/each}
 	<path
 		d={CLEFS[clef].path}

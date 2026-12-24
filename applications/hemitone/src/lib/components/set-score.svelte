@@ -14,7 +14,9 @@
 
 <div class="score">
 	<div class="heading">{heading}</div>
-	<div class="number">{right}<span class="of">{` of ${total}`}</span></div>
+	<div class="number">
+		{right}<span class="of">{` of ${total}`}<span class="what">{' right'}</span></span>
+	</div>
 	{#if note}<div class={['note', { 'narrow-only': pictureNote }]}>{note}</div>{/if}
 	{#if pictureNote}<div class="note wide-only">{pictureNote}</div>{/if}
 	{@render children?.()}
@@ -76,6 +78,12 @@
 		}
 		.number {
 			font-size: min(80px, 20vh);
+		}
+	}
+	/* No room for the word beside the title on the smallest phones. */
+	@media (max-width: 350px) and (orientation: portrait) {
+		.what {
+			display: none;
 		}
 	}
 </style>

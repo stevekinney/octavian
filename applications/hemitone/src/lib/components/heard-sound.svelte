@@ -75,7 +75,7 @@
 	.low {
 		margin-top: 4px;
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.heard {
 			gap: 12px;
 		}

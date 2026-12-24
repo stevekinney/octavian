@@ -296,7 +296,7 @@ body {
 	color: var(--paper);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 	.wide-only {
 		display: none !important;
 	}
@@ -304,7 +304,7 @@ body {
 		display: none;
 	}
 }
-@media (min-width: 861px) {
+@media (min-width: 861px) and (min-height: 561px), (min-width: 861px) and (orientation: portrait) {
 	.narrow-only {
 		display: none !important;
 	}

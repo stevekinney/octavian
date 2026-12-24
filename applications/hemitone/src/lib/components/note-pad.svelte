@@ -140,7 +140,7 @@
 		border-radius: 50%;
 		background: var(--dot);
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		button {
 			flex-direction: column;
 			gap: 3px;

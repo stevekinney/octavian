@@ -128,7 +128,7 @@
 			line-height: 1.375;
 		}
 		.grid {
-			grid-template-columns: 52px repeat(var(--columns), minmax(0, 1fr));
+			grid-template-columns: 60px repeat(var(--columns), minmax(0, 1fr));
 			gap: 5px;
 		}
 		.label {
@@ -159,7 +159,7 @@
 			line-height: 1.3;
 		}
 		.grid {
-			grid-template-columns: 50px repeat(var(--columns), minmax(0, 1fr));
+			grid-template-columns: 58px repeat(var(--columns), minmax(0, 1fr));
 			gap: 4px;
 		}
 		.caption {
@@ -168,7 +168,7 @@
 		}
 	}
 	/* Many small Android phones are 640 wide held sideways. */
-	@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+	@media (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
 		p {
 			margin-bottom: 6px;
 			font-size: 0.875rem;

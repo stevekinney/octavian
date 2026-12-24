@@ -158,7 +158,7 @@
 			0 0 0 2px var(--black),
 			0 0 0 4px #ffffff;
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.keys {
 			height: 224px;
 		}

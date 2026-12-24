@@ -484,7 +484,7 @@
 		background: #ffffff;
 		box-shadow: 0 0 0 4px var(--black);
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.stage {
 			height: 372px;
 		}
@@ -573,19 +573,21 @@
 		.answer {
 			padding-block: 8px 14px;
 		}
+		/* Each button under the sound above it. */
+		.actions:has(> :global(:nth-child(2))) {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
 		.words {
 			gap: 8px;
 		}
 	}
 	/* Half of a small phone held sideways still holds "G♯4" and "11 semitones lower". */
 	@media (max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
-		.actions {
-			flex-wrap: nowrap;
-			gap: 8px;
-		}
 		.actions > :global(.cinder-button) {
 			padding-inline: 4px !important;
-			font-size: 0.9375rem;
+			font-size: 0.8125rem;
 			white-space: nowrap;
 		}
 		.pair > :global(*) {
@@ -594,6 +596,12 @@
 		}
 		.pair :global(.caption) {
 			font-size: 0.8125rem;
+		}
+	}
+	@media (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
+		.pair,
+		.actions:has(> :global(:nth-child(2))) {
+			gap: 8px;
 		}
 	}
 </style>

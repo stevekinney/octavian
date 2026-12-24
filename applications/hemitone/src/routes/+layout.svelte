@@ -158,6 +158,12 @@
 	/* A drill on a phone keeps every pixel of height it can. */
 	@media (max-width: 640px) and (orientation: portrait),
 		(max-height: 560px) and (orientation: landscape) {
+		/* As large as the settings button under it. */
+		.menu :global(.cinder-button) {
+			width: 44px;
+			height: 44px;
+			min-height: 44px;
+		}
 		.site:has(:global(.drill)) :global(.site-navigation) {
 			min-block-size: 52px;
 			padding-block: 0;

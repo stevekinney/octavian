@@ -7,7 +7,8 @@ const PHONES = [
 	{ width: 375, height: 553 },
 	{ width: 640, height: 331 },
 	{ width: 667, height: 331 },
-	{ width: 844, height: 340 }
+	{ width: 844, height: 340 },
+	{ width: 932, height: 370 }
 ];
 
 /** What the drill hides or makes the page scroll to. Nothing, when the drill fits. */
@@ -29,8 +30,8 @@ const misfits = (page: Page) =>
 				found.push(`"${control.ariaLabel ?? control.textContent?.trim()}" is off the screen`);
 		}
 		const next = document.querySelector('.next-button')?.getBoundingClientRect();
-		for (const text of document.querySelectorAll('.drill .screen :is(p, .caption)')) {
-			if (!next || text.closest('[inert], [aria-hidden="true"]')) continue;
+		for (const text of document.querySelectorAll('.drill .screen :is(p, .caption, .asked)')) {
+			if (!next || text.closest('[inert], [aria-hidden="true"]:not(.asked)')) continue;
 			const { top, bottom, left, right } = text.getBoundingClientRect();
 			if (top < next.bottom && bottom > next.top + 1 && left < next.right && right > next.left)
 				found.push(`"${text.textContent?.trim()}" is behind the next button`);

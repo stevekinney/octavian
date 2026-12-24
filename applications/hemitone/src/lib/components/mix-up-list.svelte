@@ -59,7 +59,7 @@
 
 <ul class={{ long }} {@attach wholeRows}>
 	<li class="heads" aria-hidden="true">
-		<span>The answer</span><span>Your guess</span>
+		<span>The answer</span><span>Your guess</span><span class="times">Missed</span>
 	</li>
 	{#each rows as row (row.id)}
 		<li>
@@ -164,6 +164,9 @@
 		.heads > :first-child {
 			grid-column: 2;
 		}
+		.heads .times {
+			font-size: inherit;
+		}
 		.caption {
 			position: absolute;
 			display: block;
@@ -186,6 +189,16 @@
 	@media (max-height: 560px) and (orientation: landscape) {
 		li {
 			padding: 1px 0;
+		}
+		/* Smaller to look at, and as large to press, so the circles stay clear of the lines. */
+		li > :global(.play) {
+			--size: 36px !important;
+			margin: 4px;
+		}
+		li > :global(.play)::after {
+			content: '';
+			position: absolute;
+			inset: -4px;
 		}
 	}
 	@media (max-width: 350px) and (orientation: portrait) {

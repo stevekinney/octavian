@@ -267,6 +267,7 @@
 				noteKey={notationKey(question.position.midi, spelling)}
 				label={`The note you read: ${spokenName(midiLabel(question.position.midi, spelling))}`}
 			/>
+			<span class="asked" aria-hidden="true">question</span>
 		</div>
 	{/if}
 {/snippet}
@@ -573,6 +574,9 @@
 		max-width: 100%;
 		height: 100%;
 	}
+	.asked {
+		display: none;
+	}
 	.message {
 		margin: 0;
 		align-self: center;
@@ -614,7 +618,7 @@
 			--name-size: 40px !important;
 		}
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.neck {
 			padding: 0;
 		}
@@ -1100,15 +1104,62 @@
 		}
 	}
 	/* Many small Android phones are 640 wide held sideways. */
-	@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+	@media (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
 		.missed .below {
-			flex-basis: 236px;
+			flex-basis: 226px;
 			min-width: 0;
 			padding-inline: 10px;
 			gap: 4px;
 		}
 		.missed .pair {
 			gap: 8px;
+		}
+	}
+	/* The staff takes the height of both rows, so its note can be read. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.read.missed .pair {
+			position: relative;
+		}
+		.read.missed .kept {
+			position: absolute;
+			top: 50%;
+			right: 0;
+			height: 76px;
+			translate: 0 calc(-50% - 9px);
+		}
+		.asked {
+			display: block;
+			color: #b4b6b6;
+			font-size: 0.8125rem;
+			line-height: 18px;
+			text-align: center;
+		}
+		.read.missed .heard {
+			gap: 4px;
+		}
+	}
+	@media (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
+		.read.missed .kept {
+			height: 64px;
+		}
+	}
+	/* An edge, so the neck doesn't seem to run on under the words. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.find .below,
+		.read .below,
+		.name.missed .below {
+			border-left: 1px solid var(--track);
+		}
+	}
+	/* A larger phone has the room for a larger staff. */
+	@media (min-width: 800px) and (min-height: 335px) and (max-height: 560px) and (orientation: landscape) {
+		.read.missed .below {
+			flex-basis: 290px;
+		}
+		.read.missed .kept {
+			top: 0;
+			height: min(108px, calc(100svh - 252px));
+			translate: none;
 		}
 	}
 </style>

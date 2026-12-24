@@ -603,9 +603,24 @@
 		}
 	}
 	/* Many small Android phones are 640 wide held sideways, where every fret still shows. */
-	@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+	@media (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
 		.fit:not(.vertical) {
 			--label: 30px;
 		}
+	}
+	/* An open string's mark stays clear of the nut. */
+	.fit:not(.vertical) .nut .mark {
+		width: min(var(--mark), calc(100% - 2px));
+		height: auto;
+		aspect-ratio: 1;
+		box-shadow: 0 0 0 2px var(--black);
+	}
+	.fit:not(.vertical) .nut .place {
+		width: min(calc(var(--mark) * 0.77), calc(100% - 2px));
+	}
+	.fit:not(.vertical) .nut .guess {
+		box-shadow:
+			0 0 0 2px var(--black),
+			inset 0 0 0 2px #ffffff;
 	}
 </style>

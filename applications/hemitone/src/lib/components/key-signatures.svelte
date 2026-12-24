@@ -446,7 +446,7 @@
 		grid-template-columns: repeat(15, minmax(0, 1fr));
 		gap: 8px;
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.table {
 			min-height: 396px;
 		}
@@ -775,6 +775,12 @@
 		/* Short enough to leave two lines for the clue above the button. */
 		.reading :global(svg) {
 			max-width: 150px;
+		}
+	}
+	/* A taller phone gives the card the same space at the top as at the sides. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.back:has(.words .actions) {
+			padding-block: clamp(10px, calc((100svh - 330px) / 2), 16px);
 		}
 	}
 </style>
