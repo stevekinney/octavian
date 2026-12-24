@@ -579,6 +579,15 @@
 	}
 	/* Half of a small phone held sideways still holds "G♯4" and "11 semitones lower". */
 	@media (max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
+		.actions {
+			flex-wrap: nowrap;
+			gap: 8px;
+		}
+		.actions > :global(.cinder-button) {
+			padding-inline: 4px !important;
+			font-size: 0.9375rem;
+			white-space: nowrap;
+		}
 		.pair > :global(*) {
 			--name-size: 36px !important;
 			column-gap: 8px !important;

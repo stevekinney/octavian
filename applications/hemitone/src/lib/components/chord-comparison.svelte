@@ -167,4 +167,12 @@
 			line-height: 1.2;
 		}
 	}
+	/* Many small Android phones are 640 wide held sideways. */
+	@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+		p {
+			margin-bottom: 6px;
+			font-size: 0.875rem;
+			line-height: 1.25;
+		}
+	}
 </style>

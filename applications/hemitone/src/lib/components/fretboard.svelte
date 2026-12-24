@@ -563,6 +563,10 @@
 		--label: 36px;
 		--cell: var(--narrowest, 24px);
 	}
+	/* A mark never makes its fret wider than its share. */
+	.fit:not(.vertical) .fretboard-scroll {
+		--mark: min(30px, calc(var(--row) - 4px), calc((100cqw - var(--label)) / var(--frets) - 2px));
+	}
 	.fit.vertical {
 		--cell: var(--narrowest, 24px);
 	}
@@ -596,6 +600,12 @@
 		.fit.vertical .column-label:not(.name),
 		.fit:not(.vertical) .column-label:not(.name) {
 			font-size: 0.6875rem;
+		}
+	}
+	/* Many small Android phones are 640 wide held sideways, where every fret still shows. */
+	@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+		.fit:not(.vertical) {
+			--label: 30px;
 		}
 	}
 </style>

@@ -682,4 +682,13 @@
 			display: flex;
 		}
 	}
+	/* Half of a phone 640 wide still holds "your guess, augmented major seventh" on one line. */
+	@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+		.answer {
+			gap: 16px;
+		}
+		.pair :global(.caption) {
+			font-size: 0.75rem;
+		}
+	}
 </style>

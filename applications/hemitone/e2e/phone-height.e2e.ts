@@ -5,6 +5,7 @@ import { answerUntil, closeSettings, openSettings } from './drill.ts';
 const PHONES = [
 	{ width: 320, height: 568 },
 	{ width: 375, height: 553 },
+	{ width: 640, height: 331 },
 	{ width: 667, height: 331 },
 	{ width: 844, height: 340 }
 ];

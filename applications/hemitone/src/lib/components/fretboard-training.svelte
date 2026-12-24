@@ -1099,4 +1099,16 @@
 			font-size: 0.875rem;
 		}
 	}
+	/* Many small Android phones are 640 wide held sideways. */
+	@media (max-width: 660px) and (max-height: 560px) and (orientation: landscape) {
+		.missed .below {
+			flex-basis: 236px;
+			min-width: 0;
+			padding-inline: 10px;
+			gap: 4px;
+		}
+		.missed .pair {
+			gap: 8px;
+		}
+	}
 </style>
