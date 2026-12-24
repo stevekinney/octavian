@@ -2,9 +2,8 @@
 	import { onMount, untrack } from 'svelte';
 	import Button from '@lostgradient/cinder/button';
 	import {
-		FLAT_KEYS,
 		KEY_CARDS,
-		SHARP_KEYS,
+		KEYS_BY_FIFTHS,
 		majorScale,
 		signatureClue,
 		signatureLabel,
@@ -114,7 +113,7 @@
 				? 'Press any key to hear its scale. Nothing you play now is scored.'
 				: session.phase === 'done'
 					? ''
-					: 'Each column adds one sharp or one flat.')
+					: 'C is in the middle. Each key to its right adds a sharp, and each key to its left adds a flat.')
 	);
 	const announcement = $derived.by(() => {
 		if (!question || !guessed || !answered) return '';
@@ -178,7 +177,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<main class="page">
+<main class="page drill">
 	<h1 class="cinder-sr-only">Key signatures</h1>
 	<DrillToolbar
 		{summary}
@@ -189,120 +188,138 @@
 		onopen={() => (settingsOpen = true)}
 		onrestart={() => restart(deck)}
 		back={deck.length < KEY_CARDS.length && session.phase !== 'done'
-			? { label: 'Back to all 15 keys', onclick: () => restart(KEY_CARDS) }
+			? { to: 'all 15 keys', onclick: () => restart(KEY_CARDS) }
 			: null}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
-	<section class="table" aria-label="Card" tabindex="-1" bind:this={cardElement}>
-		{#each { length: pile }, index (index)}
-			<div class="under" style:--depth={index + 1} aria-hidden="true"></div>
-		{/each}
-		<div class={['dealt', deals > 1 && session.phase === 'ask' && (deals % 2 ? 'odd' : 'even')]}>
-			<div class={['turning', { turned, still: session.phase === 'ask' }]}>
-				<div class="screen side front" aria-hidden={turned} inert={turned}>
-					{#if question}
-						<div class="staff">
-							<SignatureStaff
-								clef={question.clef}
-								count={question.count}
-								label={staffLabel(question, false)}
-							/>
-						</div>
-						<p class="ask">Which major key is this?</p>
-					{/if}
-				</div>
-				<div class="screen side back" aria-hidden={!turned} inert={!turned}>
-					{#if answered && question && guessed}
-						<div class="words">
-							<DrillVerdict correct={session.phase === 'right'} />
-							<HeardSound
-								name={`${question.name} major`}
-								caption={signatureLabel(question)}
-								tone="note"
-								size={72}
-								playLabel="Play the scale of the key"
-								onplay={() => play(question)}
-							/>
-							{#if session.phase === 'missed'}
+	<div class="play">
+		<section class="table" aria-label="Card" tabindex="-1" bind:this={cardElement}>
+			{#each { length: pile }, index (index)}
+				<div class="under" style:--depth={index + 1} aria-hidden="true"></div>
+			{/each}
+			<div class={['dealt', deals > 1 && session.phase === 'ask' && (deals % 2 ? 'odd' : 'even')]}>
+				<div class={['turning', { turned, still: session.phase === 'ask' }]}>
+					<div class="screen side front" aria-hidden={turned} inert={turned}>
+						{#if question}
+							<div class="staff">
+								<SignatureStaff
+									clef={question.clef}
+									count={question.count}
+									label={staffLabel(question, false)}
+								/>
+							</div>
+							<p class="ask">Which major key is this?</p>
+						{/if}
+					</div>
+					<div class="screen side back" aria-hidden={!turned} inert={!turned}>
+						{#if answered && question && guessed}
+							<div class="words">
+								<DrillVerdict correct={session.phase === 'right'} />
 								<HeardSound
-									name={`${guessed.name} major`}
-									caption={`your guess, ${signatureLabel(guessed)}`}
-									tone="guess"
+									name={`${question.name} major`}
+									caption={`the answer, ${signatureLabel(question)}`}
+									tone="note"
 									size={72}
-									playLabel="Play the scale you guessed"
-									onplay={() => play(guessed)}
+									playLabel="Play the scale of the key"
+									onplay={() => play(question)}
 								/>
-							{/if}
-							{#if session.phase === 'missed'}
-								<div class="actions">
-									<NextButton
-										label={session.isLastAnswer ? 'See your score' : 'Next card'}
-										focusAfter={TURNED}
-										onclick={next}
+								{#if session.phase === 'missed'}
+									<HeardSound
+										name={`${guessed.name} major`}
+										caption={`your guess, ${signatureLabel(guessed)}`}
+										tone="guess"
+										size={72}
+										playLabel="Play the scale you guessed"
+										onplay={() => play(guessed)}
 									/>
-								</div>
-							{/if}
-						</div>
-						<div class="reading">
-							<SignatureStaff
-								clef={question.clef}
-								count={question.count}
-								tonic={question.name[0]}
-								label={staffLabel(question, true)}
-							/>
-							<p class="clue">{signatureClue(question)}</p>
-						</div>
-						{#if session.phase === 'right'}<AdvanceTimer milliseconds={ADVANCE_AFTER} />{/if}
-					{:else if session.phase === 'done'}
-						<SetScore
-							heading="Deck finished"
-							right={session.rightCount}
-							total={session.answers.length}
-						>
-							<div class="actions">
-								<NextButton
-									label={missedCards.length === 0
-										? 'Shuffle and go again'
-										: missedCards.length === 1
-											? 'Practice the card you missed'
-											: `Practice the ${missedCards.length} cards you missed`}
-									focusAfter={TURNED}
-									onclick={() => deal(missedCards.length ? missedCards : KEY_CARDS)}
-								/>
-								{#if missedCards.length || deck.length < KEY_CARDS.length}
-									<Button
-										variant="secondary"
-										size="lg"
-										class="squash"
-										onclick={() => deal(KEY_CARDS)}
-									>
-										All 15 keys
-									</Button>
+								{/if}
+								{#if session.phase === 'missed'}
+									<div class="actions">
+										<NextButton
+											label={session.isLastAnswer ? 'See your score' : 'Next card'}
+											focusAfter={TURNED}
+											onclick={next}
+										/>
+									</div>
 								{/if}
 							</div>
-						</SetScore>
-					{/if}
+							<div class={['reading', { brief: session.phase === 'right' }]}>
+								<SignatureStaff
+									clef={question.clef}
+									count={question.count}
+									tonic={question.name}
+									label={staffLabel(question, true)}
+								/>
+								<p class="clue">{signatureClue(question)}</p>
+							</div>
+							{#if session.phase === 'right'}<AdvanceTimer milliseconds={ADVANCE_AFTER} />{/if}
+						{:else if session.phase === 'done'}
+							<SetScore
+								heading="Deck finished"
+								right={session.rightCount}
+								total={session.answers.length}
+							>
+								{#if missedCards.length}
+									<p class="missed-title" aria-hidden="true">Missed</p>
+									<ul
+										class={['misses', { many: missedCards.length > 5 }]}
+										aria-label="Keys you missed"
+									>
+										{#each missedCards as card (card.id)}
+											<li>
+												<span class="missed-key">{card.name} major</span>
+												<span class={['signature', { wordy: card.count === 0 }]}>
+													{signatureLabel(card)}
+												</span>
+												{#if card.count === 0}<span class="short-only">no sharps</span>{/if}
+											</li>
+										{/each}
+									</ul>
+								{/if}
+								<div class="actions">
+									<NextButton
+										label={missedCards.length === 0
+											? 'Shuffle and go again'
+											: missedCards.length === 1
+												? 'Practice the card you missed'
+												: `Practice the ${missedCards.length} cards you missed`}
+										focusAfter={TURNED}
+										onclick={() => deal(missedCards.length ? missedCards : KEY_CARDS)}
+									/>
+									{#if missedCards.length < KEY_CARDS.length && (missedCards.length || deck.length < KEY_CARDS.length)}
+										<Button
+											variant="secondary"
+											size="lg"
+											class="squash"
+											onclick={() => deal(KEY_CARDS)}
+										>
+											All 15 keys
+										</Button>
+									{/if}
+								</div>
+							</SetScore>
+						{/if}
+					</div>
 				</div>
 			</div>
-		</div>
-	</section>
+		</section>
 
-	<div class="answers" role="group" aria-label="Major keys">
-		{#each [SHARP_KEYS, FLAT_KEYS] as keys, row (row)}
-			<div class="row" role="group" aria-label={row ? 'Flat keys' : 'Sharp keys, and C'}>
-				{#if row}<span class="wide-only"></span>{/if}
-				{#each keys as card (card.id)}
-					<AnswerButton
-						label={card.name}
-						spoken={`${spokenName(card.name)} major`}
-						mark={markFor(card)}
-						disabled={session.phase !== 'ask' && session.phase !== 'missed'}
-						onclick={() => press(card)}
-					/>
-				{/each}
-			</div>
-		{/each}
+		<div
+			class={['answers', { covered: session.phase === 'missed' || session.phase === 'done' }]}
+			role="group"
+			aria-label="Major keys"
+		>
+			{#each KEYS_BY_FIFTHS as card (card.id)}
+				<AnswerButton
+					label={card.name}
+					spoken={`${spokenName(card.name)} major`}
+					mark={markFor(card)}
+					disabled={session.phase !== 'ask' && session.phase !== 'missed'}
+					onclick={() => press(card)}
+				/>
+			{/each}
+		</div>
 	</div>
 	{#if hint}<p
 			class={['hint', { problem: sound.message }]}
@@ -312,11 +329,7 @@
 		</p>{/if}
 </main>
 
-<SettingsDrawer
-	bind:open={settingsOpen}
-	note="Changes start with the next card."
-	triggerRef={settingsButton}
->
+<SettingsDrawer bind:open={settingsOpen} note="Changes start next card" triggerRef={settingsButton}>
 	<ChoiceGroup
 		id="signature-clef"
 		label="Clef"
@@ -327,6 +340,11 @@
 </SettingsDrawer>
 
 <style>
+	.play {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+	}
 	.table {
 		position: relative;
 		display: grid;
@@ -417,14 +435,15 @@
 		flex-wrap: wrap;
 		gap: 10px;
 	}
-	.answers {
-		display: flex;
-		flex-direction: column;
-		gap: 14px;
+	.misses,
+	.missed-title,
+	.short-only {
+		display: none;
 	}
-	.row {
+	/* Fifteen keys fill one row or three rows of five, and C is the middle key in both. */
+	.answers {
 		display: grid;
-		grid-template-columns: repeat(8, minmax(0, 1fr));
+		grid-template-columns: repeat(15, minmax(0, 1fr));
 		gap: 8px;
 	}
 	@media (max-width: 860px) {
@@ -439,8 +458,8 @@
 		.words {
 			flex: none;
 		}
-		.row {
-			grid-template-columns: repeat(4, minmax(0, 1fr));
+		.answers {
+			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 	}
 	/* Short while it asks, so the keys show on a phone. It grows when it turns over. */
@@ -466,6 +485,72 @@
 			font-size: 1rem;
 		}
 	}
+	/* The score names the keys that were missed, and the card is as tall as the list. */
+	@media (max-width: 640px) and (orientation: portrait) {
+		.play:has(:global(.score)),
+		.table:has(:global(.score)) {
+			flex: 0 0 auto;
+		}
+		.back:has(> :global(.score)) {
+			padding: 14px 16px 16px;
+		}
+		.misses {
+			display: block;
+			flex: 1 0 100%;
+			max-height: calc(100svh - 344px);
+			margin: 6px 0 14px;
+			padding: 0;
+			overflow-y: auto;
+			list-style: none;
+		}
+		.misses li {
+			margin: 0;
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 6px 0;
+			border-top: 1px solid var(--screen-edge);
+			color: #b4b6b6;
+		}
+		.missed-key {
+			color: #ffffff;
+			font: 500 1.5rem/1.2 var(--serif);
+		}
+	}
+	/* More than five go in two columns, so all fifteen fit on the smallest phone. */
+	@media (max-width: 640px) and (orientation: portrait) {
+		.misses.many {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 16px;
+			max-height: calc(100svh - 326px);
+		}
+		.many li {
+			gap: 4px;
+			padding: 2px 0;
+			font-size: 0.8125rem;
+			line-height: 1.2;
+			white-space: nowrap;
+		}
+		.many .missed-key {
+			font-size: 1.125rem;
+		}
+		.many .wordy {
+			display: none;
+		}
+		.many .short-only {
+			display: inline;
+		}
+	}
+	@media (max-width: 350px) and (orientation: portrait) {
+		.misses.many {
+			column-gap: 12px;
+		}
+		.back .actions :global(.next-button) {
+			font-size: 0.9375rem;
+		}
+	}
 	@media (prefers-reduced-motion: no-preference) {
 		.turning:not(.still) {
 			transition: transform 0.56s cubic-bezier(0.35, 0, 0.25, 1);
@@ -487,6 +572,194 @@
 		from {
 			transform: translateY(26px) scale(0.965);
 			opacity: 0;
+		}
+	}
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.play {
+			flex: 1 1 auto;
+			gap: 8px;
+		}
+		.table {
+			flex: 1 1 170px;
+			min-height: 0;
+			margin-bottom: 12px;
+		}
+		/* A thinner pile, clear of the edge of the screen. */
+		.under {
+			bottom: calc(var(--depth) * -4px);
+		}
+		.front,
+		.back {
+			--inset: 16px;
+			padding: 10px 16px;
+		}
+		.staff {
+			max-width: 300px;
+		}
+		.words > :global(.heard) {
+			--name-size: 36px !important;
+		}
+		/* One column after a miss, with whatever moves the deck on at the bottom, by the thumb. */
+		.back:has(.reading) {
+			justify-content: center;
+			gap: 10px 24px;
+		}
+		.back:has(.reading) .words {
+			display: contents;
+		}
+		.back .words .actions {
+			order: 1;
+			margin-top: auto;
+			display: flex;
+		}
+		.back:has(.words .actions) .words > :global(:first-child) {
+			margin-top: auto;
+		}
+		/* The lines run on to the edge of the button below, without making the staff taller. */
+		.reading {
+			overflow: hidden;
+		}
+		.reading :global(svg) {
+			max-width: 270px;
+			overflow: visible;
+		}
+		.clue {
+			font-size: 1rem;
+			line-height: 1.375;
+		}
+		/* After a miss the card covers the answers, so all of it shows at once. */
+		.answers.covered {
+			display: none;
+		}
+		.answers {
+			gap: 6px;
+		}
+		.answers > :global(*) {
+			min-height: 48px;
+		}
+	}
+	@media (max-width: 640px) and (max-height: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		/* A right answer is gone in a moment, so its card stays the size it was, without the staff or the words about it. */
+		.brief {
+			display: none;
+		}
+		.back:has(.brief) {
+			flex-direction: column;
+			align-items: stretch;
+			justify-content: center;
+		}
+		.back:has(.brief) .words > :global(.heard) {
+			--name-size: 40px !important;
+		}
+	}
+	/* Sideways the missed keys go beside the score, and more than five make three columns. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		/* The score starts the card, and what to do next ends it. */
+		.back:has(> :global(.score)) {
+			align-items: stretch;
+			padding-block: 14px;
+		}
+		/* Five rows of keys, when nearly every one was missed. */
+		.back:has(.misses > :nth-child(13)) {
+			padding-block: 9px;
+		}
+		.back > :global(.score > .actions) {
+			margin-top: auto;
+		}
+		.back > :global(.score:has(.misses)) {
+			display: grid;
+			grid-template: auto 1fr auto / auto minmax(0, 1fr);
+			gap: 2px 40px;
+		}
+		.missed-title {
+			grid-area: 1 / 2;
+			align-self: center;
+			display: block;
+			margin: 0;
+			color: #b4b6b6;
+			font-size: 0.8125rem;
+			line-height: 1.2;
+		}
+		.misses {
+			grid-area: 2 / 2;
+			align-self: start;
+			display: grid;
+			max-height: 100%;
+			margin: 0 0 4px;
+			padding: 0;
+			overflow-y: auto;
+			list-style: none;
+		}
+		.misses.many {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			column-gap: 16px;
+		}
+		.misses li {
+			margin: 0;
+			display: flex;
+			align-items: baseline;
+			gap: 8px;
+			color: #b4b6b6;
+			font-size: 0.8125rem;
+			line-height: 1.2;
+			white-space: nowrap;
+		}
+		.missed-key {
+			color: #ffffff;
+			font: 500 1.125rem/1.15 var(--serif);
+		}
+		.many .wordy {
+			display: none;
+		}
+		.many .short-only {
+			display: inline;
+		}
+		.misses + .actions {
+			grid-column: 1 / -1;
+		}
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		.play {
+			flex-direction: row;
+			align-items: stretch;
+			gap: 12px;
+		}
+		.table,
+		.answers {
+			flex: 1 1 0;
+			min-width: 0;
+		}
+		.table {
+			margin-bottom: 10px;
+		}
+		.answers {
+			margin-bottom: 10px;
+		}
+		.back {
+			padding-block: 10px 10px;
+		}
+		.back:has(.words .actions) {
+			display: grid;
+			grid-template: auto auto 1fr / repeat(2, minmax(0, 1fr));
+			gap: 4px 24px;
+		}
+		.back:has(.words .actions) .words > :global(*) {
+			grid-column: 1;
+			margin-top: 0 !important;
+		}
+		.back:has(.words .actions) .reading {
+			grid-area: 1 / 2 / span 3 / auto;
+			align-self: start;
+		}
+		.back .words .actions {
+			grid-area: 3 / 2 !important;
+			align-self: end;
+		}
+		/* Short enough to leave two lines for the clue above the button. */
+		.reading :global(svg) {
+			max-width: 150px;
 		}
 	}
 </style>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
 	answerLabel,
+	chordColumns,
 	chordFullName,
 	chordKind,
 	chordOptions,
@@ -72,20 +73,42 @@ describe('chordOptions', () => {
 describe('compareChords', () => {
 	it('points at the one note that differs', () => {
 		const { columns, sentence } = compareChords(chord('minor'), chord('major'));
-		expect(sentence).toBe('Only the third is different. Play the notes one at a time.');
+		expect(sentence).toBe('Only the third is different, by 1 semitone. Press a note to hear it.');
 		expect(
 			columns.map((column) => [column.chord?.name, column.guess?.name, column.caption])
 		).toEqual([
-			['C', 'C', 'the root'],
-			['E♭', 'E', '1 semitone apart'],
-			['G', 'G', 'the fifth']
+			['C', 'C', 'root'],
+			['E♭', 'E', 'third'],
+			['G', 'G', 'fifth']
+		]);
+	});
+
+	it('says how far off several notes are when they all moved as far', () => {
+		expect(compareChords(chord('diminished'), chord('major')).sentence).toStartWith(
+			'The third and the fifth are different, each by 1 semitone.'
+		);
+	});
+
+	it('names what stands in for a note that is not there', () => {
+		const { columns, sentence } = compareChords(chord('suspendedFourth'), chord('major'));
+		expect(columns.map((column) => column.caption)).toEqual(['root', 'third', 'fourth', 'fifth']);
+		expect(sentence).toStartWith('The answer has a fourth where your guess has a third.');
+	});
+
+	it('names the notes of one chord', () => {
+		expect(
+			chordColumns(chord('minor')).map((column) => [column.chord?.name, column.caption])
+		).toEqual([
+			['C', 'root'],
+			['E♭', 'third'],
+			['G', 'fifth']
 		]);
 	});
 
 	it('lines up chords of different sizes by degree', () => {
 		const { columns, sentence } = compareChords(chord('dominantSeventh'), chord('major'));
-		expect(columns.at(-1)).toMatchObject({ guess: null, caption: 'the seventh', differs: true });
-		expect(sentence).toStartWith('The chord has 4 notes and your guess has 3.');
+		expect(columns.at(-1)).toMatchObject({ guess: null, caption: 'seventh', differs: true });
+		expect(sentence).toStartWith('The answer has 4 notes and your guess has 3.');
 	});
 
 	it('counts shared notes when the roots differ', () => {
@@ -99,7 +122,7 @@ describe('compareChords', () => {
 			for (const second of CHORD_CATALOG)
 				if (!soundsTheSame(chord(first.id), chord(second.id)))
 					expect(compareChords(chord(first.id), chord(second.id)).sentence).not.toMatch(
-						/undefined|^ /
+						/undefined|^ | {2}|has \./
 					);
 	});
 });

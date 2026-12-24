@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { tuningSpelling, type FretCount, type FretPosition } from '../fretboard.ts';
 	import { midiLabel } from '../music.ts';
 	import MarkIcon from './mark-icon.svelte';
@@ -24,6 +25,10 @@
 		range?: FretRange;
 		disabled?: boolean;
 		orientation?: 'auto' | 'horizontal' | 'vertical';
+		/** Fill the space given instead of taking what it likes, and leave out the dimmed frets. */
+		fit?: boolean;
+		/** With `fit`, close in on the marks. For a neck whose frets do not all fit. */
+		closeUp?: boolean;
 		onselect?: (position: FretPosition) => void;
 	}
 	let {
@@ -33,6 +38,8 @@
 		range,
 		disabled = false,
 		orientation = 'auto',
+		fit = false,
+		closeUp = false,
 		onselect
 	}: Props = $props();
 	const id = $props.id();
@@ -45,11 +52,20 @@
 	let scrollContainer: HTMLDivElement | undefined;
 	let active = $state({ stringIndex: 0, fret: 0 });
 	const vertical = $derived(orientation === 'vertical' || (orientation === 'auto' && narrow));
+	/** The first and last frets drawn. */
+	const span = $derived.by((): readonly [number, number] => {
+		const [first, last] = fit && range ? range.frets : [0, fretCount];
+		if (!fit || !closeUp || marks.length === 0) return [first, last];
+		const marked = marks.map((mark) => mark.fret);
+		return [Math.max(first, Math.min(...marked) - 1), Math.min(last, Math.max(...marked) + 1)];
+	});
+	const frets = $derived(
+		Array.from({ length: span[1] - span[0] + 1 }, (_, index) => span[0] + index)
+	);
 	const focusPosition = $derived({
 		stringIndex: Math.min(active.stringIndex, tuning.length - 1),
-		fret: Math.min(active.fret, fretCount)
+		fret: Math.max(span[0], Math.min(active.fret, span[1]))
 	});
-	const frets = $derived(Array.from({ length: fretCount + 1 }, (_, fret) => fret));
 	const strings = $derived(
 		Array.from({ length: tuning.length }, (_, index) =>
 			vertical ? index : tuning.length - 1 - index
@@ -59,7 +75,7 @@
 	const columns = $derived(vertical ? strings : frets);
 	/** On a phone, an answer closes the neck up until every mark is on screen. */
 	const compared = $derived.by(() => {
-		if (!vertical || !marks.some((mark) => mark.kind !== 'note')) return null;
+		if (fit || !vertical || !marks.some((mark) => mark.kind !== 'note')) return null;
 		const marked = marks.map((mark) => mark.fret);
 		const first = Math.min(...marked);
 		const count = Math.max(...marked) - first + 1;
@@ -75,6 +91,12 @@
 	}
 	function markAt({ stringIndex, fret }: FretPosition): FretMark | undefined {
 		return marks.find((mark) => mark.stringIndex === stringIndex && mark.fret === fret);
+	}
+	/** On its side the neck is short, and a mark covers part of the dot next to it, so the dot steps aside. */
+	function inlayCovered(fret: number): boolean {
+		if (vertical || fret === 12 || fret === 24) return false;
+		const middle = (tuning.length - 1) / 2;
+		return marks.some((mark) => mark.fret === fret && Math.abs(mark.stringIndex - middle) < 1);
 	}
 	function fretInRange(fret: number): boolean {
 		return !range || (fret >= range.frets[0] && fret <= range.frets[1]);
@@ -129,7 +151,7 @@
 	function move(stringIndex: number, fret: number) {
 		active = {
 			stringIndex: Math.max(0, Math.min(tuning.length - 1, stringIndex)),
-			fret: Math.max(0, Math.min(fretCount, fret))
+			fret: Math.max(span[0], Math.min(span[1], fret))
 		};
 		const destination = { ...active };
 		queueMicrotask(() => {
@@ -147,8 +169,8 @@
 		if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key))
 			return;
 		event.preventDefault();
-		if (event.key === 'Home') return move(stringIndex, 0);
-		if (event.key === 'End') return move(stringIndex, fretCount);
+		if (event.key === 'Home') return move(stringIndex, span[0]);
+		if (event.key === 'End') return move(stringIndex, span[1]);
 		const direction = event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 1;
 		const alongFrets = vertical
 			? event.key === 'ArrowUp' || event.key === 'ArrowDown'
@@ -182,13 +204,28 @@
 			};
 		};
 	});
+	/** Height for the frets, and the least one may take. Zero until they are measured. */
+	let room = $state.raw({ height: 0, smallest: 0 });
+	/** A neck too long for its space shows whole frets, never part of one. */
+	const wholeRow = $derived.by(() => {
+		if (!fit || !vertical || compared || !room.smallest) return null;
+		const shown = Math.floor(room.height / room.smallest);
+		return shown > 0 && shown < frets.length ? room.height / shown : null;
+	});
+	function measureRoom(node: HTMLElement) {
+		const header = node.querySelector('.axis-header')?.getBoundingClientRect().height ?? 0;
+		const smallest = parseFloat(getComputedStyle(node).getPropertyValue('--smallest')) || 24;
+		room = { height: node.clientHeight - header, smallest };
+	}
 	function captureContainer(node: HTMLDivElement) {
 		scrollContainer = node;
 		let pendingFrame = 0;
 		const observer = new ResizeObserver(() => {
 			cancelAnimationFrame(pendingFrame);
-			pendingFrame = requestAnimationFrame(() => {
+			pendingFrame = requestAnimationFrame(async () => {
 				narrow = node.clientWidth < 520;
+				measureRoom(node);
+				await tick();
 				if (compared) return revealCompared();
 				const target =
 					node.querySelector<HTMLElement>('[data-mark="note"]') ??
@@ -205,13 +242,15 @@
 	}
 </script>
 
-<div class={['fretboard-shell', { vertical }]} data-testid="fretboard">
+<div class={['fretboard-shell', { vertical, fit }]} data-testid="fretboard">
 	{#each Object.entries(DESCRIPTIONS) as [kind, description] (kind)}
 		<span id={`${id}-${kind}`} class="cinder-sr-only">{description}</span>
 	{/each}
 	<div
-		class="fretboard-scroll"
-		style:--row={compared && `${compared.row}px`}
+		class={['fretboard-scroll', { whole: wholeRow }]}
+		style:--strings={tuning.length}
+		style:--frets={frets.length}
+		style:--row={compared ? `${compared.row}px` : wholeRow && `${wholeRow}px`}
 		style:--mark={compared && compared.row < 40 ? `${compared.row - 4}px` : null}
 		style:--window={compared && `${compared.count * compared.row + 48}px`}
 		{@attach captureContainer}
@@ -221,7 +260,7 @@
 			role="grid"
 			aria-label="Guitar fretboard"
 			data-orientation={vertical ? 'vertical' : 'horizontal'}
-			style={`--columns: ${columns.length}; --strings: ${tuning.length}; --frets: ${frets.length}`}
+			style={`--columns: ${columns.length}`}
 		>
 			<div class="axis-header" role="row">
 				<div class="corner" aria-hidden="true"></div>
@@ -233,10 +272,10 @@
 					</div>{/each}
 			</div>
 			<div class="inlays" aria-hidden="true">
-				{#each frets.filter((fret) => markerFrets.has(fret)) as fret (fret)}
+				{#each frets.filter((fret) => markerFrets.has(fret) && !inlayCovered(fret)) as fret (fret)}
 					<div
 						class={['inlay', { double: fret === 12 || fret === 24, outside: !fretInRange(fret) }]}
-						style={`--fret: ${fret}`}
+						style={`--fret: ${fret - span[0]}`}
 					>
 						<span></span>{#if fret === 12 || fret === 24}<span></span>{/if}
 					</div>
@@ -376,17 +415,20 @@
 	.fret.outside {
 		opacity: 0.28;
 	}
-	.fret:hover:not([aria-disabled='true'], .outside)::after {
-		content: '';
-		position: absolute;
-		width: 18px;
-		height: 18px;
-		border-radius: 50%;
-		background: #ffffff;
-		box-shadow: 0 0 0 4px var(--black);
-	}
-	.fret[data-mark]:hover::after {
-		content: none !important;
+	/* A phone keeps the last fret tapped in its hover state, so this is only for a mouse. */
+	@media (hover: hover) {
+		.fret:hover:not([aria-disabled='true'], .outside)::after {
+			content: '';
+			position: absolute;
+			width: 18px;
+			height: 18px;
+			border-radius: 50%;
+			background: #ffffff;
+			box-shadow: 0 0 0 4px var(--black);
+		}
+		.fret[data-mark]:hover::after {
+			content: none !important;
+		}
 	}
 	.fret[aria-disabled='true'] {
 		cursor: default;
@@ -488,5 +530,69 @@
 	.vertical .inlay span {
 		width: 18px;
 		height: 10px;
+	}
+	/* The frets share the space there is, down to the smallest a finger can still hit. */
+	.fit {
+		--header: 26px;
+		--label: 26px;
+		container-type: size;
+		flex: 1 1 0;
+		min-width: 0;
+		min-height: var(--least, 150px);
+	}
+	.fit .fretboard-scroll {
+		height: 100%;
+		max-height: none;
+		--row: clamp(
+			var(--smallest, 24px),
+			calc((100cqh - var(--header) - 4px) / var(--strings)),
+			46px
+		);
+		--mark: min(30px, calc(var(--row) - 4px));
+	}
+	.fit .fretboard {
+		padding-bottom: 0;
+	}
+	.fit .inlays {
+		bottom: 0;
+	}
+	.fit:not(.vertical) {
+		--label: 36px;
+		--cell: var(--narrowest, 24px);
+	}
+	.fit.vertical {
+		--cell: var(--narrowest, 24px);
+	}
+	.fit.vertical .fretboard-scroll {
+		--mark: min(30px, calc(var(--row) - 4px), calc((100cqw - var(--label)) / var(--strings) - 9px));
+		--row: clamp(var(--smallest, 24px), calc((100cqh - var(--header) - 4px) / var(--frets)), 56px);
+	}
+	/* Scrolling stops at a fret's edge. */
+	.whole {
+		scroll-snap-type: y mandatory;
+		scroll-padding-top: var(--header);
+	}
+	.whole .board-row {
+		scroll-snap-align: start;
+	}
+	/* Small enough to clear a mark on the next string. */
+	.fit.vertical .inlay span {
+		width: 6px;
+		height: 6px;
+	}
+	.fit:not(.vertical) .inlay span {
+		width: 8px;
+		height: 8px;
+	}
+	.fit .column-label,
+	.fit .axis-label {
+		font-size: 0.8125rem;
+	}
+	/* Two digits need room beside each other over the narrowest frets. */
+	@media (max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
+		.fit.vertical .column-label:not(.name),
+		.fit:not(.vertical) .column-label:not(.name) {
+			font-size: 0.6875rem;
+		}
 	}
 </style>

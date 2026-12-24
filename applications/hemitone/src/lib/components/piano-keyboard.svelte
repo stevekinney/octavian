@@ -174,4 +174,23 @@
 			translate: 0 4px;
 		}
 	}
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.keys {
+			flex: 2 1 150px;
+			height: auto;
+		}
+		/* Clear of the black keys, which reach further down a short keyboard. */
+		.mark {
+			--size: 26px;
+		}
+		.black .mark {
+			--size: 22px;
+		}
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		.keys {
+			flex: 1.2 1 0;
+		}
+	}
 </style>

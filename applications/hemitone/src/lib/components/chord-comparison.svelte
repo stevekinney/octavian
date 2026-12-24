@@ -4,14 +4,20 @@
 
 	interface Props {
 		columns: readonly ComparedColumn[];
-		sentence: string;
+		/** Left out when one chord is shown by itself. */
+		sentence?: string;
 		onplay: (midi: number) => void;
 	}
 	let { columns, sentence, onplay }: Props = $props();
-	const rows = [
-		{ side: 'chord', label: 'The chord' },
-		{ side: 'guess', label: 'Your guess' }
-	] as const;
+	const rows = $derived(
+		(
+			[
+				{ side: 'chord', label: 'Answer' },
+				{ side: 'guess', label: 'Guess' }
+			] as const
+		).filter(({ side }) => columns.some((column) => column[side]))
+	);
+	const alone = $derived(rows.length === 1);
 </script>
 
 {#snippet cell(note: ComparedNote | null, side: 'chord' | 'guess', differs: boolean)}
@@ -28,18 +34,20 @@
 {/snippet}
 
 <div class="comparison">
-	<p>{sentence}</p>
-	<div class={['grid', { many: columns.length > 4 }]} style:--columns={columns.length}>
+	{#if sentence}<p>{sentence}</p>{/if}
+	<div class={['grid', { many: columns.length > 4, alone }]} style:--columns={columns.length}>
 		{#each rows as { side, label } (side)}
-			<span class="label">{label}</span>
+			{#if !alone}<span class="label">{label}</span>{/if}
 			{#each columns as column, index (index)}
 				{@render cell(column[side], side, column.differs)}
 			{/each}
 		{/each}
 		{#if columns.some((column) => column.caption)}
-			<span></span>
+			{#if !alone}<span></span>{/if}
 			{#each columns as column, index (index)}
-				<span class="caption">{column.caption}</span>
+				<span class="caption">
+					{column.caption}
+				</span>
 			{/each}
 		{/if}
 	</div>
@@ -91,6 +99,9 @@
 		line-height: 1.43;
 		text-align: center;
 	}
+	.alone {
+		grid-template-columns: repeat(var(--columns), minmax(0, 1fr)) !important;
+	}
 	.many button {
 		font-size: 1.5rem;
 	}
@@ -104,6 +115,56 @@
 		}
 		button {
 			font-size: 1.75rem;
+		}
+	}
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.comparison {
+			flex: 1 1 300px;
+		}
+		p {
+			margin-bottom: 8px;
+			font-size: 1rem;
+			line-height: 1.375;
+		}
+		.grid {
+			grid-template-columns: 52px repeat(var(--columns), minmax(0, 1fr));
+			gap: 5px;
+		}
+		.label {
+			font-size: 0.875rem;
+			line-height: 1.2;
+		}
+		.caption {
+			font-size: 0.8125rem;
+			line-height: 1.25;
+		}
+		button {
+			min-height: 44px;
+			font-size: 1.5rem;
+		}
+	}
+	/* Its last line sits level with the button beside it. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.comparison {
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+		}
+	}
+	@media (max-width: 350px) and (orientation: portrait),
+		(max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
+		p {
+			font-size: 0.9375rem;
+			line-height: 1.3;
+		}
+		.grid {
+			grid-template-columns: 50px repeat(var(--columns), minmax(0, 1fr));
+			gap: 4px;
+		}
+		.caption {
+			font-size: 0.75rem;
+			line-height: 1.2;
 		}
 	}
 </style>

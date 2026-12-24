@@ -46,12 +46,16 @@ export function chordSymbol(question: ChordQuestion): string {
 	return printedName(question.chord.name.toString());
 }
 
-/** "C minor triad", for a caption under its symbol. */
-export function chordFullName(question: ChordQuestion): string {
+/** "minor triad", for a caption under its symbol, which already names the root. */
+export function chordKindName(question: ChordQuestion): string {
 	const suffix = question.chord.suffix;
-	const kind = chordKind(suffix).toLowerCase();
 	const inversion = question.inversion ? `, ${INVERSIONS[question.inversion]} inversion` : '';
-	return `${pitchName(question.chord.root)} ${kind}${TRIADS.has(suffix) ? ' triad' : ''}${inversion}`;
+	return `${chordKind(suffix).toLowerCase()}${TRIADS.has(suffix) ? ' triad' : ''}${inversion}`;
+}
+
+/** "C minor triad", where nothing else names the root. */
+export function chordFullName(question: ChordQuestion): string {
+	return `${pitchName(question.chord.root)} ${chordKindName(question)}`;
 }
 const INVERSIONS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
 
@@ -146,6 +150,7 @@ export type ComparedNote = { readonly name: string; readonly midi: number };
 export type ComparedColumn = {
 	readonly chord: ComparedNote | null;
 	readonly guess: ComparedNote | null;
+	/** Its place in the chord. */
 	readonly caption: string;
 	readonly differs: boolean;
 };
@@ -162,6 +167,16 @@ function degreeOf(note: Note, question: ChordQuestion): string {
 const listOf = (words: readonly string[]) =>
 	words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
 
+/** The notes of one chord, each with its place in it. */
+export function chordColumns(question: ChordQuestion): ComparedColumn[] {
+	return question.chord.notes.map((note) => ({
+		chord: { name: pitchName(note), midi: Number(note.midi) },
+		guess: null,
+		caption: degreeOf(note, question),
+		differs: true
+	}));
+}
+
 /** Line up the notes of two chords and say in a sentence what separates them. */
 export function compareChords(
 	chord: ChordQuestion,
@@ -176,25 +191,35 @@ export function compareChords(
 	const asked = notes(chord);
 	const answered = notes(guess);
 	const sameRoot = chord.chord.root.chromaticIndex === guess.chord.root.chromaticIndex;
-	const listen = 'Play the notes one at a time.';
+	const listen = 'Press a note to hear it.';
 
-	if (sameRoot && asked.length === answered.length) {
-		const columns = asked.map((note, index) => {
-			const other = answered[index]!;
-			const distance = Math.abs(other.midi - note.midi);
-			return {
-				chord: note,
-				guess: other,
-				caption: distance ? `${countOf(distance, 'semitone')} apart` : `the ${note.degree}`,
-				differs: distance > 0
-			};
-		});
+	const theList = (list: typeof asked) => listOf(list.map((note) => `the ${note.degree}`));
+	const aList = (list: typeof asked) =>
+		listOf(list.map(({ degree }) => `${degree === 'eleventh' ? 'an' : 'a'} ${degree}`));
+
+	if (
+		sameRoot &&
+		asked.length === answered.length &&
+		asked.every((note, index) => note.degree === answered[index]!.degree)
+	) {
+		const columns = asked.map((note, index) => ({
+			chord: note,
+			guess: answered[index]!,
+			caption: note.degree,
+			differs: note.midi !== answered[index]!.midi
+		}));
 		const different = asked.filter((_, index) => columns[index]!.differs);
-		const names = listOf(different.map((note) => `the ${note.degree}`));
+		const distances = new Set(
+			columns
+				.filter((column) => column.differs)
+				.map((column) => Math.abs(column.chord.midi - column.guess.midi))
+		);
+		const names = theList(different);
+		const by = distances.size === 1 ? countOf([...distances][0]!, 'semitone') : '';
 		const sentence =
 			different.length === 1
-				? `Only ${names} is different.`
-				: `${names[0]!.toUpperCase()}${names.slice(1)} are different.`;
+				? `Only ${names} is different, by ${by}.`
+				: `${names[0]!.toUpperCase()}${names.slice(1)} are different${by && `, each by ${by}`}.`;
 		return { columns, sentence: `${sentence} ${listen}` };
 	}
 
@@ -207,14 +232,17 @@ export function compareChords(
 			return {
 				chord: mine,
 				guess: other,
-				caption: `the ${degree}`,
+				caption: degree,
 				differs: mine?.midi !== other?.midi
 			};
 		});
-		return {
-			columns,
-			sentence: `The chord has ${asked.length} notes and your guess has ${answered.length}. ${listen}`
-		};
+		const missing = (list: typeof asked, from: typeof asked) =>
+			list.filter((note) => !from.some((other) => other.degree === note.degree));
+		const sentence =
+			asked.length === answered.length
+				? `The answer has ${aList(missing(asked, answered))} where your guess has ${aList(missing(answered, asked))}.`
+				: `The answer has ${asked.length} notes and your guess has ${answered.length}.`;
+		return { columns, sentence: `${sentence} ${listen}` };
 	}
 
 	const pitchClasses = (list: typeof asked) => new Set(list.map((note) => note.midi % 12));

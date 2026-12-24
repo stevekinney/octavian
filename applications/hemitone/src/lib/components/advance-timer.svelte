@@ -10,8 +10,8 @@
 <style>
 	.track {
 		position: absolute;
-		left: 20px;
-		right: 20px;
+		left: var(--inset, 20px);
+		right: var(--inset, 20px);
 		bottom: 14px;
 		height: 3px;
 		border-radius: 2px;

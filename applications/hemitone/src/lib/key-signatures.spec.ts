@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
-	FLAT_KEYS,
+	KEYS_BY_FIFTHS,
 	KEY_CARDS,
-	SHARP_KEYS,
 	majorScale,
 	signatureClue,
 	signatureLabel
@@ -13,8 +12,9 @@ const card = (id: string) => KEY_CARDS.find((entry) => entry.id === id)!;
 
 describe('key cards', () => {
 	it('has fifteen keys, sharps up to seven and flats up to seven', () => {
-		expect(SHARP_KEYS.map((entry) => entry.id)).toEqual(['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'C#']);
-		expect(FLAT_KEYS.map((entry) => entry.id)).toEqual(['F', 'Bb', 'Eb', 'Ab', 'Db', 'Gb', 'Cb']);
+		expect(KEYS_BY_FIFTHS.map((entry) => entry.id).join(' ')).toBe(
+			'Cb Gb Db Ab Eb Bb F C G D A E B F# C#'
+		);
 	});
 
 	it('starts each scale on the note that names the key', () => {
@@ -36,7 +36,7 @@ describe('clues', () => {
 		expect(signatureClue(card('Eb'))).toBe('The second-to-last flat names the key: E♭.');
 		expect(signatureClue(card('Cb'))).toBe('The second-to-last flat names the key: C♭.');
 		expect(signatureClue(card('F'))).toBe('One flat is always F.');
-		expect(signatureClue(card('C'))).toBe('No sharps or flats is always C.');
+		expect(signatureClue(card('C'))).toBe('C is the only major key with an empty signature.');
 	});
 
 	it('counts accidentals in words', () => {

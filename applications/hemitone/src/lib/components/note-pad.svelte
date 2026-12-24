@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { isBlackPitchClass, pitchClassName, spokenName, type Spelling } from '../music.ts';
 	import { keyForNote, shortcutForNote } from '../practice-scope.ts';
+	import ChosenTick from './chosen-tick.svelte';
 	import MarkIcon from './mark-icon.svelte';
 
 	interface Props {
@@ -67,6 +68,7 @@
 				if (!off && !quiet) onpress(pitchClass);
 			}}
 		>
+			{#if chosen?.includes(pitchClass)}<ChosenTick />{/if}
 			{#if pitchClass === right}<span class="dot pop"></span>{/if}
 			{#if pitchClass === wrong}<MarkIcon kind="cross" />{/if}
 			<span class={{ 'key-name': answers && !names[1] && !isBlackPitchClass(pitchClass) }}>
@@ -86,6 +88,7 @@
 		gap: 6px 4px;
 	}
 	button {
+		position: relative;
 		min-height: 48px;
 		padding: 0 2px;
 		border: 1px solid var(--control);
@@ -103,7 +106,15 @@
 	button:hover:not([aria-disabled]) {
 		border-color: var(--ink);
 	}
-	.on,
+	/* The tick goes in the corner, and the name moves down to clear it. */
+	.on {
+		--tick: 8px;
+		--tick-inset: 4px;
+		padding-top: 8px;
+		border-color: var(--ink);
+		background: var(--chosen);
+		box-shadow: inset 0 0 0 1px var(--ink);
+	}
 	.right {
 		border-color: var(--ink);
 		background: var(--ink);
@@ -133,6 +144,15 @@
 		button {
 			flex-direction: column;
 			gap: 3px;
+		}
+		/* Above the name without pushing it off the line it shares with its neighbours. */
+		.dot {
+			position: absolute;
+			top: 5px;
+			left: 50%;
+			width: 8px;
+			height: 8px;
+			margin-left: -4px;
 		}
 	}
 </style>

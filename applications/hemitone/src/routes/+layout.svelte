@@ -102,6 +102,7 @@
 	.current-page {
 		color: var(--subtle);
 		font-weight: 500;
+		white-space: nowrap;
 	}
 	.site :global(.site-navigation) {
 		min-block-size: 65px;
@@ -147,5 +148,32 @@
 		) {
 		font-weight: 600;
 		box-shadow: inset 0 -2px 0 var(--ink);
+	}
+	/* Beside the logo and the menu there is no room left for the page's name. */
+	@media (max-width: 310px) {
+		.current-page {
+			display: none;
+		}
+	}
+	/* A drill on a phone keeps every pixel of height it can. */
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.site:has(:global(.drill)) :global(.site-navigation) {
+			min-block-size: 52px;
+			padding-block: 0;
+			flex-wrap: nowrap;
+			column-gap: 8px;
+		}
+		.site:has(:global(.drill))
+			:global(
+				.site-navigation
+					.cinder-navigation-bar__items:not([data-cinder-mobile-panel])
+					.cinder-navigation-item
+			) {
+			min-height: 48px;
+		}
+		.site:has(:global(.drill)) > :global(footer) {
+			display: none;
+		}
 	}
 </style>

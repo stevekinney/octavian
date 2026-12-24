@@ -7,7 +7,6 @@
 		allOrSome,
 		chosenStrings,
 		fretboardSummary,
-		fretsLabel,
 		guessedPosition,
 		neckOctaves,
 		positionsInRange,
@@ -37,6 +36,7 @@
 	} from '../practice-scope.ts';
 	import { STRUM_STEP } from '../audio.ts';
 	import { SavedTunings } from '../saved-tunings.svelte.ts';
+	import { shortScreen, uprightPhone } from '../phone-layout.svelte.ts';
 	import { SoundPlayer } from '../sound-player.svelte.ts';
 	import AdvanceTimer from './advance-timer.svelte';
 	import ChoiceGroup from './choice-group.svelte';
@@ -121,6 +121,7 @@
 	const missed = $derived(session.phase === 'missed');
 	const answered = $derived(session.phase === 'right' || missed);
 	/** What the neck shows: the question's own settings, or the current ones between sets. */
+	const fit = $derived(mounted && (uprightPhone.current || shortScreen.current));
 	const shown = $derived(session.phase === 'idle' || !question ? settings : question.settings);
 	const key = $derived(keyById(shown.keyId));
 	const spelling = $derived(key.spelling);
@@ -256,11 +257,25 @@
 	}
 </script>
 
+{#snippet noteRead()}
+	{#if question}
+		<div class="kept">
+			<NoteStaff
+				clef={tuningClef(question.settings.tuning)}
+				fit
+				signature={key.signature}
+				noteKey={notationKey(question.position.midi, spelling)}
+				label={`The note you read: ${spokenName(midiLabel(question.position.midi, spelling))}`}
+			/>
+		</div>
+	{/if}
+{/snippet}
+
 <svelte:window onkeydown={handleKeydown} />
 
-<main class="page">
+<main class="page drill">
 	<h1 class="cinder-sr-only">Fretboard</h1>
-	<nav class="tiles" aria-label="Exercise">
+	<nav class="page-links" aria-label="Exercise">
 		{#each EXERCISES as entry (entry.id)}
 			<a href={entry.href} aria-current={entry.id === exercise ? 'page' : undefined}>
 				{entry.label}
@@ -274,11 +289,16 @@
 		bind:settingsButton
 		onopen={() => (settingsOpen = true)}
 		onrestart={restart}
-		back={usualNotes && { label: 'Back to usual notes', onclick: backToUsual }}
+		back={usualNotes && { to: 'usual notes', onclick: backToUsual }}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
-	<section class="card" aria-label="Question" tabindex="-1" bind:this={cardElement}>
+	<section
+		class={['card', exercise, { missed }]}
+		aria-label="Question"
+		tabindex="-1"
+		bind:this={cardElement}
+	>
 		<div class="screen">
 			{#if session.phase === 'done'}
 				<div class="finished">
@@ -287,7 +307,7 @@
 						right={session.rightCount}
 						total={session.answers.length}
 						note={mixUps.length
-							? 'Your misses are below. Play any pair to compare.'
+							? `Play ${mixUps.length === 1 ? 'the' : 'any'} pair to compare.`
 							: 'No misses in this set.'}
 					/>
 				</div>
@@ -298,6 +318,9 @@
 						fretCount={shown.fretCount}
 						range={{ frets: shown.frets, strings: chosenStrings(shown) }}
 						{marks}
+						{fit}
+						closeUp={exercise === 'name' && missed}
+						orientation={fit ? (uprightPhone.current ? 'vertical' : 'horizontal') : 'auto'}
 						disabled={exercise === 'name' ? !missed : !(asking || missed)}
 						onselect={pressFret}
 					/>
@@ -310,7 +333,7 @@
 								{#if exercise === 'name'}
 									<HeardSound
 										name={midiLabel(question.position.midi, spelling)}
-										caption={`the note, fret ${question.position.fret}`}
+										caption={`the answer, fret ${question.position.fret}`}
 										tone="note"
 										size={72}
 										playLabel="Play the note"
@@ -319,7 +342,14 @@
 								{:else}
 									<HeardSound
 										name={targetName(question.position.midi, key)}
-										caption={`${countOf(places.length, 'place')} in ${fretsLabel(question.settings.frets)}`}
+										caption={missed && exercise === 'read'
+											? fit
+												? 'answer'
+												: 'the answer'
+											: fit && uprightPhone.current
+												? 'the answer'
+												: `the answer, in ${countOf(places.length, 'place')}`}
+										picture={missed && exercise === 'read' ? noteRead : undefined}
 										tone="note"
 										size={72}
 										playLabel="Play the note"
@@ -328,10 +358,17 @@
 								{/if}
 								{#if missed}
 									<HeardSound
-										name={midiLabel(guess.midi, spelling)}
+										name={exercise === 'name'
+											? midiLabel(guess.midi, spelling)
+											: midiLabel(guess.midi, spelling).replace(/-?\d+$/, '')}
+										crossed={exercise !== 'name' && fit && uprightPhone.current}
 										caption={exercise === 'name'
 											? `your guess, ${distanceLabel(question.position.fret, guess.fret, 'fret')}`
-											: `your guess, ${placeOf(guess)}`}
+											: fit && exercise === 'read'
+												? 'guess'
+												: fit && uprightPhone.current
+													? 'your guess'
+													: `your guess, ${placeOf(guess).replace(' string', '\u00a0string').replace('fret ', 'fret\u00a0')}`}
 										tone="guess"
 										size={72}
 										playLabel="Play your guess"
@@ -364,6 +401,7 @@
 							<div class="notation">
 								<NoteStaff
 									clef={tuningClef(question.settings.tuning)}
+									{fit}
 									signature={key.signature}
 									noteKey={notationKey(question.position.midi, spelling)}
 									label={`The note to find: ${spokenName(midiLabel(question.position.midi, spelling))}`}
@@ -420,7 +458,7 @@
 <SettingsDrawer
 	bind:open={settingsOpen}
 	size="lg"
-	note={empty ? emptyMessage : 'Changes start with the next question.'}
+	note={empty ? emptyMessage : 'Changes start next question'}
 	triggerRef={settingsButton}
 >
 	<TuningSettings
@@ -522,6 +560,19 @@
 		max-width: 380px;
 		margin: -20px auto;
 	}
+	/* The staff that was misread, still there to compare with the answer. */
+	.kept {
+		flex: 0 1 auto;
+		min-width: 0;
+		height: 88px;
+		margin-inline: 8px 24px;
+	}
+	.kept :global(div),
+	.kept :global(svg) {
+		width: auto;
+		max-width: 100%;
+		height: 100%;
+	}
 	.message {
 		margin: 0;
 		align-self: center;
@@ -577,15 +628,475 @@
 	}
 	/* All three exercises stay on one row, however narrow the phone. */
 	@media (max-width: 480px) {
-		.tiles {
-			flex-wrap: nowrap;
+		.page-links {
+			justify-content: space-between;
+			gap: 8px;
 		}
-		.tiles a {
-			flex: 1 1 auto;
-			padding-inline: 8px;
+		.page-links a {
+			font-size: 0.9375rem;
+		}
+	}
+	@media (max-width: 350px) {
+		.page-links a {
 			font-size: 0.875rem;
-			line-height: 1.25;
+		}
+	}
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.page {
+			gap: 8px;
+		}
+		.screen:has(.neck) {
+			display: flex;
+		}
+		.neck {
+			flex: 1 1 0;
+			min-width: 0;
+			display: flex;
+		}
+		.below {
+			flex: 0 0 132px;
+			min-height: 0;
+			--inset: 12px;
+			padding: 14px 12px 12px;
+			flex-flow: column nowrap;
+			align-items: stretch;
+			justify-content: flex-start;
+			gap: 12px;
+		}
+		.ask {
+			align-self: auto;
+		}
+		.target {
+			margin-top: 4px;
+			font-size: 2.75rem;
+			line-height: 1.1;
+			white-space: normal;
+		}
+		.notation {
+			flex: none;
+			box-sizing: border-box;
+			width: 100%;
+			max-width: 150px;
+			margin: 0;
+		}
+		.heard,
+		.pair {
+			gap: 12px;
+		}
+		.below > .heard :global(.verdict) {
+			gap: 6px;
+			font-size: 1rem;
+		}
+		/* A right answer is gone in a moment, so it takes one line. */
+		.name:not(.missed) .heard {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			gap: 16px;
+			padding-bottom: 12px;
+		}
+		.name:not(.missed) .pair {
+			display: block;
+		}
+		/* The neck above or beside it already shows the fret. */
+		.name:not(.missed) .pair :global(.caption) {
+			display: none;
+		}
+		/* Whatever moves the drill on stays at the bottom, by the thumb. */
+		.below > :global(.next-button) {
+			margin-top: auto;
+			padding-inline: 8px;
+		}
+		/* The question sits in the middle of its column, as large as it allows. */
+		.find .below:has(.ask),
+		.read .below:has(.ask) {
+			justify-content: center;
 			text-align: center;
+		}
+		.notation {
+			margin-inline: auto;
+		}
+		.find .target {
+			font-size: 4rem;
+		}
+		.stacked > :global(.heard) {
+			--name-size: 24px !important;
+		}
+		.stacked :global(.caption) {
+			font-size: 0.875rem;
+		}
+		.finished {
+			min-height: 0;
+		}
+		.answers {
+			padding: 0;
+		}
+		/* After a miss the answer takes the room the names had. */
+		.card.missed .answers {
+			display: none;
+		}
+	}
+	@media (max-width: 640px) and (orientation: portrait) {
+		/* Every fret is a target, so the neck takes the whole width and the words go above it, in one
+		   row that keeps its height. Answering never moves the neck. */
+		.find .screen,
+		.read .screen {
+			flex-direction: column-reverse;
+		}
+		/* A short phone shows shorter frets rather than hiding the last ones. */
+		.find .neck,
+		.read .neck {
+			--smallest: 18px;
+		}
+		.find .below,
+		.read .below {
+			--inset: 12px;
+			box-sizing: border-box;
+			flex: none;
+			flex-direction: row;
+			align-items: center;
+			justify-content: center;
+			gap: 12px;
+			height: 72px;
+			padding: 0 12px;
+		}
+		.find .below > div:has(> .target) {
+			display: flex;
+			align-items: center;
+			gap: 14px;
+		}
+		.find .ask,
+		.read .ask {
+			margin: 0;
+		}
+		.find .target {
+			margin: 0;
+			font-size: 3rem;
+			line-height: 1;
+		}
+		.read .notation {
+			flex: none;
+			width: auto;
+			max-width: none;
+			height: 56px;
+			margin: 0;
+		}
+		.read .notation :global(div),
+		.read .notation :global(svg) {
+			width: auto;
+			max-width: none;
+			height: 100%;
+			max-height: none;
+		}
+		.find .heard,
+		.read .heard {
+			flex: 1;
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			margin: 0;
+		}
+		/* A miss is said by the cross beside the guess, the same one as on the neck. */
+		.find.missed .heard > :global(.verdict),
+		.read.missed .heard > :global(.verdict) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.find .stacked,
+		.read .stacked {
+			display: flex;
+			flex: 1;
+			flex-flow: row nowrap;
+			justify-content: flex-end;
+			gap: 8px;
+		}
+		.find .stacked > :global(.heard),
+		.read .stacked > :global(.heard) {
+			flex: none;
+		}
+		.find.missed .stacked,
+		.read.missed .stacked {
+			justify-content: space-between;
+		}
+		/* The caption goes under the name, beside the button. */
+		.find .stacked > :global(.heard),
+		.read .stacked > :global(.heard) {
+			display: flex !important;
+			flex-flow: row nowrap;
+			align-items: center;
+			gap: 8px !important;
+		}
+		.find .stacked :global(.words),
+		.read .stacked :global(.words) {
+			display: block !important;
+		}
+		/* The answer, its staff and the guess. The cross on the neck plays the guess, so the button
+		   gives its room to the staff. */
+		.kept {
+			height: 56px;
+			margin: 0;
+		}
+		.read.missed .stacked > :global(.heard:has(.kept)) {
+			flex: 0 1 auto;
+		}
+		.read.missed .stacked {
+			gap: 16px;
+		}
+		/* Only the staff gives way when the row is full. */
+		.read.missed .stacked > :global(.heard:has(.kept) > .words) {
+			flex: none;
+		}
+		.read.missed .stacked > :global(.heard:not(:has(.kept)) .play) {
+			display: none;
+		}
+		.find .stacked :global(.name),
+		.read .stacked :global(.name) {
+			font-size: 1.5rem;
+			line-height: 1;
+		}
+		.find .stacked :global(.caption),
+		.read .stacked :global(.caption) {
+			margin-top: 2px;
+			font-size: 0.75rem;
+			line-height: 1.2;
+			white-space: nowrap;
+		}
+		.find .below :global(.track),
+		.read .below :global(.track) {
+			bottom: 4px;
+		}
+		.find .below > :global(.next-button),
+		.read .below > :global(.next-button) {
+			flex: none;
+			width: 52px;
+			min-width: 0;
+			height: 44px;
+			margin: 0;
+			padding: 0;
+		}
+		.find :global(.next-button .words),
+		.read :global(.next-button .words) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.find :global(.next-button .arrow),
+		.read :global(.next-button .arrow) {
+			display: block;
+		}
+		/* Nobody taps the neck to name a note, so it closes in on the mark and the names go under it. */
+		.name .screen {
+			flex-direction: column;
+		}
+		.name .neck {
+			--smallest: 34px;
+		}
+		.name.missed .neck {
+			--smallest: 18px;
+		}
+		.name .below {
+			flex: none;
+			--inset: 14px;
+			padding: 10px 14px 12px;
+		}
+		.name .ask {
+			text-align: center;
+		}
+		.name .pair {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		/* The exercises share a line with the settings. */
+		.page {
+			display: grid;
+			grid-template: auto 1fr / auto minmax(0, 1fr);
+			gap: 8px clamp(12px, calc(100vw - 640px), 32px);
+		}
+		.page-links {
+			gap: 20px;
+		}
+		/* Everything that runs the set keeps together, away from the exercises. */
+		.page :global(.toolbar) {
+			justify-content: flex-end;
+		}
+		/* Last in the row, so the settings stay put when the other buttons appear. */
+		.page :global(.scope) {
+			display: contents;
+		}
+		.page :global(.scope .text-button) {
+			order: -2;
+		}
+		.page :global(.progress) {
+			order: -1;
+			margin-left: 0;
+		}
+		.card {
+			grid-column: 1 / -1;
+		}
+		.below {
+			flex-basis: 200px;
+		}
+		.missed .below {
+			flex-basis: 250px;
+			padding-block: 8px 10px;
+			gap: 6px;
+		}
+		.missed .pair {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		/* One above the other in shared columns, so the staff has room beside the answer. */
+		.read.missed .pair {
+			grid-template-columns: auto auto auto minmax(0, 1fr);
+			align-items: center;
+			gap: 6px 10px;
+		}
+		.read.missed .stacked > :global(.heard) {
+			display: grid !important;
+			grid-column: 1 / -1;
+			grid-template-columns: subgrid;
+			align-items: center;
+		}
+		.kept {
+			height: 48px;
+			margin: 0;
+			justify-self: end;
+		}
+		.notation {
+			max-width: 170px;
+		}
+		.notation :global(svg) {
+			max-height: calc(100svh - 200px);
+		}
+		.missed .heard {
+			gap: 8px;
+		}
+		.name .pair > :global(.heard) {
+			--name-size: 32px !important;
+		}
+		.name .neck {
+			--smallest: 15px;
+			--least: 104px;
+			/* Only looked at here, never tapped, so the whole neck fits beside the names. */
+			--narrowest: 16px;
+		}
+		.name:not(.missed) .screen {
+			flex: 1 1 0 !important;
+			flex-direction: column;
+		}
+		.name:not(.missed) .below {
+			flex: none;
+			/* As tall as the answer, so the neck keeps its size when it comes. */
+			box-sizing: border-box;
+			min-height: 72px;
+			justify-content: center;
+			padding-block: 4px 12px;
+		}
+		/* Seven names, each as wide as a thumb. */
+		.answers {
+			display: grid;
+			flex: 0 0 max(332px, 46%) !important;
+		}
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		/* As far from the edge on the right as the string names are on the left. */
+		.neck {
+			padding-right: 10px;
+		}
+		.below {
+			--inset: 10px;
+			padding-inline: 10px;
+		}
+	}
+	/* Six strings a finger wide, on the narrowest phones. */
+	@media (max-width: 350px) and (orientation: portrait) {
+		.page {
+			padding-inline: 10px;
+		}
+		.find .below,
+		.read .below {
+			--inset: 10px;
+			gap: 8px;
+			padding-inline: 10px;
+		}
+		.read .below:has(.ask) {
+			gap: 14px;
+		}
+		.find .stacked :global(.name),
+		.read .stacked :global(.name) {
+			font-size: 1.25rem;
+		}
+		.find .stacked > :global(.heard),
+		.read .stacked > :global(.heard) {
+			gap: 6px !important;
+		}
+		/* A smaller cross, because the staff needs the room. */
+		.read.missed .stacked {
+			gap: 10px;
+		}
+		.read.missed .stacked :global(.cross) {
+			width: 14px;
+			height: 14px;
+			margin-left: 4px;
+		}
+		/* Smaller to look at, and still 44px to press. */
+		.find .stacked :global(.play),
+		.read .stacked :global(.play) {
+			--size: 36px !important;
+			position: relative;
+		}
+		.find .stacked :global(.play)::after,
+		.read .stacked :global(.play)::after {
+			content: '';
+			position: absolute;
+			inset: -4px;
+		}
+		.find .below > :global(.next-button),
+		.read .below > :global(.next-button) {
+			width: 44px;
+		}
+	}
+	@media (max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
+		/* Beside the exercises there is room for the settings' picture, not their words. */
+		.page :global(.settings) {
+			width: 44px;
+			justify-content: center;
+		}
+		.page :global(.settings span) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			clip-path: inset(50%);
+		}
+		.page-links {
+			gap: 14px;
+		}
+		/* The way back is a picture here too. As words it looked like a fourth exercise. */
+		.page :global(.scope .text-button) {
+			width: 44px;
+			justify-content: center;
+		}
+		.page :global(.scope .text-button svg) {
+			margin: 0;
+		}
+		.page :global(.usual) {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.page-links a {
+			font-size: 0.875rem;
 		}
 	}
 </style>
