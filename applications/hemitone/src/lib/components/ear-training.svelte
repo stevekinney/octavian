@@ -389,7 +389,7 @@
 						play: () => playPitches(entry.question, heard)
 					};
 				})}
-				practiceLabel={`Practice these ${review.length} notes`}
+				practiceLabel="Practice these notes"
 				onpractice={() => {
 					practiceOnly(review);
 					session.start();

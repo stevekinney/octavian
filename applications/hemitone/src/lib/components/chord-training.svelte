@@ -333,7 +333,7 @@
 					times: timesLabel(count),
 					play: () => play(entry.question.chord, entry.answer)
 				}))}
-				practiceLabel={`Practice these ${review.length} chords`}
+				practiceLabel="Practice these chords"
 				onpractice={() => {
 					only = review;
 					session.start();

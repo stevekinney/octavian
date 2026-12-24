@@ -673,6 +673,10 @@
 		.back:has(.misses > :nth-child(13)) {
 			padding-block: 9px 16px;
 		}
+		/* The names keep a column of their own, so the counts line up. */
+		.many .missed-key {
+			flex: 0 0 4.25rem;
+		}
 		.misses:has(> :nth-child(13)) .missed-key {
 			line-height: 1.05;
 		}

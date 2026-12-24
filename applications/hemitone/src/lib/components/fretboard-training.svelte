@@ -426,7 +426,7 @@
 					times: timesLabel(count),
 					play: () => play(entry.question.position.midi, entry.answer.midi)
 				}))}
-				practiceLabel={`Practice these ${review.length} notes`}
+				practiceLabel="Practice these notes"
 				onpractice={() => {
 					practiceOnly(review);
 					session.start();

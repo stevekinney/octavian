@@ -56,7 +56,7 @@ test('finishing a set shows the score, the mix-ups and a set of only those notes
 	await expect(page.getByText('Set finished')).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'What you mixed up' })).toBeVisible();
 	await page.getByRole('button', { name: /^Play D.*then C/ }).click();
-	await page.getByRole('button', { name: /^Practice these 2 notes$/ }).click();
+	await page.getByRole('button', { name: /^Practice these notes$/ }).click();
 	await expect(page.getByRole('button', { name: 'Play the note again' })).toBeVisible();
 	await expect(keyboard(page).getByRole('button', { name: 'E', exact: true })).toHaveAttribute(
 		'aria-disabled',
