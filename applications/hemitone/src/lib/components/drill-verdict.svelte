@@ -15,6 +15,7 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
+		white-space: nowrap;
 		font: 600 1.125rem/1.333 var(--sans);
 	}
 	.badge {

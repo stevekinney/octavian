@@ -22,8 +22,8 @@ test('plays a chord, moves on when right and compares the two when wrong', async
 	await answerUntil(page, 'Correct', () => choices(page).first().click(), 'Next chord');
 	await expect(verdict(page)).toBeHidden();
 	await answerUntil(page, 'Not quite', () => choices(page).first().click(), 'Next chord');
-	await expect(page.getByText(/, the chord$/)).toBeVisible();
-	await expect(page.getByText(/, your guess$/)).toBeVisible();
+	await expect(page.getByText(/^the answer, /)).toBeVisible();
+	await expect(page.getByText(/^your guess, /)).toBeVisible();
 	expect((await savedAnswers(page, 'chord-training')).at(-1)).toMatchObject({ correct: false });
 	await page.getByRole('button', { name: 'Next chord' }).click();
 	await expect(page.getByRole('button', { name: 'Play the chord again' })).toBeVisible();
@@ -32,18 +32,18 @@ test('plays a chord, moves on when right and compares the two when wrong', async
 test('the settings decide which chords can be asked and answered', async ({ page }) => {
 	await page.goto('/chord-training');
 	let drawer = await openSettings(page);
-	await drawer.getByRole('checkbox', { name: 'Sevenths', exact: true }).check();
+	await drawer.getByRole('button', { name: 'Sevenths', exact: true }).click();
 	await closeSettings(page);
 	await expect(choices(page)).toHaveCount(11);
 
 	drawer = await openSettings(page);
-	await drawer.getByRole('checkbox', { name: 'Triads, suspended & power', exact: true }).uncheck();
+	await drawer.getByRole('button', { name: 'Triads & power', exact: true }).click();
 	await closeSettings(page);
 	await expect(choices(page)).toHaveCount(7);
 
 	drawer = await openSettings(page);
 	await drawer.getByRole('radio', { name: 'One key', exact: true }).click();
-	await drawer.getByRole('checkbox', { name: 'Use seventh chords' }).check();
+	await drawer.getByRole('radio', { name: 'Sevenths', exact: true }).click();
 	await closeSettings(page);
 	await expect(choices(page)).toHaveCount(7);
 });
@@ -63,7 +63,7 @@ test('a set can be restarted, and a set of only the misses left', async ({ page 
 test('nothing to ask disables Start', async ({ page }) => {
 	await page.goto('/chord-training');
 	const drawer = await openSettings(page);
-	await drawer.getByRole('checkbox', { name: 'Triads, suspended & power', exact: true }).uncheck();
+	await drawer.getByRole('button', { name: 'Triads & power', exact: true }).click();
 	await closeSettings(page);
 	await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeDisabled();
 });

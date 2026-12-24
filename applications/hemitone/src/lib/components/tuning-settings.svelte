@@ -69,24 +69,23 @@
 			</div>
 		{/each}
 	</div>
-	<div class="count">
-		<span aria-live="polite">{tuning.length} strings</span>
-		<div class="actions">
-			<Button
-				variant="secondary"
-				disabled={tuning.length <= FEWEST_STRINGS}
-				onclick={() => onchange(tuning.slice(1), [])}
-			>
-				Remove lowest
-			</Button>
-			<Button
-				variant="secondary"
-				disabled={tuning.length >= MOST_STRINGS || tuning[0]! <= LOWEST_OPEN_STRING}
-				onclick={addString}
-			>
-				Add lower
-			</Button>
-		</div>
+	<!-- The strings above show how many there are. A screen reader hears it. -->
+	<span class="cinder-sr-only" aria-live="polite">{tuning.length} strings</span>
+	<div class="actions">
+		<Button
+			variant="secondary"
+			disabled={tuning.length <= FEWEST_STRINGS}
+			onclick={() => onchange(tuning.slice(1), [])}
+		>
+			Remove low string
+		</Button>
+		<Button
+			variant="secondary"
+			disabled={tuning.length >= MOST_STRINGS || tuning[0]! <= LOWEST_OPEN_STRING}
+			onclick={addString}
+		>
+			Add low string
+		</Button>
 	</div>
 	<TuningKeeper menu={id} {tuning} {saved} />
 </div>
@@ -107,6 +106,22 @@
 	@container (max-width: 390px) {
 		.strings:has(> :nth-child(7)) {
 			grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+		}
+	}
+	/* Six strings stay on one row on the narrowest phones. */
+	@container (max-width: 310px) {
+		.strings {
+			grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+			gap: 4px;
+		}
+	}
+	/* The whole of it shows at once, beside the whole neck. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.tuning-settings {
+			gap: 4px;
+		}
+		.note {
+			line-height: 0.875rem !important;
 		}
 	}
 	.string {
@@ -143,18 +158,19 @@
 		stroke-linecap: round;
 	}
 	.note {
-		font: 500 1.5rem/2rem var(--serif);
+		font: 600 1.0625rem/2rem var(--sans);
 		text-align: center;
 		white-space: nowrap;
 	}
-	.count,
 	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 6px;
 	}
-	.count {
-		align-items: center;
-		justify-content: space-between;
+	.actions > :global(*) {
+		min-height: 44px;
+		padding-inline: 4px;
+		font-size: 0.875rem;
+		white-space: nowrap;
 	}
 </style>
