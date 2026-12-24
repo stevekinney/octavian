@@ -4,9 +4,9 @@ import { readDrillAddress } from '../../lib/learning/drills/drill-address.ts';
 import { SHARING_IMAGES } from '../../lib/sharing-images.ts';
 
 export const metadata = {
-	title: 'Key signatures',
+	title: 'Key signature flash cards',
 	description:
-		'Fifteen flash cards, one for each major key, with the shortcut for reading each signature.',
+		'Free key signature flash cards, one for each of the 15 major keys, with the shortcut for reading each signature.',
 	image: SHARING_IMAGES.keySignatures
 } satisfies PageMetadata;
 

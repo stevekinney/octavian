@@ -4,9 +4,9 @@ import { readDrillAddress } from '../../lib/learning/drills/drill-address.ts';
 import { SHARING_IMAGES } from '../../lib/sharing-images.ts';
 
 export const metadata = {
-	title: 'Chord training',
+	title: 'Chord training: name chords by ear',
 	description:
-		'Hear a chord and name it. When you miss, play the two chords note by note to find what changed.',
+		'Free chord ear training. Hear a chord and name it. When you miss, play the two chords note by note to find what changed.',
 	image: SHARING_IMAGES.chordTraining
 } satisfies PageMetadata;
 
