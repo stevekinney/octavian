@@ -103,6 +103,3 @@ repomix-output.xml
 tmp/
 /.claude/worktrees
 /.claude/scheduled_tasks.lock
-
-# Loupe review captures
-.loupe/
