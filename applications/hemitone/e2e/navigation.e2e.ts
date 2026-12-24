@@ -49,11 +49,40 @@ test('every page is one link away, names itself, and has its own sharing details
 		await link(page, name).click();
 		await expect(page).toHaveURL(path);
 		await expect(link(page, name)).toHaveAttribute('aria-current', 'page');
-		await expect(page).toHaveTitle(new RegExp(name));
+		await expect(page).toHaveTitle(`${name}, Hemitone`);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-		await expect(page.locator('meta[property="og:image"]')).toHaveCount(1);
+		for (const property of ['og:title', 'og:description', 'og:image'])
+			await expect(page.locator(`meta[property="${property}"]`)).toHaveCount(1);
+		await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+			'href',
+			`https://hemitone.app${path}`
+		);
 	}
 	expect(errors).toEqual([]);
+});
+
+test('search engines get one address per page, whatever its settings, and skip missing pages', async ({
+	page,
+	request
+}) => {
+	await page.goto('/ear-training?seed=1');
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+		'href',
+		'https://hemitone.app/ear-training'
+	);
+	const missing = await request.get('/no-such-page');
+	expect(missing.status()).toBe(404);
+	expect(await missing.text()).toContain('<meta name="robots" content="noindex"');
+});
+
+test('the sitemap lists the public pages, and robots.txt points to it', async ({ request }) => {
+	const sitemap = await (await request.get('/sitemap.xml')).text();
+	const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
+	expect(addresses.sort()).toEqual(PAGES.map(([, path]) => `https://hemitone.app${path}`).sort());
+	expect(await (await request.get('/robots.txt')).text()).toBe(
+		'User-agent: *\nAllow: /\n\nSitemap: https://hemitone.app/sitemap.xml\n'
+	);
 });
 
 test('a link works in a tab left open while a new version was deployed', async ({ page }) => {

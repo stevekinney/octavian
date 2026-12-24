@@ -61,19 +61,21 @@
 		focus: readonly string[];
 		/** Kept by the page, so changing the exercise keeps the neck. */
 		settings: FretboardSettings;
+		/** The notes to go back to while only the mixed-up ones are practiced. */
+		usualNotes: FretboardSettings['notes'] | null;
 	}
-	let { exercise, seed, focus, settings = $bindable() }: Props = $props();
+	let { exercise, seed, focus, settings = $bindable(), usualNotes = $bindable() }: Props = $props();
 
 	const ADVANCE_AFTER = 1600;
 	const random = untrack(() => randomFrom(seed));
 	const sound = new SoundPlayer();
 	const saved = new SavedTunings();
 
-	let mixed = $state(false);
 	let mounted = $state(false);
 	let settingsOpen = $state(false);
 	let rangeMessage = $state('');
 	let settingsButton = $state<HTMLButtonElement | null>(null);
+	let cardElement = $state<HTMLElement>();
 
 	const session = new DrillSession<FretQuestion, FretPosition>({
 		draw: () => {
@@ -122,7 +124,7 @@
 	const shown = $derived(session.phase === 'idle' || !question ? settings : question.settings);
 	const key = $derived(keyById(shown.keyId));
 	const spelling = $derived(key.spelling);
-	const summary = $derived(fretboardSummary(settings, mixed, saved.items));
+	const summary = $derived(fretboardSummary(settings, usualNotes !== null, saved.items));
 	const places = $derived(
 		question ? positionsInRange(question.settings, [question.position.midi % 12]) : []
 	);
@@ -151,7 +153,7 @@
 					: missed
 						? `Every ${targetName(question.position.midi, key)} in your range is marked after you answer. Press any fret to hear it.`
 						: exercise === 'name'
-							? 'On a computer keyboard, C to B answer, and Shift makes a sharp.'
+							? ''
 							: 'Dimmed frets are outside the range you chose. Any octave of the note is right.')
 	);
 	const announcement = $derived.by(() => {
@@ -231,11 +233,19 @@
 	}
 	function change(next: Partial<FretboardSettings>) {
 		settings = { ...settings, ...next };
-		if (next.notes) mixed = false;
+		if (next.notes) usualNotes = null;
 	}
 	function practiceOnly(notes: number[]) {
+		usualNotes ??= settings.notes;
 		settings = { ...settings, notes };
-		mixed = true;
+	}
+	function restart() {
+		session.start();
+		cardElement?.focus({ preventScroll: true });
+	}
+	function backToUsual() {
+		if (usualNotes) change({ notes: usualNotes });
+		restart();
 	}
 	function handleKeydown(event: KeyboardEvent) {
 		if (settingsOpen || !question || !isPageShortcut(event)) return;
@@ -250,7 +260,7 @@
 
 <main class="page">
 	<h1 class="cinder-sr-only">Fretboard</h1>
-	<nav class="page-links" aria-label="Exercise">
+	<nav class="tiles" aria-label="Exercise">
 		{#each EXERCISES as entry (entry.id)}
 			<a href={entry.href} aria-current={entry.id === exercise ? 'page' : undefined}>
 				{entry.label}
@@ -263,10 +273,12 @@
 		setLength={settings.setLength}
 		bind:settingsButton
 		onopen={() => (settingsOpen = true)}
+		onrestart={restart}
+		back={usualNotes && { label: 'Back to usual notes', onclick: backToUsual }}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
-	<section class="card" aria-label="Question">
+	<section class="card" aria-label="Question" tabindex="-1" bind:this={cardElement}>
 		<div class="screen">
 			{#if session.phase === 'done'}
 				<div class="finished">
@@ -331,7 +343,10 @@
 						{#if missed}
 							<NextButton
 								label={session.isLastAnswer ? 'See your set' : 'Next note'}
-								onclick={() => session.next()}
+								onclick={() => {
+									session.next();
+									cardElement?.focus({ preventScroll: true });
+								}}
 							/>
 						{:else}
 							<AdvanceTimer milliseconds={ADVANCE_AFTER} />
@@ -394,7 +409,12 @@
 			</div>
 		{/if}
 	</section>
-	{#if hint}<p class="hint">{hint}</p>{/if}
+	{#if hint}<p
+			class={['hint', { problem: sound.message }]}
+			role={sound.message ? 'status' : undefined}
+		>
+			{hint}
+		</p>{/if}
 </main>
 
 <SettingsDrawer
@@ -405,7 +425,6 @@
 >
 	<TuningSettings
 		id="fretboard-tuning"
-		strings
 		tuning={settings.tuning}
 		{saved}
 		onchange={(tuning, heard) => {
@@ -461,6 +480,9 @@
 <style>
 	.page {
 		gap: 18px;
+	}
+	.card:not(:focus-visible) {
+		outline: none;
 	}
 	.neck {
 		padding: 10px 8px 0;
@@ -551,6 +573,19 @@
 		.finished {
 			min-height: 300px;
 			padding: 20px;
+		}
+	}
+	/* All three exercises stay on one row, however narrow the phone. */
+	@media (max-width: 480px) {
+		.tiles {
+			flex-wrap: nowrap;
+		}
+		.tiles a {
+			flex: 1 1 auto;
+			padding-inline: 8px;
+			font-size: 0.875rem;
+			line-height: 1.25;
+			text-align: center;
 		}
 	}
 </style>

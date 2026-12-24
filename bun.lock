@@ -22,7 +22,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@lostgradient/cinder": "0.38.0",
-        "@lostgradient/velveteen": "0.8.0",
+        "@lostgradient/velveteen": "0.9.0",
         "@lucide/svelte": "1.96.0",
         "octavian": "workspace:*",
         "web-audio-api": "^1.6.0",
@@ -334,7 +334,7 @@
 
     "@lostgradient/markdown": ["@lostgradient/markdown@0.8.0", "", { "dependencies": { "@shikijs/engine-oniguruma": "^3.21.0", "@shikijs/langs": "^3.21.0", "@shikijs/types": "^3.21.0", "@types/mdast": "^4.0.4", "@types/unist": "^3.0.0", "comlink": "^4.4.2", "diff-match-patch": "^1.0.5", "hast-util-sanitize": "^5.0.0", "js-yaml": "^4.1.0", "rehype-katex": "^7.0.1", "rehype-sanitize": "^6.0.0", "rehype-stringify": "^10.0.1", "remark-gfm": "^4.0.1", "remark-math": "^6.0.0", "remark-parse": "^11.0.0", "remark-rehype": "^11.1.2", "remark-stringify": "^11.0.0", "shiki": "^3.21.0", "unified": "^11.0.5", "unist-util-visit": "^5.0.0" } }, "sha512-D94EdWEKOpU+1wrAZ5kMdTOHdhBFZdDzBXFtVeKVTbccNsxpzU8aYQ1is2uRAmePr9BmVTAjkdt/mhOl+xj7Vw=="],
 
-    "@lostgradient/velveteen": ["@lostgradient/velveteen@0.8.0", "", { "dependencies": { "@jridgewell/remapping": "2.3.5", "devalue": "5.9.4", "typescript": "6.0.3" }, "peerDependencies": { "svelte": "^5.61.1", "wrangler": "^4.169.1" }, "optionalPeers": ["wrangler"], "bin": { "velveteen": "src/development/cli.ts" } }, "sha512-f3tthRnivwsChg3rY4gKEJKPeIAnxFuWAXLXaN4LqrNS2kXkpPi91fekBdHjDi3QG7Dp0gJT5bRflLLNv67Jtg=="],
+    "@lostgradient/velveteen": ["@lostgradient/velveteen@0.9.0", "", { "dependencies": { "@jridgewell/remapping": "2.3.5", "devalue": "5.9.4", "typescript": "6.0.3" }, "peerDependencies": { "svelte": "^5.61.1", "wrangler": "^4.169.1" }, "optionalPeers": ["wrangler"], "bin": { "velveteen": "src/development/cli.ts" } }, "sha512-yVw4+nd2ScLU0lryqVZFmyKgrZdYRjv8VQyxyo6kpxlWrA5vfZ10ydsQ0BJHqjhl/KUrMq6ZyFZFp5JDnywOVA=="],
 
     "@lucide/svelte": ["@lucide/svelte@1.96.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA=="],
 

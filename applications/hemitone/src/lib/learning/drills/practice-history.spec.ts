@@ -5,6 +5,7 @@ import {
 	dayLabel,
 	loadAnswers,
 	loadSets,
+	rightShare,
 	saveAnswer,
 	saveSet,
 	shareBySubject,
@@ -114,4 +115,9 @@ it('names recent days in words', () => {
 	expect(dayLabel(noon - 3_600_000, noon)).toBe('Today');
 	expect(dayLabel(noon - 20 * 3_600_000, noon)).toBe('Yesterday');
 	expect(dayLabel(new Date(2026, 11, 3).getTime(), noon)).toBe('Dec 3');
+});
+
+it('gives the share of right answers, and none before the first', () => {
+	expect(rightShare([])).toBeNull();
+	expect(rightShare([answer('0'), answer('0'), answer('0', '1')])).toBe(67);
 });

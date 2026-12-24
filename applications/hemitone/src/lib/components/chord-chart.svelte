@@ -51,7 +51,7 @@
 	const right = 210;
 	const top = 40;
 	const bottom = 210;
-	/** Names that are buttons sit under the drawing, not in it. */
+	/** Names that are buttons sit above the drawing, not in it. */
 	const height = $derived(onTuningChange ? 214 : 238);
 	/** Counted from the top string, which stays put when lower ones come and go. */
 	let picked = $state<number | null>(null);
@@ -243,6 +243,29 @@
 	{#if error}
 		<p role="alert">{error}</p>
 	{:else}
+		{#if onTuningChange}
+			<div
+				class="names"
+				role="group"
+				aria-label="Tune a string"
+				style:--gap={`${(stringGap / width) * 100}cqi`}
+			>
+				{#each strings as stringIndex (safeTuning.length - stringIndex)}
+					{const number = $derived(safeTuning.length - stringIndex)}
+					<button
+						type="button"
+						style:left={`${(x(stringIndex) / width) * 100}%`}
+						aria-label={`Retune string ${number}, ${spokenName(tuningLabel(stringIndex))}`}
+						aria-pressed={picked === number}
+						disabled={!mounted}
+						bind:this={names[stringIndex]}
+						onclick={() => pickString(stringIndex)}
+					>
+						{tuningLabel(stringIndex)}
+					</button>
+				{/each}
+			</div>
+		{/if}
 		<figure aria-label={label}>
 			<div class="diagram">
 				<svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={label}>
@@ -350,29 +373,6 @@
 				{/if}
 			</div>
 		</figure>
-		{#if onTuningChange}
-			<div
-				class="names"
-				role="group"
-				aria-label="Tune a string"
-				style:--gap={`${(stringGap / width) * 100}cqi`}
-			>
-				{#each strings as stringIndex (safeTuning.length - stringIndex)}
-					{const number = $derived(safeTuning.length - stringIndex)}
-					<button
-						type="button"
-						style:left={`${(x(stringIndex) / width) * 100}%`}
-						aria-label={`Retune string ${number}, ${spokenName(tuningLabel(stringIndex))}`}
-						aria-pressed={picked === number}
-						disabled={!mounted}
-						bind:this={names[stringIndex]}
-						onclick={() => pickString(stringIndex)}
-					>
-						{tuningLabel(stringIndex)}
-					</button>
-				{/each}
-			</div>
-		{/if}
 		{#if pickedIndex >= 0}
 			<div class="under">
 				<StringTuner
@@ -403,7 +403,6 @@
 						+
 					</button>
 				</div>
-				{#if onTuningChange}<p class="hint">Tap a string’s name to retune it.</p>{/if}
 			</div>
 		{/if}
 	{/if}
@@ -511,6 +510,7 @@
 		outline-offset: -2px;
 	}
 	.names {
+		margin-top: 8px;
 		position: relative;
 		height: 44px;
 		container-type: inline-size;
@@ -522,19 +522,18 @@
 		height: 44px;
 		translate: -50% 0;
 		padding: 0;
-		border: 1px solid #7d8181;
+		border: 0;
 		border-radius: 9px;
-		background: var(--black);
+		background: transparent;
 		color: #ffffff;
 		font: 600 min(0.9375rem, var(--gap) * 0.42) / 1.333 var(--sans);
 		white-space: nowrap;
 		cursor: pointer;
 	}
 	.names button:hover {
-		border-color: #ffffff;
+		background: #232626;
 	}
 	.names button[aria-pressed='true'] {
-		border-color: #ffffff;
 		background: #ffffff;
 		color: var(--black);
 	}
@@ -544,17 +543,10 @@
 	}
 	/* The same height whether it holds the frets shown or a tuner, so nothing below moves. */
 	.under {
-		height: 124px;
+		height: 108px;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-	}
-	.hint {
-		min-height: 44px;
-		display: grid;
-		place-items: center;
-		color: #b4b6b6;
-		font-size: 0.9375rem;
 	}
 	.window {
 		display: flex;

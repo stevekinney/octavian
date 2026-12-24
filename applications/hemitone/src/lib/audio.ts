@@ -94,9 +94,12 @@ export class Synth {
 		this.#master.connect(context.destination);
 	}
 
-	/** Resume a suspended context (Chrome and Safari start suspended until a gesture). */
+	/**
+	 * Wake a context that is not running. Browsers start one suspended until a gesture, and Safari
+	 * interrupts one when a call or another app takes the sound.
+	 */
 	resume(): Promise<void> {
-		return this.#context.state === 'suspended' ? this.#context.resume() : Promise.resolve();
+		return this.#context.state === 'running' ? Promise.resolve() : this.#context.resume();
 	}
 
 	get context(): AudioContext {

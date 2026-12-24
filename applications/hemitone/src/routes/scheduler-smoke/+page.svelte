@@ -168,10 +168,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Scheduler Smoke — Hemitone</title>
-</svelte:head>
-
 <main class="smoke-page">
 	<Card>
 		<div class="smoke-panel">

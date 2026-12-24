@@ -21,15 +21,11 @@
 		return () => clearTimeout(timer);
 	}}
 >
-	{label}<kbd class="wide-only" aria-hidden="true">Enter</kbd>
+	{label}<kbd class="key" aria-hidden="true">Enter</kbd>
 </Button>
 
 <style>
 	kbd {
 		margin-left: 10px;
-		padding: 1px 6px;
-		border: 1px solid #7d8181;
-		border-radius: 5px;
-		font: 500 0.8125rem/1.385 var(--sans);
 	}
 </style>

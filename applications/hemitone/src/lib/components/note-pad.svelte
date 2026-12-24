@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { isBlackPitchClass, pitchClassName, spokenName, type Spelling } from '../music.ts';
+	import { keyForNote, shortcutForNote } from '../practice-scope.ts';
 	import MarkIcon from './mark-icon.svelte';
 
 	interface Props {
@@ -59,6 +60,7 @@
 			style:grid-row={isBlackPitchClass(pitchClass) ? 1 : 2}
 			style:grid-column={`${column} / span 2`}
 			aria-pressed={chosen ? chosen.includes(pitchClass) : undefined}
+			aria-keyshortcuts={answers ? shortcutForNote(pitchClass) : undefined}
 			aria-disabled={off ? 'true' : undefined}
 			aria-label={description(pitchClass, names)}
 			onclick={() => {
@@ -67,9 +69,12 @@
 		>
 			{#if pitchClass === right}<span class="dot pop"></span>{/if}
 			{#if pitchClass === wrong}<MarkIcon kind="cross" />{/if}
-			<span>
+			<span class={{ 'key-name': answers && !names[1] && !isBlackPitchClass(pitchClass) }}>
 				{names[0]}{#if names[1]}<span class="wide-only">{` / ${names[1]}`}</span>{/if}
 			</span>
+			{#if answers && isBlackPitchClass(pitchClass)}<kbd class="key" aria-hidden="true">
+					{keyForNote(pitchClass)}
+				</kbd>{/if}
 		</button>
 	{/each}
 </div>

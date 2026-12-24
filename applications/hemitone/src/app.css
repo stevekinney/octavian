@@ -127,7 +127,7 @@ body {
 	font-weight: 600;
 }
 
-:where(a, button):focus-visible {
+:where(a, button, [tabindex='-1']):focus-visible {
 	outline: 3px solid var(--ink);
 	outline-offset: 2px;
 }
@@ -198,43 +198,62 @@ body {
 	text-underline-offset: 4px;
 	text-decoration-thickness: 1px;
 }
-/* Links that choose between pages or exercises: plain words, underlined where you are. */
-.page-links {
+/* The key that presses a button, shown only where there is a keyboard to press it on. */
+.key {
+	display: none;
+	min-width: 1.5rem;
+	padding: 1px 5px;
+	border: 1px solid currentColor;
+	border-radius: 5px;
+	font: 500 0.8125rem/1.385 var(--sans);
+	text-align: center;
+	white-space: nowrap;
+}
+@media (min-width: 600px) and (hover: hover) and (pointer: fine) {
+	.key {
+		display: inline-block;
+	}
+	/* A name that is also the key to press, so it is drawn once. */
+	.key-name {
+		min-width: 1.5rem;
+		padding: 1px 5px;
+		border: 1px solid currentColor;
+		border-radius: 5px;
+		text-align: center;
+	}
+}
+/* Links between the parts of one page. Tiles, so they never read as a second row of site tabs. */
+.tiles {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0 clamp(16px, 2vw, 28px);
+	gap: 8px;
 }
-.page-links a {
-	display: inline-flex;
-	align-items: center;
+.tiles a {
 	min-height: 44px;
-	color: var(--subtle);
-	font-weight: 500;
-	white-space: nowrap;
-	text-decoration: none;
-}
-.page-links a:hover {
-	color: var(--ink);
-}
-.page-links a[aria-current='page'] {
+	padding: 8px 16px;
+	border-radius: 10px;
+	background: var(--muted);
 	color: var(--ink);
 	font-weight: 600;
-	box-shadow: inset 0 -2px 0 var(--ink);
+	text-decoration: none;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.tiles a:hover {
+	box-shadow: inset 0 0 0 1px var(--control);
+}
+.tiles a[aria-current='page'] {
+	background: var(--ink);
+	color: var(--paper);
 }
 
 @media (max-width: 860px) {
 	.wide-only {
 		display: none !important;
 	}
-	.hint {
+	.hint:not(.problem) {
 		display: none;
-	}
-	/* One line that scrolls, so the last link never drops below the others. */
-	.page-links {
-		max-width: 100%;
-		flex-wrap: nowrap;
-		overflow-x: auto;
-		scrollbar-width: none;
 	}
 }
 @media (min-width: 861px) {

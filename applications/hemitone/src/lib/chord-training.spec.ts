@@ -6,7 +6,8 @@ import {
 	diatonicChords,
 	fixedChordOptions,
 	makeFixedQuestion,
-	supportedInversions
+	supportedInversions,
+	evenColumns
 } from './chord-training.ts';
 
 describe('chord training catalog', () => {
@@ -53,5 +54,17 @@ describe('chord training catalog', () => {
 
 	it('clamps unsupported inversions to the last chord tone', () => {
 		expect(chordAt(0, 'major', 4, 6).inversionIndex).toBe(2);
+	});
+});
+
+describe('evenColumns', () => {
+	it('never leaves one answer alone under a longer row', () => {
+		expect([4, 7, 11].map((count) => evenColumns(count, 4))).toEqual([4, 4, 4]);
+		expect([5, 9].map((count) => evenColumns(count, 4))).toEqual([3, 3]);
+		for (let count = 3; count <= 40; count++)
+			for (const most of [4, 6]) {
+				const columns = evenColumns(count, most);
+				if (columns > 2) expect(count % columns).not.toBe(1);
+			}
 	});
 });
