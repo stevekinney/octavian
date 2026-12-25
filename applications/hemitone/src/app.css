@@ -166,7 +166,7 @@ body {
 	background: var(--face);
 }
 /* What a page is for, in words, under the tool itself. */
-.page:has(+ .explanation) {
+.page:has(~ .explanation) {
 	flex-grow: 0;
 }
 .explanation {
@@ -373,6 +373,11 @@ body {
 	.drill {
 		padding-block: 6px 8px;
 		gap: 8px;
+	}
+	/* The drill fills the first screen on its own, and the words about it start below. */
+	.drill:has(~ .explanation) {
+		box-sizing: border-box;
+		min-height: calc(100svh - 57px);
 	}
 	.drill .card {
 		flex: 1 1 auto;
