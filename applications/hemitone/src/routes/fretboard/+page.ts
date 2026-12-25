@@ -5,9 +5,9 @@ import { readDrillAddress } from '../../lib/learning/drills/drill-address.ts';
 import { SHARING_IMAGES } from '../../lib/sharing-images.ts';
 
 export const metadata = {
-	title: 'Fretboard',
+	title: 'Guitar fretboard note trainer',
 	description:
-		'Name a marked note, or find a note on the neck, on any tuning and any stretch of frets.',
+		'Learn the notes on a guitar or bass neck for free. Name a marked note or find one yourself, in any tuning and on any stretch of frets.',
 	image: SHARING_IMAGES.fretboard
 } satisfies PageMetadata;
 

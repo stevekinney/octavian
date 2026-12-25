@@ -3,8 +3,8 @@ import type { PageMetadata } from '@lostgradient/velveteen/universal';
 import { SHARING_IMAGES } from '../../lib/sharing-images.ts';
 
 export const metadata = {
-	title: 'Chord finder',
+	title: 'Guitar chord finder for any tuning',
 	description:
-		'Type a chord to see every way to play it, or tap a shape on the neck to learn its name.',
+		'Free guitar chord finder. Type a chord to see ways to play it in any tuning, or tap a shape on the neck to learn its name.',
 	image: SHARING_IMAGES.chordFinder
 } satisfies PageMetadata;

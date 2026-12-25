@@ -1,13 +1,15 @@
 import { expect, test, type Page } from './test.ts';
 
 const PAGES = [
-	['Ear training', '/ear-training'],
-	['Chord training', '/chord-training'],
-	['Key signatures', '/key-signatures'],
-	['Fretboard', '/fretboard'],
-	['Chord finder', '/chords'],
-	['Progress', '/progress']
+	['Ear training', '/ear-training', 'Ear training: name notes by ear'],
+	['Chord training', '/chord-training', 'Chord training: name chords by ear'],
+	['Key signatures', '/key-signatures', 'Key signature flash cards'],
+	['Fretboard', '/fretboard', 'Guitar fretboard note trainer'],
+	['Chord finder', '/chords', 'Guitar chord finder for any tuning'],
+	['Progress', '/progress', 'Progress']
 ] as const;
+/** Progress shows only what one browser has saved, so search engines skip it. */
+const SEARCHED = PAGES.filter(([, path]) => path !== '/progress');
 
 const navigation = (page: Page) => page.getByRole('navigation', { name: /^Primary/ }).first();
 // The open phone menu sits outside the bar, so links are looked up on the whole page.
@@ -45,19 +47,25 @@ test('every page is one link away, names itself, and has its own sharing details
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto('/ear-training');
 	await expect(link(page, 'Hemitone')).toBeVisible();
-	for (const [name, path] of PAGES) {
+	for (const [name, path, title] of PAGES) {
 		await link(page, name).click();
 		await expect(page).toHaveURL(path);
 		await expect(link(page, name)).toHaveAttribute('aria-current', 'page');
-		await expect(page).toHaveTitle(`${name}, Hemitone`);
+		await expect(page).toHaveTitle(`${title}, Hemitone`);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
 		for (const property of ['og:title', 'og:description', 'og:image'])
 			await expect(page.locator(`meta[property="${property}"]`)).toHaveCount(1);
 		await expect(page.locator('meta[name="description"]')).toHaveCount(1);
-		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-			'href',
-			`https://hemitone.app${path}`
-		);
+		if (path === '/progress') {
+			await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+			await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+		} else {
+			await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+			await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+				'href',
+				`https://hemitone.app${path}`
+			);
+		}
 	}
 	expect(errors).toEqual([]);
 });
@@ -76,10 +84,14 @@ test('search engines get one address per page, whatever its settings, and skip m
 	expect(await missing.text()).toContain('<meta name="robots" content="noindex"');
 });
 
-test('the sitemap lists the public pages, and robots.txt points to it', async ({ request }) => {
+test('the sitemap lists the pages worth searching for, and robots.txt points to it', async ({
+	request
+}) => {
 	const sitemap = await (await request.get('/sitemap.xml')).text();
 	const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-	expect(addresses.sort()).toEqual(PAGES.map(([, path]) => `https://hemitone.app${path}`).sort());
+	expect(addresses.sort()).toEqual(
+		SEARCHED.map(([, path]) => `https://hemitone.app${path}`).sort()
+	);
 	expect(await (await request.get('/robots.txt')).text()).toBe(
 		'User-agent: *\nAllow: /\n\nSitemap: https://hemitone.app/sitemap.xml\n'
 	);
