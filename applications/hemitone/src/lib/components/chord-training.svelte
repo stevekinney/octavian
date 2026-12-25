@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
-	import Checkbox from '@lostgradient/cinder/checkbox';
-	import CheckboxGroup from '@lostgradient/cinder/checkbox-group';
 	import Select from '@lostgradient/cinder/select';
 	import {
 		answerLabel,
+		chordColumns,
 		chordFullName,
+		chordKindName,
 		chordMidi,
 		chordOptions,
 		chordSummary,
@@ -35,12 +35,14 @@
 	} from '../learning/drills/index.ts';
 	import { KEYS, spokenName } from '../music.ts';
 	import { DEFAULT_SET_LENGTH, SET_LENGTHS, countOf, isPageShortcut } from '../practice-scope.ts';
+	import { uprightPhone } from '../phone-layout.svelte.ts';
 	import { SoundPlayer } from '../sound-player.svelte.ts';
 	import AdvanceTimer from './advance-timer.svelte';
 	import AnswerButton from './answer-button.svelte';
 	import BarMarker from './bar-marker.svelte';
 	import BarPicture from './bar-picture.svelte';
 	import ChoiceGroup from './choice-group.svelte';
+	import ChoicesGroup from './choices-group.svelte';
 	import ChordComparison from './chord-comparison.svelte';
 	import DrillToolbar from './drill-toolbar.svelte';
 	import DrillVerdict from './drill-verdict.svelte';
@@ -135,13 +137,15 @@
 					: 'Press Start to begin')
 	);
 	const hint = $derived(
-		session.phase === 'missed' ? 'Press any answer to hear it. Nothing you play now is scored.' : ''
+		session.phase === 'missed'
+			? sound.message || 'Press any answer to hear it. Nothing you play now is scored.'
+			: ''
 	);
 	const settingsNote = $derived(
 		empty
 			? 'Choose chord types and qualities that overlap.'
 			: session.phase === 'ask' || answered
-				? 'Changes start with the next question.'
+				? 'Changes start next question'
 				: countOf(options.length, 'chord')
 	);
 	const announcement = $derived.by(() => {
@@ -216,9 +220,6 @@
 		await tick();
 		playButton?.focus({ preventScroll: true });
 	}
-	function toggled<Value>(list: readonly Value[], value: Value, on: boolean): Value[] {
-		return on ? [...list, value] : list.filter((entry) => entry !== value);
-	}
 	function markFor(option: ChordQuestion) {
 		if (!answered || !asked) return null;
 		if (option.answer === asked.chord.answer) return 'right';
@@ -235,7 +236,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<main class="page">
+<main class="page drill">
 	<h1 class="cinder-sr-only">Chord training</h1>
 	<DrillToolbar
 		{summary}
@@ -244,7 +245,7 @@
 		bind:settingsButton
 		onopen={() => (settingsOpen = true)}
 		onrestart={restart}
-		back={only && { label: 'Back to usual chords', onclick: backToUsual }}
+		back={only && { to: 'usual chords', onclick: backToUsual }}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
@@ -266,23 +267,27 @@
 				<div class="answer">
 					<div class="words">
 						<DrillVerdict correct={session.phase === 'right'} />
-						<HeardSound
-							name={chordSymbol(asked.chord)}
-							caption={`${chordFullName(asked.chord)}, the chord`}
-							tone="note"
-							size={72}
-							playLabel={`Play ${spokenName(chordFullName(asked.chord))}`}
-							onplay={() => play(asked.chord)}
-						/>
-						{#if session.phase === 'missed'}
+						<div class="pair">
 							<HeardSound
-								name={chordSymbol(guess)}
-								caption={`${chordFullName(guess)}, your guess`}
-								tone="guess"
+								name={chordSymbol(asked.chord)}
+								caption={`the answer, ${chordKindName(asked.chord)}`}
+								tone="note"
 								size={72}
-								playLabel={`Play ${spokenName(chordFullName(guess))}`}
-								onplay={() => play(guess)}
+								playLabel={`Play ${spokenName(chordFullName(asked.chord))}`}
+								onplay={() => play(asked.chord)}
 							/>
+							{#if session.phase === 'missed'}
+								<HeardSound
+									name={chordSymbol(guess)}
+									caption={`your guess, ${chordKindName(guess)}`}
+									tone="guess"
+									size={72}
+									playLabel={`Play ${spokenName(chordFullName(guess))}`}
+									onplay={() => play(guess)}
+								/>
+							{/if}
+						</div>
+						{#if session.phase === 'missed'}
 							<div class="actions">
 								<NextButton
 									label={session.isLastAnswer ? 'See your set' : 'Next chord'}
@@ -291,9 +296,9 @@
 							</div>
 						{/if}
 					</div>
-					{#if comparison}
+					{#if comparison || uprightPhone.current}
 						<ChordComparison
-							{...comparison}
+							{...comparison ?? { columns: chordColumns(asked.chord) }}
 							onplay={(midi) => sound.play({ instrument: 'mallet', notes: [[midi]] })}
 						/>
 					{:else}
@@ -312,7 +317,7 @@
 						right={session.rightCount}
 						total={session.answers.length}
 						note={mixUps.length
-							? 'Your misses are below. Play any pair to compare.'
+							? `Play ${mixUps.length === 1 ? 'the' : 'any'} pair to compare.`
 							: 'No misses in this set.'}
 					/>
 				</div>
@@ -328,7 +333,7 @@
 					times: timesLabel(count),
 					play: () => play(entry.question.chord, entry.answer)
 				}))}
-				practiceLabel={`Practice these ${review.length} chords`}
+				practiceLabel="Practice these chords"
 				onpractice={() => {
 					only = review;
 					session.start();
@@ -336,12 +341,13 @@
 				onagain={() => session.start()}
 			/>
 		{:else}
-			<div class="frame">
+			<div class={['frame', { missed: session.phase === 'missed' }]}>
 				<div
-					class="choices"
+					class={['choices', { few: shownOptions.length <= 8 }]}
 					role="group"
 					aria-label="Choose the chord"
 					style:--columns={evenColumns(shownOptions.length, 4)}
+					style:--phone-columns={shownOptions.length > 8 ? 3 : 2}
 				>
 					{#each shownOptions as option, index (option.answer)}
 						<AnswerButton
@@ -412,37 +418,40 @@
 		onchange={(event) => change({ inversion: Number(event.currentTarget.value) as ChordInversion })}
 	/>
 	{#if settings.mode === 'fixed'}
-		<CheckboxGroup id="chord-types" label="Chord types">
-			<div class="checks one">
-				{#each CHORD_TYPES as type (type.value)}
-					<Checkbox
-						label={type.label}
-						checked={settings.types.includes(type.value)}
-						onValueChange={(on) => change({ types: toggled(settings.types, type.value, on) })}
-					/>
-				{/each}
-			</div>
-		</CheckboxGroup>
-		<CheckboxGroup id="chord-qualities" label="Chord qualities">
-			<div class="checks">
-				{#each CHORD_QUALITIES as quality (quality)}
-					<Checkbox
-						label={chordQualityLabel(quality)}
-						checked={settings.qualities.includes(quality)}
-						onValueChange={(on) => change({ qualities: toggled(settings.qualities, quality, on) })}
-					/>
-				{/each}
-			</div>
-		</CheckboxGroup>
+		<ChoicesGroup
+			id="chord-types"
+			label="Chord types"
+			columns={2}
+			options={CHORD_TYPES}
+			values={settings.types}
+			onchange={(types) => change({ types })}
+		/>
+		<ChoicesGroup
+			id="chord-qualities"
+			label="Chord qualities"
+			columns={2}
+			options={CHORD_QUALITIES.map((quality) => ({
+				value: quality,
+				label: chordQualityLabel(quality)
+			}))}
+			values={settings.qualities}
+			onchange={(qualities) => change({ qualities })}
+		/>
 	{:else}
-		<Checkbox
-			label="Use seventh chords"
-			checked={settings.sevenths}
-			onValueChange={(sevenths) => change({ sevenths })}
+		<ChoiceGroup
+			id="chord-sevenths"
+			label="Chords"
+			options={[
+				{ value: 'triads', label: 'Triads' },
+				{ value: 'sevenths', label: 'Sevenths' }
+			]}
+			value={settings.sevenths ? 'sevenths' : 'triads'}
+			onchange={(size) => change({ sevenths: size === 'sevenths' })}
 		/>
 	{/if}
 	<ChoiceGroup
 		id="chord-set-length"
+		wide={settings.mode === 'fixed'}
 		label="Questions in a set"
 		options={SET_LENGTHS}
 		value={settings.setLength}
@@ -469,6 +478,11 @@
 		flex-direction: column;
 		gap: 16px;
 	}
+	.pair {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
 	.frame {
 		container-type: inline-size;
 	}
@@ -490,15 +504,7 @@
 			grid-column: auto;
 		}
 	}
-	.checks {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 8px;
-	}
-	.checks.one {
-		grid-template-columns: minmax(0, 1fr);
-	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.stage {
 			min-height: 372px;
 		}
@@ -507,6 +513,182 @@
 		}
 		.choices {
 			padding: 5px 0 0;
+		}
+	}
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.stage {
+			--inset: 16px;
+			flex: 1 1 170px !important;
+			min-height: 0;
+		}
+		/* Too much to compare makes the page longer. It is never cut off. */
+		.stage:has(.answer) {
+			min-height: min-content;
+		}
+		.answer {
+			padding: 10px 16px;
+			align-content: center;
+			gap: 14px 32px;
+		}
+		/* The verdict and the way on share a line, and the two chords sit side by side. */
+		.words {
+			flex: 1 1 280px;
+			display: grid;
+			grid-template-columns: 1fr auto;
+			align-items: center;
+			gap: 12px;
+		}
+		.pair {
+			grid-area: 2 / 1 / auto / -1;
+			display: grid;
+			/* Further apart than a name and its caption, as far as the height allows. */
+			gap: clamp(8px, calc((100svh - 500px) / 8), 20px);
+		}
+		/* The answer above the guess, each with its caption on one line under the name. */
+		.pair > :global(.heard) {
+			flex-wrap: nowrap;
+			gap: 10px;
+		}
+		.pair :global(.words) {
+			display: block;
+			flex: 1;
+		}
+		.pair :global(.caption) {
+			margin: 0;
+			font-size: 0.875rem;
+			line-height: 1.25;
+			text-wrap: balance;
+		}
+		.pair > :global(*) {
+			--name-size: 24px !important;
+		}
+		/* After a miss the comparison takes the room the answers had. */
+		.frame.missed {
+			display: none;
+		}
+		.choices {
+			padding: 0;
+			grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr)) !important;
+			gap: 6px;
+		}
+		.choices:not(.few) > :global(:last-child) {
+			grid-column: auto;
+		}
+		/* More answers than a phone can hold scroll by themselves, and the play button stays put. */
+		.choices {
+			max-height: calc(100svh - 312px);
+			overflow-y: auto;
+		}
+		.choices > :global(*) {
+			min-height: 48px;
+			padding: 4px 6px !important;
+			font-size: 0.9375rem;
+			line-height: 1.2;
+		}
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		.stage {
+			--inset: 14px;
+			flex: 1 1 0 !important;
+		}
+		.words,
+		.answer > :global(.comparison) {
+			flex: 1 1 0;
+		}
+		.answer {
+			flex-wrap: nowrap;
+			align-content: center;
+			gap: 24px;
+			/* The same space all round, where the screen is tall enough for it. */
+			padding: clamp(8px, calc((100svh - 307px) / 2), 14px) 14px;
+		}
+		.choices {
+			height: 100%;
+			max-height: calc(100svh - 134px);
+			grid-auto-rows: minmax(44px, 1fr);
+		}
+		.choices > :global(*) {
+			min-height: 44px;
+		}
+	}
+	/* On the smallest phones a long name such as "CmMaj7" still fits beside its button. */
+	@media (max-width: 350px) and (orientation: portrait),
+		(max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
+		.pair > :global(*) {
+			--name-size: 22px !important;
+			gap: 0 10px !important;
+		}
+		.words,
+		.pair {
+			gap: 8px;
+		}
+		.pair :global(.caption) {
+			font-size: 0.8125rem;
+		}
+	}
+	@media (max-width: 350px) and (orientation: portrait) {
+		.answer {
+			padding: 6px 12px 12px;
+			row-gap: 8px;
+		}
+	}
+	/* Whatever moves the drill on stays at the bottom, by the thumb. */
+	@media (max-width: 640px) and (orientation: portrait) {
+		.answer:has(:global(.comparison)) {
+			padding-bottom: 16px;
+			flex-flow: column nowrap;
+			align-items: stretch;
+		}
+		.answer:has(:global(.comparison)) .words {
+			display: contents;
+		}
+		.answer > :global(.comparison) {
+			flex: none;
+			order: 1;
+		}
+		.answer:has(:global(.comparison)) .actions {
+			order: 2;
+			margin-top: auto;
+			display: flex;
+		}
+		.answer:has(:global(.comparison)) .words > :global(:first-child) {
+			margin-top: auto;
+		}
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		.answer:has(:global(.comparison)) {
+			align-items: stretch;
+		}
+		.answer:has(:global(.comparison)) .words {
+			display: flex;
+			align-items: stretch;
+			gap: 6px;
+		}
+		/* Smaller to look at, and as large to press. */
+		.answer:has(:global(.comparison)) .pair :global(.play) {
+			--size: 38px !important;
+		}
+		.answer:has(:global(.comparison)) .pair :global(.play)::after {
+			content: '';
+			position: absolute;
+			inset: -3px;
+		}
+		.answer:has(:global(.comparison)) .pair {
+			gap: 10px;
+		}
+		.answer:has(:global(.comparison)) .actions {
+			margin-top: auto;
+			display: flex;
+		}
+	}
+	/* Half of a phone 640 wide still holds "your guess, augmented major seventh" on one line. */
+	@media (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
+		.answer {
+			gap: 16px;
+		}
+		.pair :global(.caption) {
+			font-size: 0.75rem;
 		}
 	}
 </style>

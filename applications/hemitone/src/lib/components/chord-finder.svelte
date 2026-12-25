@@ -2,8 +2,6 @@
 	import { onMount, untrack } from 'svelte';
 	import { Note, createMidiKey, identifyGuitarChords, type IdentifiedChord } from 'octavian';
 	import Button from '@lostgradient/cinder/button';
-	import Checkbox from '@lostgradient/cinder/checkbox';
-	import CheckboxGroup from '@lostgradient/cinder/checkbox-group';
 	import Select from '@lostgradient/cinder/select';
 	import { STRUM_STEP } from '../audio.ts';
 	import { printedName } from '../chord-comparison.ts';
@@ -32,6 +30,7 @@
 	import { ShapeSearch } from '../shape-search.svelte.ts';
 	import { SoundPlayer } from '../sound-player.svelte.ts';
 	import ChoiceGroup from './choice-group.svelte';
+	import ChoicesGroup from './choices-group.svelte';
 	import ChordChart from './chord-chart.svelte';
 	import PlayButton from './play-button.svelte';
 	import SettingsButton from './settings-button.svelte';
@@ -91,11 +90,11 @@
 	const chordName = $derived(finder.search ? printedName(finder.search.chord) : '');
 	const status = $derived.by(() => {
 		if (!finder.search) return '';
-		if (finder.busy) return 'Finding shapes.';
+		if (finder.busy) return 'Finding shapes';
 		if (finder.error) return '';
-		if (finder.canceled) return 'Search stopped.';
+		if (finder.canceled) return 'Search stopped';
 		const count = countOf(finder.shapes.length, 'shape');
-		return finder.done ? `${count}.` : `${count} so far.`;
+		return finder.done ? count : `${count} so far`;
 	});
 
 	/** Typing and tuning choose a new shape for the neck. Everything else leaves it alone. */
@@ -175,6 +174,8 @@
 		playStrings(midi);
 		strummed = { from, count: strummed.count + 1 };
 	}
+
+	const ALLOWED = ['allowBarres', 'allowOpen', 'allowMuted'] as const;
 </script>
 
 <main class="page">
@@ -396,42 +397,43 @@
 		value={filters.availableFingers}
 		onchange={(availableFingers) => filter({ availableFingers })}
 	/>
-	<CheckboxGroup id="finder-allowed" label="Shapes may use">
-		<div class="allowed">
-			<Checkbox
-				id="finder-barres"
-				label="Barres"
-				checked={filters.allowBarres}
-				onValueChange={(allowBarres: boolean) => filter({ allowBarres })}
-			/>
-			<Checkbox
-				id="finder-open"
-				label="Open strings"
-				checked={filters.allowOpen}
-				onValueChange={(allowOpen: boolean) => filter({ allowOpen })}
-			/>
-			<Checkbox
-				id="finder-muted"
-				label="Muted strings"
-				checked={filters.allowMuted}
-				onValueChange={(allowMuted: boolean) => filter({ allowMuted })}
-			/>
-		</div>
-	</CheckboxGroup>
-	<ChoiceGroup
-		id="finder-tones"
-		label="Chord tones"
+	<ChoicesGroup
+		id="finder-allowed"
+		label="Shapes may use"
 		options={[
-			{ value: 'none', label: 'All of them' },
-			{ value: 'practical', label: 'Some left out' }
-		]}
-		value={filters.omissions}
-		onchange={(omissions) => filter({ omissions })}
+			{ value: 'allowBarres', label: 'Barres' },
+			{ value: 'allowOpen', label: 'Open strings' },
+			{ value: 'allowMuted', label: 'Mutes' }
+		] as const}
+		values={ALLOWED.filter((name) => filters[name])}
+		onchange={(allowed) =>
+			filter({
+				allowBarres: allowed.includes('allowBarres'),
+				allowOpen: allowed.includes('allowOpen'),
+				allowMuted: allowed.includes('allowMuted')
+			})}
 	/>
-	<p>Players often leave out the fifth, or the root when a bass player has it.</p>
+	<div class="tones">
+		<ChoiceGroup
+			id="finder-tones"
+			label="Chord tones"
+			options={[
+				{ value: 'none', label: 'All of them' },
+				{ value: 'practical', label: 'Some left out' }
+			]}
+			value={filters.omissions}
+			onchange={(omissions) => filter({ omissions })}
+		/>
+		<p>Players often leave out the fifth, or the root when a bass player has it.</p>
+	</div>
 </SettingsDrawer>
 
 <style>
+	.tones {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
 	.finder {
 		flex-direction: row;
 		flex-wrap: wrap;
@@ -525,11 +527,6 @@
 		margin: 0;
 		font: 500 2rem/1.25 var(--serif);
 		letter-spacing: -0.01em;
-	}
-	.allowed {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px 20px;
 	}
 	.pair {
 		display: grid;

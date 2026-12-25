@@ -9,8 +9,10 @@
 		/** A letter, an optional `#` or `b`, and an octave: `c#/4`. */
 		noteKey: string;
 		label: string;
+		/** Cut the empty staff after the note and scale what is left to the room there is. */
+		fit?: boolean;
 	}
-	let { clef, signature, noteKey, label }: Props = $props();
+	let { clef, signature, noteKey, label, fit = false }: Props = $props();
 
 	/** Pixels between two staff lines. */
 	const SPACE = 10;
@@ -39,13 +41,26 @@
 	const stemEnd = $derived(
 		stemUp ? Math.min(y(note.step) - STEM, y(4)) : Math.max(y(note.step) + STEM, y(4))
 	);
-	// The drawing grows to hold a note far above or below the staff.
-	const top = $derived(Math.min(0, y(note.step) - STEM - 12));
-	const height = $derived(Math.max(HEIGHT, y(note.step) + STEM + 12) - top);
+	// The drawing grows to hold a note far above or below the staff. Fitted, it holds only what is
+	// drawn, so the staff is as large as the room allows: 16 above and 18 below clear either clef.
+	const top = $derived(
+		fit ? Math.min(TOP - 16, stemEnd - 2, y(note.step) - 8) : Math.min(0, y(note.step) - STEM - 12)
+	);
+	const bottom = $derived(
+		fit
+			? Math.max(y(8) + 18, stemEnd + 2, y(note.step) + 8)
+			: Math.max(HEIGHT, y(note.step) + STEM + 12)
+	);
+	const height = $derived(bottom - top);
 </script>
 
 <div role="img" aria-label={label}>
-	<svg width="100%" {height} aria-hidden="true">
+	<svg
+		width="100%"
+		height={fit ? undefined : height}
+		viewBox={fit ? `0 0 ${noteX + 30} ${height}` : undefined}
+		aria-hidden="true"
+	>
 		<g transform={`translate(0 ${-top})`}>
 			{#each { length: 5 }, line (line)}
 				<line x2="100%" y1={y(line * 2)} y2={y(line * 2)} />

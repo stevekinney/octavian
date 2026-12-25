@@ -39,8 +39,8 @@ export const KEY_CARDS: readonly KeySignatureCard[] = NAMES.map(([name, count]) 
 	};
 });
 
-export const SHARP_KEYS = KEY_CARDS.filter((card) => card.count >= 0);
-export const FLAT_KEYS = KEY_CARDS.filter((card) => card.count < 0);
+/** Around the circle of fifths from seven flats to seven sharps, so C is in the middle. */
+export const KEYS_BY_FIFTHS = KEY_CARDS.toSorted((one, other) => one.count - other.count);
 
 const SHARP_ORDER = ['F♯', 'C♯', 'G♯', 'D♯', 'A♯', 'E♯', 'B♯'];
 const FLAT_ORDER = ['B♭', 'E♭', 'A♭', 'D♭', 'G♭', 'C♭', 'F♭'];
@@ -54,7 +54,7 @@ export function signatureLabel({ count }: KeySignatureCard): string {
 
 /** The rule that finds this key without counting. */
 export function signatureClue({ count }: KeySignatureCard): string {
-	if (count === 0) return 'No sharps or flats is always C.';
+	if (count === 0) return 'C is the only major key with an empty signature.';
 	if (count === -1) return 'One flat is always F.';
 	return count > 0
 		? `The last sharp is ${SHARP_ORDER[count - 1]}. The key is one semitone above it.`

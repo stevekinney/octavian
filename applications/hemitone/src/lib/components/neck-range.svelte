@@ -2,6 +2,7 @@
 	import Checkbox from '@lostgradient/cinder/checkbox';
 	import { tuningSpelling } from '../fretboard.ts';
 	import { midiLabel } from '../music.ts';
+	import { shortScreen, uprightPhone } from '../phone-layout.svelte.ts';
 
 	interface Props {
 		tuning: readonly number[];
@@ -13,16 +14,20 @@
 	}
 	let { tuning, fretCount, frets, strings, onfrets, onstrings }: Props = $props();
 
-	const ROW = 46;
+	/** Sideways on a phone the whole neck shows at once, down to its fret numbers. */
+	const rowHeight = $derived(shortScreen.current ? 24 : uprightPhone.current ? 46 : 36);
 	let track = $state<HTMLElement>();
 	let dragging = $state<number | null>(null);
 	/** Highest string first, as the neck is drawn. */
 	const rows = $derived(tuning.map((midi, index) => ({ midi, index })).toReversed());
 	const spelling = $derived(tuningSpelling(tuning));
-	const height = $derived(rows.length * ROW - 2);
+	const height = $derived(rows.length * rowHeight);
 	const markers = $derived(
 		[3, 5, 7, 9, 12, 15, 17, 19, 21, 24].filter((fret) => fret <= fretCount)
 	);
+
+	/** Between the wires of a fret, across the neck. */
+	const middleOf = (fret: number) => `${((fret - 0.5) / fretCount) * 100}%`;
 
 	function setFret(handle: number, fret: number) {
 		const next = Math.max(0, Math.min(fretCount, fret));
@@ -58,7 +63,34 @@
 	}
 </script>
 
-<div class="where">
+{#snippet neck()}
+	<svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
+		{#each { length: fretCount + 1 }, fret (fret)}
+			<line
+				class="wire"
+				x1={(fret / fretCount) * 100}
+				x2={(fret / fretCount) * 100}
+				y2={height}
+				vector-effect="non-scaling-stroke"
+			/>
+		{/each}
+		{#each rows as { index }, row (index)}
+			<line
+				class={{ off: !strings.includes(index) }}
+				x2="100"
+				y1={(row + 0.5) * rowHeight}
+				y2={(row + 0.5) * rowHeight}
+				stroke-width={1 + (row / Math.max(1, rows.length - 1)) * 2.4}
+				vector-effect="non-scaling-stroke"
+			/>
+		{/each}
+	</svg>
+	{#each markers as fret (fret)}
+		<span class="inlay" style:left={middleOf(fret)}></span>
+	{/each}
+{/snippet}
+
+<div class="where" style:--row={`${rowHeight}px`}>
 	<span class="field-label">Where on the neck</span>
 	<div class="neck">
 		<div class="strings" role="group" aria-label="Strings">
@@ -78,32 +110,21 @@
 			{/each}
 		</div>
 		<div class="track" style:height={`${height}px`} bind:this={track}>
-			<svg viewBox={`0 0 100 ${height}`} preserveAspectRatio="none" aria-hidden="true">
-				{#each { length: fretCount + 1 }, fret (fret)}
-					<line
-						class="wire"
-						x1={(fret / fretCount) * 100}
-						x2={(fret / fretCount) * 100}
-						y2={height}
-						vector-effect="non-scaling-stroke"
-					/>
+			{@render neck()}
+			<!-- The frets in use, filled like any other choice that is on. -->
+			<div
+				class="lit"
+				style:clip-path={`inset(0 ${(1 - frets[1] / fretCount) * 100}% 0 ${(frets[0] / fretCount) * 100}%)`}
+			>
+				{@render neck()}
+			</div>
+			<div class="numbers" aria-hidden="true">
+				{#each markers as fret (fret)}
+					<span class={{ extra: fret === 17 || fret > 19 }} style:left={middleOf(fret)}>
+						{fret}
+					</span>
 				{/each}
-				{#each rows as { index }, row (index)}
-					<line
-						class={{ off: !strings.includes(index) }}
-						x2="100"
-						y1={row * ROW + 22}
-						y2={row * ROW + 22}
-						stroke-width={1 + (row / Math.max(1, rows.length - 1)) * 2.4}
-						vector-effect="non-scaling-stroke"
-					/>
-				{/each}
-			</svg>
-			{#each markers as fret (fret)}
-				<span class="inlay" style:left={`${((fret - 0.5) / fretCount) * 100}%`}></span>
-			{/each}
-			<span class="shade" style:width={`${(frets[0] / fretCount) * 100}%`}></span>
-			<span class="shade end" style:width={`${(1 - frets[1] / fretCount) * 100}%`}></span>
+			</div>
 			{#each ['Lowest fret', 'Highest fret'] as label, handle (label)}
 				<div
 					class={[
@@ -144,21 +165,41 @@
 		display: flex;
 		gap: 26px;
 	}
+	/* The fret numbers sit above the neck, clear of the strings. */
+	.strings,
+	.track {
+		margin-top: 34px;
+	}
 	.strings {
 		flex: none;
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
+	}
+	.strings :global(label) {
+		font-weight: 600;
 	}
 	.strings :global(.cinder-checkbox-field) {
-		height: 44px;
+		height: var(--row);
+		min-height: 0;
 		align-content: center;
 	}
 	.track {
+		--string: var(--edge);
+		--wire: var(--edge);
 		position: relative;
 		flex: 1 1 0;
 		min-width: 0;
-		background: var(--black);
+		margin-bottom: 24px;
+		background: var(--face);
+		box-shadow: inset 0 0 0 1px var(--edge);
+		container-type: inline-size;
+	}
+	.lit {
+		--string: var(--ink);
+		--wire: var(--control);
+		position: absolute;
+		inset: 0;
+		background: var(--chosen);
 	}
 	svg {
 		display: block;
@@ -166,14 +207,14 @@
 		height: 100%;
 	}
 	line {
-		stroke: #ffffff;
+		stroke: var(--string);
+	}
+	.wire,
+	.off {
+		stroke: var(--wire);
 	}
 	.wire {
-		stroke: var(--track);
 		stroke-width: 1;
-	}
-	.off {
-		stroke: var(--track);
 	}
 	.inlay {
 		position: absolute;
@@ -182,24 +223,31 @@
 		height: 8px;
 		margin: -4px 0 0 -4px;
 		border-radius: 50%;
-		background: var(--track);
+		background: var(--wire);
 	}
-	.shade {
+	.numbers span {
 		position: absolute;
-		inset: 0 auto 0 0;
-		background: rgb(7 8 8 / 0.7);
+		top: calc(100% + 4px);
+		translate: -50%;
+		color: var(--subtle);
+		font-size: 0.75rem;
+		line-height: 1.25rem;
 	}
-	.shade.end {
-		inset: 0 0 0 auto;
+	/* Two digits need more room than the narrowest frets have. */
+	@container (max-width: 200px) {
+		.extra {
+			display: none;
+		}
 	}
 	.handle {
 		position: absolute;
-		top: 0;
+		top: -34px;
+		bottom: 0;
 		width: 44px;
-		height: 100%;
 		margin-left: -22px;
-		display: grid;
-		place-items: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
 		touch-action: none;
 		cursor: ew-resize;
 	}
@@ -208,22 +256,18 @@
 	}
 	.handle::before {
 		content: '';
-		grid-area: 1 / 1;
+		order: 1;
+		flex: 1;
 		width: 4px;
-		height: 100%;
-		background: #ffffff;
-		box-shadow: 0 0 0 1px var(--black);
+		background: var(--ink);
 	}
 	.handle span {
-		grid-area: 1 / 1;
-		z-index: 1;
-		min-width: 30px;
+		min-width: 34px;
 		height: 34px;
 		padding: 0 6px;
 		border-radius: 9px;
-		background: #ffffff;
-		color: var(--black);
-		box-shadow: 0 0 0 3px var(--black);
+		background: var(--ink);
+		color: var(--paper);
 		font: 600 0.9375rem/34px var(--sans);
 		text-align: center;
 		user-select: none;
@@ -233,11 +277,22 @@
 	}
 	.handle:focus-visible span {
 		box-shadow:
-			0 0 0 3px var(--black),
-			0 0 0 6px var(--dot);
+			0 0 0 2px var(--face),
+			0 0 0 5px var(--dot);
 	}
 	p {
 		margin: 0;
 		color: var(--subtle);
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		.where {
+			gap: 4px;
+		}
+		.track {
+			margin-bottom: 20px;
+		}
+		.numbers span {
+			top: 100%;
+		}
 	}
 </style>

@@ -134,13 +134,15 @@
 					: 'Press Start to begin')
 	);
 	const hint = $derived(
-		session.phase === 'missed' ? 'Press any key to hear it. Nothing you play now is scored.' : ''
+		session.phase === 'missed'
+			? sound.message || 'Press any key to hear it. Nothing you play now is scored.'
+			: ''
 	);
 	const settingsNote = $derived(
 		empty
 			? 'Choose at least one note and one octave.'
 			: session.phase === 'ask' || answered
-				? 'Changes start with the next question.'
+				? 'Changes start next question'
 				: `${countOf(settings.notes.length, 'note')} in ${octavesLabel(settings.octaves)}`
 	);
 	const announcement = $derived.by(() => {
@@ -207,6 +209,12 @@
 		clearInterval(walkTimer);
 		walk = null;
 	}
+	/** The distance stays whole on its own line. */
+	const guessCaption = $derived(
+		question && guessed
+			? `your guess, ${distanceLabel(question.pc, guessed.pc).replaceAll(' ', '\u00a0')}`
+			: ''
+	);
 	/** Step from the guess to the note, one semitone at a time. */
 	function hearSteps() {
 		if (!question || !guessed) return;
@@ -261,7 +269,7 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<main class="page">
+<main class="page drill">
 	<h1 class="cinder-sr-only">Ear training</h1>
 	<DrillToolbar
 		{summary}
@@ -270,7 +278,7 @@
 		bind:settingsButton
 		onopen={() => (settingsOpen = true)}
 		onrestart={restart}
-		back={usualNotes && { label: 'Back to usual notes', onclick: backToUsual }}
+		back={usualNotes && { to: 'usual notes', onclick: backToUsual }}
 	/>
 	<p class="cinder-sr-only" role="status">{announcement}</p>
 
@@ -292,21 +300,25 @@
 				<div class="answer">
 					<div class="words">
 						<DrillVerdict {correct} />
-						<HeardSound
-							name={formatPitch(question, spelling)}
-							caption="the note"
-							tone="note"
-							playLabel={correct ? 'Play the note again' : 'Play the right note'}
-							onplay={() => playPitches(question)}
-						/>
-						{#if !correct}
+						<div class="pair">
 							<HeardSound
-								name={formatPitch(guessed, spelling)}
-								caption={`your guess, ${distanceLabel(question.pc, guessed.pc)}`}
-								tone="guess"
-								playLabel="Play your guess"
-								onplay={() => playPitches(guessed)}
+								name={formatPitch(question, spelling)}
+								caption="the answer"
+								tone="note"
+								playLabel={correct ? 'Play the note again' : 'Play the right note'}
+								onplay={() => playPitches(question)}
 							/>
+							{#if !correct}
+								<HeardSound
+									name={formatPitch(guessed, spelling)}
+									caption={guessCaption}
+									tone="guess"
+									playLabel="Play your guess"
+									onplay={() => playPitches(guessed)}
+								/>
+							{/if}
+						</div>
+						{#if !correct}
 							<div class="actions">
 								<NextButton
 									label={session.isLastAnswer ? 'See your set' : 'Next note'}
@@ -353,7 +365,7 @@
 						total={session.answers.length}
 						note={mixUps.length === 0
 							? 'No misses in this set.'
-							: 'Your misses are below. Play any pair to compare.'}
+							: `Play ${mixUps.length === 1 ? 'the' : 'any'} pair to compare.`}
 						pictureNote={cleared.length ? 'Each dot is a note you got right every time.' : ''}
 					/>
 					<BarPicture>
@@ -377,7 +389,7 @@
 						play: () => playPitches(entry.question, heard)
 					};
 				})}
-				practiceLabel={`Practice these ${review.length} notes`}
+				practiceLabel="Practice these notes"
 				onpractice={() => {
 					practiceOnly(review);
 					session.start();
@@ -421,6 +433,7 @@
 	/>
 	<ChoiceGroup
 		id="ear-set-length"
+		wide
 		label="Questions in a set"
 		options={SET_LENGTHS}
 		value={settings.setLength}
@@ -446,6 +459,11 @@
 		justify-content: center;
 		gap: 18px;
 	}
+	.pair {
+		display: flex;
+		flex-direction: column;
+		gap: 18px;
+	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
@@ -466,7 +484,7 @@
 		background: #ffffff;
 		box-shadow: 0 0 0 4px var(--black);
 	}
-	@media (max-width: 860px) {
+	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.stage {
 			height: 372px;
 		}
@@ -495,6 +513,95 @@
 	@keyframes hop-even {
 		50% {
 			translate: 0 -26px;
+		}
+	}
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.stage {
+			--inset: 16px;
+			flex: 3 1 200px !important;
+			height: auto;
+			display: grid;
+		}
+		.answer {
+			height: auto;
+			padding: 12px 16px;
+		}
+		.words {
+			gap: 12px;
+		}
+		/* The note and the guess side by side, which is also how they are compared. */
+		.pair {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+		.pair > :global(*) {
+			--name-size: 44px !important;
+		}
+		/* Whatever moves the drill on stays at the bottom, by the thumb. */
+		.words:has(.actions) > :global(:first-child),
+		.actions {
+			margin-top: auto;
+		}
+	}
+	/* Each button under the sound above it. */
+	@media (max-width: 640px) and (orientation: portrait) {
+		.actions:has(> :global(:nth-child(2))) {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+		.actions > :global(.cinder-button) {
+			padding-inline: 4px !important;
+			white-space: nowrap;
+		}
+	}
+	/* On the smallest phones slightly smaller words keep both columns to one width. */
+	@media (max-width: 350px) and (orientation: portrait) {
+		.actions > :global(.cinder-button) {
+			font-size: 0.875rem;
+		}
+		.pair :global(.caption) {
+			font-size: 0.8125rem;
+		}
+	}
+	@media (max-height: 560px) and (orientation: landscape) {
+		.stage {
+			flex: 1 1 0 !important;
+		}
+		.answer {
+			padding-block: 8px 14px;
+		}
+		/* Each button under the sound above it. */
+		.actions:has(> :global(:nth-child(2))) {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 12px;
+		}
+		.words {
+			gap: 8px;
+		}
+	}
+	/* Half of a small phone held sideways still holds "G♯4" and "11 semitones lower". */
+	@media (max-width: 760px) and (max-height: 560px) and (orientation: landscape) {
+		.actions > :global(.cinder-button) {
+			padding-inline: 4px !important;
+			font-size: 0.8125rem;
+			white-space: nowrap;
+		}
+		.pair > :global(*) {
+			--name-size: 36px !important;
+			column-gap: 8px !important;
+		}
+		.pair :global(.caption) {
+			font-size: 0.8125rem;
+		}
+	}
+	@media (max-width: 680px) and (max-height: 560px) and (orientation: landscape) {
+		.pair,
+		.actions:has(> :global(:nth-child(2))) {
+			gap: 8px;
 		}
 	}
 </style>

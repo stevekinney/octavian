@@ -61,7 +61,7 @@ test('finding a note takes it in any octave and then shows every place', async (
 	await fret(page, 5, 7).click();
 	await expect(verdict(page)).toHaveText('Correct');
 	await expect(marks(page, 'place')).not.toHaveCount(0);
-	await expect(page.getByText(/places in frets 0 to \d+/i)).toBeVisible();
+	await expect(page.getByText(/^the answer, in \d+ places$/)).toBeVisible();
 	await expect(verdict(page)).toBeHidden();
 	await fret(page, 6, 1).click();
 	await expect(verdict(page)).toHaveText('Not quite');
@@ -109,6 +109,18 @@ for (const width of [390, 1280])
 		await expect(staff.locator('svg')).toBeVisible();
 		await fret(page, 6, 0).click();
 		await expect(verdict(page)).toHaveText('Correct');
+	});
+
+for (const width of [390, 1280])
+	test(`a misread note stays on its staff at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/fretboard?exercise=read&seed=browser&focus=4');
+		await fret(page, 6, 1).click();
+		await expect(verdict(page)).toHaveText('Not quite');
+		const staff = page.getByRole('img', { name: /^The note you read: E/ });
+		await expect(staff.locator('svg')).toBeVisible();
+		await page.getByRole('button', { name: 'Next note' }).click();
+		await expect(staff).toBeHidden();
 	});
 
 test('the staff arrives with its question, not after another download', async ({ page }) => {
@@ -200,9 +212,9 @@ test('plays a bass, and adds a lower string to it', async ({ page }) => {
 	await drawer.getByLabel('Tuning', { exact: true }).selectOption('bass');
 	await expect(drawer.getByRole('checkbox')).toHaveCount(4);
 	await expect(drawer.getByRole('checkbox', { name: 'String 4, E1' })).toBeChecked();
-	await drawer.getByRole('button', { name: 'Add lower' }).click();
+	await drawer.getByRole('button', { name: 'Add low string' }).click();
 	await expect(drawer.getByRole('checkbox', { name: 'String 5, B0' })).toBeChecked();
-	await drawer.getByRole('button', { name: 'Remove lowest' }).click();
+	await drawer.getByRole('button', { name: 'Remove low string' }).click();
 	await closeSettings(page);
 	await expect(page.locator('button.settings')).toContainText('all strings, Bass');
 });

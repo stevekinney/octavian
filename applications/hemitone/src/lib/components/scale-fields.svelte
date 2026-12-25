@@ -24,7 +24,7 @@
 	}
 </script>
 
-<div class="selects">
+<div class={['selects', { alone: key.tonicPc === null }]}>
 	<Select
 		{id}
 		label="Key"
@@ -32,14 +32,16 @@
 		value={root}
 		onchange={(event) => choose(event.currentTarget.value, key.mode)}
 	/>
-	<Select
-		id={`${id}-mode`}
-		label="Mode"
-		options={MODES}
-		value={key.mode}
-		disabled={key.tonicPc === null}
-		onchange={(event) => choose(root, event.currentTarget.value)}
-	/>
+	<!-- All twelve notes have no mode to choose. -->
+	{#if key.tonicPc !== null}
+		<Select
+			id={`${id}-mode`}
+			label="Mode"
+			options={MODES}
+			value={key.mode}
+			onchange={(event) => choose(root, event.currentTarget.value)}
+		/>
+	{/if}
 </div>
 <div class="notes">
 	<div class="heading">
@@ -67,8 +69,12 @@
 <style>
 	.selects {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		/* A key is a letter, and a mode can be "Natural minor (Aeolian)". */
+		grid-template-columns: 84px minmax(0, 1fr);
 		gap: 12px;
+	}
+	.alone {
+		grid-template-columns: minmax(0, 1fr);
 	}
 	.notes {
 		display: flex;
@@ -96,5 +102,22 @@
 		content: '';
 		position: absolute;
 		inset: -14px -8px -10px;
+	}
+	/* Sideways the notes are as tall as the key and the setting under it. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.selects {
+			grid-template-columns: 76px minmax(0, 1fr);
+			gap: 8px;
+		}
+		.alone {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.notes {
+			grid-row: span 2;
+			gap: 2px;
+		}
+		.notes :global(.pad button) {
+			min-height: 56.5px;
+		}
 	}
 </style>

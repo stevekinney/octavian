@@ -7,7 +7,7 @@
 		/** Sharps when positive, flats when negative. */
 		count: number;
 		label: string;
-		/** Letter to mark with the dot, for a staff that shows its answer. */
+		/** Key note to mark and name, for a staff that shows its answer. */
 		tonic?: string | null;
 	}
 	let { clef, count, label, tonic = null }: Props = $props();
@@ -25,12 +25,14 @@
 		tenor: { path: STAFF_GLYPHS.cClef, line: 1 }
 	};
 	const accidental = $derived(count < 0 ? STAFF_GLYPHS.flat : STAFF_GLYPHS.sharp);
+	/** The one that names the key: the last sharp, or the flat before the last. */
+	const telling = $derived(tonic ? (count > 0 ? count - 1 : Math.max(0, -count - 2)) : -1);
 	const y = (step: number) => TOP + (step * SPACE) / 2;
 </script>
 
 <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={label}>
 	{#each { length: 5 }, line (line)}
-		<line x2={WIDTH} y1={TOP + line * SPACE} y2={TOP + line * SPACE} />
+		<line x2={WIDTH * 4} y1={TOP + line * SPACE} y2={TOP + line * SPACE} />
 	{/each}
 	<path
 		d={CLEFS[clef].path}
@@ -38,12 +40,16 @@
 	/>
 	{#each signatureSteps(clef, count) as step, index (index)}
 		<path
+			class={{ telling: index === telling }}
 			d={accidental}
 			transform={`translate(${104 + index * (count < 0 ? 27 : 30)} ${y(step)}) scale(${SCALE} ${-SCALE})`}
 		/>
 	{/each}
 	{#if tonic}
-		<circle class="land" style:--index={3} cx="400" cy={y(letterStep(clef, tonic))} r="13" />
+		<circle class="land" style:--index={3} cx="348" cy={y(letterStep(clef, tonic[0]!))} r="13" />
+		<text class="land" style:--index={3} x="370" y={y(letterStep(clef, tonic[0]!)) + 13}>
+			{tonic}
+		</text>
 	{/if}
 </svg>
 
@@ -52,6 +58,7 @@
 		display: block;
 		width: 100%;
 		height: auto;
+		overflow: hidden;
 	}
 	line {
 		stroke: currentColor;
@@ -60,7 +67,24 @@
 	path {
 		fill: currentColor;
 	}
+	.telling {
+		fill: var(--dot);
+	}
+	text {
+		fill: currentColor;
+		stroke: var(--black);
+		stroke-width: 8;
+		paint-order: stroke;
+		font: 600 38px var(--sans);
+	}
 	circle {
 		fill: var(--dot);
+	}
+	/* Too small to read on a short screen, where the coral sign and the sentence say it. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		circle,
+		text {
+			display: none;
+		}
 	}
 </style>

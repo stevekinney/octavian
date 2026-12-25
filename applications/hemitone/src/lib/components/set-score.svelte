@@ -14,7 +14,9 @@
 
 <div class="score">
 	<div class="heading">{heading}</div>
-	<div class="number">{right}<span class="of">{` of ${total}`}</span></div>
+	<div class="number">
+		{right}<span class="of">{` of ${total}`}<span class="what">{' right'}</span></span>
+	</div>
 	{#if note}<div class={['note', { 'narrow-only': pictureNote }]}>{note}</div>{/if}
 	{#if pictureNote}<div class="note wide-only">{pictureNote}</div>{/if}
 	{@render children?.()}
@@ -46,5 +48,42 @@
 		color: #b4b6b6;
 		font-size: 1rem;
 		line-height: 1.375;
+	}
+	/* Upright on a phone, one line, so what was missed gets the screen. */
+	@media (max-width: 640px) and (orientation: portrait) {
+		.score {
+			flex-flow: row wrap;
+			align-items: baseline;
+			justify-content: space-between;
+			gap: 0 12px;
+		}
+		.number {
+			font-size: 3.5rem;
+		}
+		.note {
+			display: none;
+		}
+		.score > :global(.actions) {
+			flex: 1 0 100%;
+		}
+	}
+	/* Sideways on a phone, the number leaves room for the buttons under it. */
+	@media (max-height: 560px) and (orientation: landscape) {
+		.score {
+			justify-content: flex-start;
+			gap: 4px;
+		}
+		.heading {
+			line-height: 1.375rem;
+		}
+		.number {
+			font-size: min(80px, 20vh);
+		}
+	}
+	/* No room for the word beside the title on the smallest phones. */
+	@media (max-width: 350px) and (orientation: portrait) {
+		.what {
+			display: none;
+		}
 	}
 </style>

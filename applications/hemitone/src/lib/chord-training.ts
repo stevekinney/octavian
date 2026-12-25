@@ -12,10 +12,10 @@ import {
 import { FLAT_NAMES, SHARP_NAMES, type KeyDefinition, keyById } from './music.ts';
 
 export const CHORD_TYPES = [
-	{ value: 'basic', label: 'Triads, suspended & power' },
+	{ value: 'basic', label: 'Triads & power' },
 	{ value: 'sevenths', label: 'Sevenths' },
-	{ value: 'added', label: 'Sixths & added notes' },
-	{ value: 'extended', label: 'Extended chords' }
+	{ value: 'added', label: 'Added notes' },
+	{ value: 'extended', label: 'Extended' }
 ] as const;
 export type ChordType = (typeof CHORD_TYPES)[number]['value'];
 

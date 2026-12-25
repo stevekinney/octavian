@@ -63,6 +63,7 @@
 	.picture {
 		position: absolute;
 		inset: 0;
+		overflow: hidden;
 	}
 	.play {
 		position: absolute;
@@ -164,6 +165,18 @@
 		}
 		70% {
 			translate: 0 1.5px;
+		}
+	}
+	@media (max-width: 640px) and (orientation: portrait),
+		(max-height: 560px) and (orientation: landscape) {
+		.play {
+			width: 80px;
+			height: 80px;
+			margin: -40px 0 0 -40px;
+		}
+		.play :global(svg) {
+			width: 32px;
+			height: 32px;
 		}
 	}
 </style>
