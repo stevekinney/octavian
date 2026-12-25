@@ -53,6 +53,10 @@ test('every page is one link away, names itself, and has its own sharing details
 		await expect(link(page, name)).toHaveAttribute('aria-current', 'page');
 		await expect(page).toHaveTitle(`${title}, Hemitone`);
 		await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+		// Progress explains itself; every tool has a short explanation under it.
+		await expect(page.getByRole('heading', { level: 2, name: /^How / })).toHaveCount(
+			path === '/progress' ? 0 : 1
+		);
 		for (const property of ['og:title', 'og:description', 'og:image'])
 			await expect(page.locator(`meta[property="${property}"]`)).toHaveCount(1);
 		await expect(page.locator('meta[name="description"]')).toHaveCount(1);
@@ -68,6 +72,31 @@ test('every page is one link away, names itself, and has its own sharing details
 		}
 	}
 	expect(errors).toEqual([]);
+});
+
+test('home says what Hemitone is and leads to every tool', async ({ page }) => {
+	await page.goto('/');
+	await expect(page).toHaveTitle('Hemitone: free ear training and fretboard practice');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+		'href',
+		'https://hemitone.app/'
+	);
+	const described = await page.locator('script[type="application/ld+json"]').textContent();
+	expect(
+		JSON.parse(described!)['@graph'].map((entry: { '@type': string }) => entry['@type'])
+	).toEqual(['WebSite', 'WebApplication']);
+	for (const [name, path] of SEARCHED)
+		await expect(
+			page
+				.getByRole('main')
+				.getByRole('listitem')
+				.getByRole('link', { name: new RegExp(`^${name}`) })
+		).toHaveAttribute('href', path);
+	await page.getByRole('link', { name: 'Start ear training' }).click();
+	await expect(page).toHaveURL('/ear-training');
+	await link(page, 'Hemitone').click();
+	await expect(page).toHaveURL('/');
 });
 
 test('search engines get one address per page, whatever its settings, and skip missing pages', async ({
@@ -90,7 +119,7 @@ test('the sitemap lists the pages worth searching for, and robots.txt points to 
 	const sitemap = await (await request.get('/sitemap.xml')).text();
 	const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
 	expect(addresses.sort()).toEqual(
-		SEARCHED.map(([, path]) => `https://hemitone.app${path}`).sort()
+		['/', ...SEARCHED.map(([, path]) => path)].map((path) => `https://hemitone.app${path}`).sort()
 	);
 	expect(await (await request.get('/robots.txt')).text()).toBe(
 		'User-agent: *\nAllow: /\n\nSitemap: https://hemitone.app/sitemap.xml\n'

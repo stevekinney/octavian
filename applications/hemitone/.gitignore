@@ -23,5 +23,8 @@ Thumbs.db
 test-results
 tmp/
 
+# Loupe review captures
+.loupe
+
 # Claude Code runtime lock (transient session state)
 .claude/scheduled_tasks.lock

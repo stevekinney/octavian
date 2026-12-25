@@ -11,12 +11,17 @@ const PHONES = [
 	{ width: 932, height: 370 }
 ];
 
-/** What the drill hides or makes the page scroll to. Nothing, when the drill fits. */
+/** What the drill hides or needs scrolling to reach. Nothing, when the drill fits. */
 const misfits = (page: Page) =>
 	page.evaluate(() => {
 		const found: string[] = [];
-		const over = document.documentElement.scrollHeight - innerHeight;
-		if (over > 0) found.push(`the page scrolls ${over}px`);
+		// The explanation under a drill may be scrolled to, but the drill itself never needs it.
+		if (scrollY > 0) found.push(`the page has scrolled ${scrollY}px`);
+		const drill = document.querySelector('.drill')!.getBoundingClientRect();
+		const over = Math.ceil(drill.bottom - innerHeight);
+		if (over > 0) found.push(`the drill is ${over}px taller than the screen`);
+		const explanation = document.querySelector('.explanation h2')!.getBoundingClientRect();
+		if (explanation.top < innerHeight) found.push('the explanation shows beside the drill');
 		const wide = document.documentElement.scrollWidth - innerWidth;
 		if (wide > 0) found.push(`the page is ${wide}px too wide`);
 		for (const screen of document.querySelectorAll('.screen:not([inert])')) {

@@ -41,7 +41,7 @@
 <div class="site">
 	<NavigationBar class="site-navigation" label="Primary" bind:mobileMenuOpen>
 		{#snippet brand()}
-			<a class="brand" href="/ear-training"><LogoMark />Hemitone</a>
+			<a class="brand" href="/"><LogoMark />Hemitone</a>
 		{/snippet}
 		{#snippet menuToggle(attributes)}
 			<span class="menu">
