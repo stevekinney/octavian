@@ -73,7 +73,7 @@
 	</div>
 	<div class="progress">
 		<!-- Their room is kept from the start, so the first answer never pushes the drill down. -->
-		<div class={['ends', { waiting: session.answers.length === 0 || finished }]}>
+		<div class={['ends', { waiting: session.answers.length === 0, over: finished }]}>
 			<button type="button" class="text-button" title="Restart set" onclick={onrestart}>
 				<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
 					<path
@@ -104,12 +104,11 @@
 		<span class={['count', { told: finished }]}>
 			{#if counting}<span class="long">{unit === 'card' ? 'Card ' : 'Question '}</span>{/if}{count}
 		</span>
-		{#if setLength > 0 && setLength <= LONGEST_STRIP}
+		{#if !finished && setLength > 0 && setLength <= LONGEST_STRIP}
 			<SetStrip
 				results={session.answers.map((entry) => entry.correct)}
 				length={setLength}
 				asking={session.phase === 'ask'}
-				{finished}
 			/>
 		{/if}
 	</div>
@@ -156,6 +155,17 @@
 	}
 	.waiting {
 		visibility: hidden;
+	}
+	.over {
+		display: none;
+	}
+	/* The score under it says the same in large print, so this is only read aloud. */
+	.told {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 	@media (max-width: 520px) {
 		.progress {
@@ -234,14 +244,6 @@
 		}
 		.waiting {
 			display: none;
-		}
-		/* The score under it says the same, so the settings get the room. */
-		.told {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
 		}
 		.long {
 			position: absolute;

@@ -316,9 +316,7 @@
 						heading="Set finished"
 						right={session.rightCount}
 						total={session.answers.length}
-						note={mixUps.length
-							? `Play ${mixUps.length === 1 ? 'the' : 'any'} pair to compare.`
-							: 'No misses in this set.'}
+						note={mixUps.length ? '' : 'No misses in this set.'}
 					/>
 				</div>
 			{/if}

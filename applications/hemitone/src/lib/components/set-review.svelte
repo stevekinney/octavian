@@ -4,20 +4,26 @@
 
 	interface Props {
 		rows: readonly MixUpRow[];
-		verb?: string;
 		practiceLabel: string;
 		onpractice: () => void;
 		onagain: () => void;
 	}
-	let { rows, verb, practiceLabel, onpractice, onagain }: Props = $props();
-	const focusOnArrival = (node: HTMLElement) => node.focus({ preventScroll: true });
+	let { rows, practiceLabel, onpractice, onagain }: Props = $props();
+	/** The score starts at the top of the page, however far down the last question was. */
+	const focusOnArrival = (node: HTMLElement) => {
+		window.scrollTo({ top: 0, behavior: 'instant' });
+		node.focus({ preventScroll: true });
+	};
 </script>
 
 <div class="review">
 	{#if rows.length}
 		<div class="list">
-			<h2>What you mixed up</h2>
-			<MixUpList {rows} {verb} />
+			<div class="title">
+				<h2>What you mixed up</h2>
+				<p>Play {rows.length === 1 ? 'the' : 'any'} pair to compare.</p>
+			</div>
+			<MixUpList {rows} />
 		</div>
 	{/if}
 	<div class="actions">
@@ -36,16 +42,47 @@
 
 <style>
 	.review {
-		min-height: 300px;
-		padding: 20px 17px 6px;
+		min-height: 0;
+		padding: 13px 28px;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
 		gap: 13px;
 	}
-	h2 {
+	.title {
 		margin: 0 0 6px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 12px;
+	}
+	h2 {
+		margin: 0;
 		font: 600 1.0625rem/1.412 var(--sans);
+	}
+	p {
+		margin: 0;
+		color: var(--subtle);
+		font-size: 0.9375rem;
+		line-height: 1.5;
+	}
+	/* Where the card stops at the end of the screen, a long list scrolls inside it. */
+	.list {
+		flex: 0 1 auto;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+	}
+	.list > :global(ul) {
+		min-height: 0;
+		/* Room for the ring around a focused play button, which the scrolling would cut off. */
+		margin-inline: -6px;
+		padding-inline: 6px;
+		overflow-y: auto;
+		scroll-snap-type: y proximity;
+		scroll-padding-top: 1.25rem;
+	}
+	.list > :global(ul > li) {
+		scroll-snap-align: start;
 	}
 	/* However long the list, what to do next stays in view. */
 	.actions {
@@ -60,38 +97,43 @@
 	}
 	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.review {
-			min-height: 224px;
-			padding-inline: 9px;
+			padding-inline: 20px;
 		}
 	}
-	/* On a phone the card ends where the screen does, and a long list scrolls inside it. */
 	@media (max-width: 640px) and (orientation: portrait),
 		(max-height: 560px) and (orientation: landscape) {
 		.review {
 			flex: 0 1 auto;
-			min-height: 0;
 			padding: 14px var(--score-inset) 6px;
 			gap: 0;
 		}
-		.list {
-			flex: 0 1 auto;
-			min-height: 0;
-			display: flex;
-			flex-direction: column;
-		}
-		.list > :global(ul) {
-			min-height: 0;
-			overflow-y: auto;
-			scroll-snap-type: y proximity;
-			scroll-padding-top: 1.25rem;
-		}
-		.list > :global(ul > li) {
-			scroll-snap-align: start;
+		/* The play buttons say it, and the rows get the height. */
+		p {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
 		}
 		.actions {
 			flex: none;
 			padding-block: 8px 6px;
 			gap: 8px;
+		}
+	}
+	/* On a laptop the list has one side to itself, and what to do next goes under the score. */
+	@media (min-width: 861px) and (min-height: 561px) {
+		.review:has(.list) {
+			display: contents;
+		}
+		.list {
+			grid-area: 1 / 2 / span 2;
+			padding: 20px 28px 13px;
+		}
+		.review:has(.list) .actions {
+			grid-area: 2 / 1;
+			align-self: start;
+			padding: 13px 28px;
 		}
 	}
 	/* Both buttons stay on one line on the narrowest phones. */
@@ -111,7 +153,7 @@
 			padding: 6px var(--score-inset) 0;
 		}
 		/* "Answer" and "Guess" say what the list is, and the rows get the height. */
-		h2 {
+		.title {
 			position: absolute;
 			width: 1px;
 			height: 1px;
