@@ -3,9 +3,8 @@
 		results: readonly boolean[];
 		length: number;
 		asking?: boolean;
-		finished?: boolean;
 	}
-	let { results, length, asking = false, finished = false }: Props = $props();
+	let { results, length, asking = false }: Props = $props();
 	const right = $derived(results.filter(Boolean).length);
 </script>
 
@@ -21,11 +20,9 @@
 				{
 					right: results[index] === true,
 					missed: results[index] === false,
-					now: asking && index === results.length,
-					tap: finished
+					now: asking && index === results.length
 				}
 			]}
-			style:--delay={`${index * 0.03}s`}
 		></span>
 	{/each}
 </span>
@@ -53,19 +50,5 @@
 	.missed {
 		border: 2px solid var(--ink);
 		background: var(--face);
-	}
-	@media (prefers-reduced-motion: no-preference) {
-		.tap {
-			animation: tap 0.4s var(--delay) ease-out;
-		}
-	}
-	@keyframes tap {
-		0%,
-		100% {
-			translate: 0 0;
-		}
-		40% {
-			translate: 0 -6px;
-		}
 	}
 </style>

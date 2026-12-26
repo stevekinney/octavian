@@ -124,7 +124,6 @@
 					<h2>What you mix up most</h2>
 					{#if progress.mixUps.length}
 						<MixUpList
-							verb={page.verb}
 							rows={progress.mixUps.slice(0, PAIRS).map(({ entry, count }) => ({
 								id: `${entry.subject}/${entry.answer}`,
 								asked: subjectName(drill, entry.subject),

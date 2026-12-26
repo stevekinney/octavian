@@ -432,6 +432,55 @@ body {
 		margin: 0;
 	}
 }
+/* On anything larger the card still ends where the screen does. */
+@media (min-width: 641px) and (min-height: 561px) {
+	.drill:has(.review) {
+		flex: none;
+		box-sizing: border-box;
+		max-height: max(calc(100svh - 65px), 30rem);
+	}
+	.drill .card:has(> .review) {
+		flex: 0 1 auto;
+		min-height: 0;
+	}
+	.drill .card:has(> .review) > .screen {
+		flex: none;
+		height: auto;
+		min-height: 0;
+		display: grid;
+	}
+	.drill .card:has(> .review) > .screen > * {
+		min-height: 0;
+		padding-block: 20px;
+	}
+	.drill .card:has(> .review) .picture {
+		max-width: 300px;
+	}
+	/* The score starts level with the title of the list beside it. */
+	.drill .card:has(> .review > .list) > .screen > * {
+		align-items: flex-start;
+	}
+}
+/* On a laptop the score and what was mixed up sit side by side. */
+@media (min-width: 861px) and (min-height: 561px) {
+	.drill .card:has(> .review) > .screen {
+		min-height: min(320px, calc(100svh - 300px));
+	}
+	.drill .card:has(> .review > .list) {
+		display: grid;
+		grid-template: auto minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+	}
+	.drill .card:has(> .review > .list) > .screen {
+		grid-area: 1 / 1;
+		min-height: 0;
+	}
+}
+/* Taller phones have the height for more air under the bar at the top. */
+@media (max-width: 640px) and (min-height: 660px) and (orientation: portrait) {
+	.drill {
+		padding-top: 14px;
+	}
+}
 @media (max-width: 350px) and (orientation: portrait) {
 	.drill:has(.review) {
 		--score-inset: 10px;

@@ -13,14 +13,11 @@ import {
 } from './learning/drills/index.ts';
 import { pitchClassName } from './music.ts';
 
-export const DRILL_PAGES: Record<
-	DrillId,
-	{ readonly label: string; readonly noun: string; readonly verb: string }
-> = {
-	'ear-training': { label: 'Ear training', noun: 'note', verb: 'heard as' },
-	'chord-training': { label: 'Chord training', noun: 'chord', verb: 'heard as' },
-	'key-signatures': { label: 'Key signatures', noun: 'key', verb: 'read as' },
-	fretboard: { label: 'Fretboard', noun: 'note', verb: 'taken for' }
+export const DRILL_PAGES: Record<DrillId, { readonly label: string; readonly noun: string }> = {
+	'ear-training': { label: 'Ear training', noun: 'note' },
+	'chord-training': { label: 'Chord training', noun: 'chord' },
+	'key-signatures': { label: 'Key signatures', noun: 'key' },
+	fretboard: { label: 'Fretboard', noun: 'note' }
 };
 
 export function drillFrom(url: URL): DrillId {

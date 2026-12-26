@@ -307,9 +307,7 @@
 						heading="Set finished"
 						right={session.rightCount}
 						total={session.answers.length}
-						note={mixUps.length
-							? `Play ${mixUps.length === 1 ? 'the' : 'any'} pair to compare.`
-							: 'No misses in this set.'}
+						note={mixUps.length ? '' : 'No misses in this set.'}
 					/>
 				</div>
 			{:else}
@@ -419,7 +417,6 @@
 
 		{#if session.phase === 'done'}
 			<SetReview
-				verb="taken for"
 				rows={mixUps.map(({ entry, count }) => ({
 					id: `${entry.question.position.midi % 12}-${entry.answer.midi % 12}`,
 					asked: targetName(entry.question.position.midi, key),

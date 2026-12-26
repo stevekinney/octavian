@@ -265,6 +265,8 @@
 			hear(question);
 		}
 	}
+	/** With a list of misses to read, the score stays short and the picture is left out. */
+	const pictured = $derived(cleared.length > 0 && mixUps.length === 0);
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
@@ -363,16 +365,16 @@
 						heading="Set finished"
 						right={session.rightCount}
 						total={session.answers.length}
-						note={mixUps.length === 0
-							? 'No misses in this set.'
-							: `Play ${mixUps.length === 1 ? 'the' : 'any'} pair to compare.`}
-						pictureNote={cleared.length ? 'Each dot is a note you got right every time.' : ''}
+						note={mixUps.length ? '' : 'No misses in this set.'}
+						pictureNote={pictured ? 'Each coral dot is a note you got right every time.' : ''}
 					/>
-					<BarPicture>
-						{#each cleared as note, index (note)}
-							<BarMarker pitchClass={note} y={50} size={20} delay={0.1 + index * 0.08} />
-						{/each}
-					</BarPicture>
+					{#if pictured}
+						<BarPicture>
+							{#each cleared as note, index (note)}
+								<BarMarker pitchClass={note} y={50} size={20} delay={0.1 + index * 0.08} />
+							{/each}
+						</BarPicture>
+					{/if}
 				</div>
 			{/if}
 		</div>

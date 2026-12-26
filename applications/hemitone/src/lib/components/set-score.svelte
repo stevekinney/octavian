@@ -49,6 +49,15 @@
 		font-size: 1rem;
 		line-height: 1.375;
 	}
+	/* Smaller with a list to share the card with, and level with the list's own title. */
+	@media (min-width: 641px) and (min-height: 561px) {
+		:global(.card:has(> .review > .list)) .score {
+			justify-content: flex-start;
+		}
+		:global(.card:has(> .review > .list)) .number {
+			font-size: clamp(76px, 9vw, 112px);
+		}
+	}
 	/* Upright on a phone, one line, so what was missed gets the screen. */
 	@media (max-width: 640px) and (orientation: portrait) {
 		.score {
