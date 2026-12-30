@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Button from '@lostgradient/cinder/button';
 	import ToolPicture, { type Tool } from '../lib/components/tool-picture.svelte';
 
 	const tools: readonly { href: string; name: string; summary: string; picture: Tool }[] = [
@@ -39,13 +38,10 @@
 <main class="page home">
 	<header>
 		<h1>Train your ear and learn the neck</h1>
-		<div class="opening">
-			<p>
-				Hemitone is a free set of music drills that run in your browser. Name notes and chords by
-				ear, read key signatures, and find your way around a guitar or bass.
-			</p>
-			<Button href="/ear-training" variant="primary" size="lg">Start ear training</Button>
-		</div>
+		<p>
+			Hemitone is a free set of music drills that run in your browser. Name notes and chords by ear,
+			read key signatures, and find your way around a guitar or bass.
+		</p>
 	</header>
 	<ul class="tools">
 		{#each tools as tool (tool.href)}
@@ -102,15 +98,7 @@
 		letter-spacing: -0.025em;
 		text-wrap: balance;
 	}
-	/* The button starts where the second card does. */
-	.opening {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		align-items: center;
-		justify-items: start;
-		gap: 20px;
-	}
-	.opening p {
+	header p {
 		max-width: 36rem;
 		margin: 0;
 		font-size: 1.125rem;
@@ -152,9 +140,6 @@
 		letter-spacing: -0.01em;
 	}
 	@media (max-width: 860px) {
-		.opening {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		li,
 		li:nth-child(-n + 2) {
 			grid-column: span 3;

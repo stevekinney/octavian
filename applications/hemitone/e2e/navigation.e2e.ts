@@ -86,14 +86,13 @@ test('home says what Hemitone is and leads to every tool', async ({ page }) => {
 	expect(
 		JSON.parse(described!)['@graph'].map((entry: { '@type': string }) => entry['@type'])
 	).toEqual(['WebSite', 'WebApplication']);
-	for (const [name, path] of SEARCHED)
-		await expect(
-			page
-				.getByRole('main')
-				.getByRole('listitem')
-				.getByRole('link', { name: new RegExp(`^${name}`) })
-		).toHaveAttribute('href', path);
-	await page.getByRole('link', { name: 'Start ear training' }).click();
+	const card = (name: string) =>
+		page
+			.getByRole('main')
+			.getByRole('listitem')
+			.getByRole('link', { name: new RegExp(`^${name}`) });
+	for (const [name, path] of SEARCHED) await expect(card(name)).toHaveAttribute('href', path);
+	await card('Ear training').click();
 	await expect(page).toHaveURL('/ear-training');
 	await link(page, 'Hemitone').click();
 	await expect(page).toHaveURL('/');
