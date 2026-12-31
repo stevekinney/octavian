@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import type { AnswerRecord } from './learning/drills/index.ts';
-import { describeProgress, drillFrom, listOf, subjectName } from './progress.ts';
+import { describeProgress, drillFrom, listOf, splitSummary, subjectName } from './progress.ts';
 
 function answer(subject: string, given = subject): AnswerRecord {
 	return {
@@ -26,14 +26,14 @@ describe('describeProgress', () => {
 			answer('0')
 		]);
 		expect(progress.headline).toBe('A♯, E and G need the most work');
-		expect(progress.detail).toBe('Share of each note you named correctly, last 7 answers');
+		expect(progress.detail).toBe('Share correct in your last 7 answers');
 		expect(progress.practice).toEqual({
 			label: 'Practice these 3 notes',
 			href: '/ear-training?focus=10,4,7'
 		});
 		expect(progress.bars).toHaveLength(12);
-		expect(progress.bars[4]).toMatchObject({ name: 'E', percent: 50, total: 2, weak: true });
-		expect(progress.bars[1]).toMatchObject({ name: 'C♯', percent: null, weak: false });
+		expect(progress.bars[4]).toMatchObject({ name: 'E', percent: 50, total: 2, weakness: 1 });
+		expect(progress.bars[1]).toMatchObject({ name: 'C♯', percent: null, weakness: null });
 	});
 
 	it('brings what a lone weak note was mistaken for', () => {
@@ -58,11 +58,13 @@ describe('describeProgress', () => {
 		expect(progress.bars.map((bar) => bar.name)).toEqual(['Major', 'Minor']);
 	});
 
-	it('writes chord kinds as words in the headline', () => {
-		expect(
-			describeProgress('chord-training', [answer('minor', 'major'), answer('major', 'minor')])
-				.headline
-		).toBe('Minor and major need the most work');
+	it('leaves long chord names to the chart', () => {
+		const headline = (...answers: AnswerRecord[]) =>
+			describeProgress('chord-training', answers).headline;
+		expect(headline(answer('minor', 'major'), answer('major', 'minor'))).toBe(
+			'Your weakest chords'
+		);
+		expect(headline(answer('minor', 'major'))).toBe('Your weakest chord');
 	});
 });
 
@@ -73,6 +75,14 @@ describe('words', () => {
 			subjectName('key-signatures', 'Bb'),
 			subjectName('fretboard', 'x')
 		]).toEqual(['D♯', 'B♭', 'x']);
+	});
+
+	it('splits a saved set into what was practiced and how', () => {
+		expect(splitSummary('Chromatic, octave 4, 12 notes')).toEqual({
+			scope: 'Chromatic',
+			settings: ['Octave 4', '12 notes']
+		});
+		expect(splitSummary('Major keys')).toEqual({ scope: 'Major keys', settings: [] });
 	});
 
 	it('joins a list', () => {

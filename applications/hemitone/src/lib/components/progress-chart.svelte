@@ -1,19 +1,35 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
 	import { spokenName } from '../music.ts';
-	import type { ProgressBar } from '../progress.ts';
+	import { listOf, type ProgressBar } from '../progress.ts';
 
 	interface Props {
 		bars: readonly ProgressBar[];
+		/** What a bar stands for, such as "chord". */
+		noun: string;
 		/** Bars on their sides, for names too long to sit under a column. */
 		sideways?: boolean;
 	}
-	let { bars, sideways: alwaysSideways = false }: Props = $props();
-	/** Twelve percentages do not fit side by side on a phone. */
-	const phone = new MediaQuery('max-width: 600px', false);
-	const sideways = $derived(alwaysSideways || phone.current);
+	let { bars, noun, sideways: alwaysSideways = false }: Props = $props();
+	/** Fifteen keys and their percentages do not fit side by side on a phone or a small tablet. */
+	const phone = new MediaQuery('max-width: 760px', false);
+	/** Fewer than this leave gaps between columns wider than the columns. */
+	const FEWEST_COLUMNS = 8;
+	const asked = $derived(bars.filter((bar) => bar.percent !== null));
+	const sideways = $derived(alwaysSideways || phone.current || asked.length < FEWEST_COLUMNS);
+	const isWeak = (bar: ProgressBar) => bar.weakness !== null;
+	/** A list runs from weakest to strongest. Columns keep the order of a keyboard, or of the keys. */
+	const weakest = $derived(
+		sideways ? bars.filter(isWeak).toSorted((a, b) => (a.weakness ?? 0) - (b.weakness ?? 0)) : []
+	);
+	const others = $derived(
+		sideways
+			? asked.filter((bar) => !isWeak(bar)).toSorted((a, b) => (a.percent ?? 0) - (b.percent ?? 0))
+			: asked
+	);
+	const unasked = $derived(bars.filter((bar) => bar.percent === null));
 	const label = $derived(
-		`Share correct: ${bars
+		`Share correct: ${[...weakest, ...others, ...unasked]
 			.map(
 				({ name, percent }) =>
 					`${spokenName(name)} ${percent === null ? 'not asked yet' : `${percent}%`}`
@@ -22,20 +38,36 @@
 	);
 </script>
 
-<div class={['chart', { sideways }]} role="img" aria-label={label}>
-	{#each bars as bar (bar.subject)}
-		<div
-			class={['column', { weak: bar.weak }]}
-			style:--share={(bar.percent ?? 0) / 100}
-			title={bar.percent === null
-				? 'Not asked yet'
-				: `${bar.percent}% of ${bar.total} ${bar.total === 1 ? 'answer' : 'answers'}`}
-		>
-			<span class="percent">{bar.percent === null ? '' : `${bar.percent}%`}</span>
-			<span class="bar"></span>
-			<span class="name">{bar.name}</span>
-		</div>
-	{/each}
+{#snippet column(bar: ProgressBar)}
+	<div
+		class={['column', { weak: isWeak(bar) }]}
+		style:--share={(bar.percent ?? 0) / 100}
+		title={`${bar.percent}% of ${bar.total} ${bar.total === 1 ? 'answer' : 'answers'}`}
+	>
+		<span class="percent">{bar.percent}%</span>
+		<span class="track"><span class="bar"></span></span>
+		<span class="name">{bar.name}</span>
+	</div>
+{/snippet}
+
+<div role="img" aria-label={label}>
+	<div class={['chart', { sideways, stacked: alwaysSideways }]}>
+		{#each weakest as bar (bar.subject)}
+			{@render column(bar)}
+		{/each}
+		{#if weakest.length && others.length}
+			<span class="others">The other {noun}s</span>
+		{/if}
+		{#each others as bar (bar.subject)}
+			{@render column(bar)}
+		{/each}
+	</div>
+	{#if unasked.length}
+		<span class="unasked">
+			<span class="others">Not asked yet</span>
+			{listOf(unasked.map((bar) => bar.name))}
+		</span>
+	{/if}
 </div>
 
 <style>
@@ -61,6 +93,10 @@
 		font-size: 0.875rem;
 		line-height: 1.43;
 		font-variant-numeric: tabular-nums;
+		text-align: center;
+	}
+	.track {
+		display: contents;
 	}
 	.bar {
 		width: 100%;
@@ -106,14 +142,62 @@
 		border: 0;
 		text-align: left;
 	}
-	.sideways .bar {
+	/* The whole hundred, so that nothing right still draws something. */
+	.sideways .track {
 		grid-column: 2;
 		grid-row: 1;
-		width: calc(var(--share) * 100%);
-		max-width: none;
 		height: 24px;
 		border-radius: 0 4px 4px 0;
+		background: var(--muted);
+		display: block;
+		overflow: hidden;
+	}
+	.sideways .bar {
+		width: calc(var(--share) * 100%);
+		max-width: none;
+		height: 100%;
+		border-radius: 0 4px 4px 0;
+		display: block;
 		transform-origin: left;
+	}
+	/* Thinner, so the ones that need work stand out. */
+	.sideways .column:not(.weak) .track {
+		height: 12px;
+	}
+	.others {
+		grid-column: 1 / -1;
+		margin-top: 14px;
+	}
+	.others {
+		color: var(--subtle);
+		font-size: 0.875rem;
+		line-height: 24px;
+	}
+	.unasked {
+		margin-top: 24px;
+		display: block;
+		font-weight: 600;
+	}
+	.unasked .others {
+		display: block;
+		margin-top: 0;
+		font-weight: 400;
+	}
+	/* On the smallest phones a long name and its share go above the bar, which takes the whole row. */
+	@media (max-width: 350px) {
+		.stacked {
+			grid-template-columns: minmax(0, 1fr) max-content;
+		}
+		.stacked .column {
+			row-gap: 4px;
+		}
+		.stacked .percent {
+			grid-column: 2;
+		}
+		.stacked .track {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
 	}
 	.sideways .percent {
 		grid-column: 3;

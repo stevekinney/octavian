@@ -45,6 +45,15 @@ function subjectsOf(drill: DrillId, answers: readonly AnswerRecord[]): string[] 
 	);
 }
 
+/** "Chromatic, octave 4, 12 notes" → what was practiced, then how. */
+export function splitSummary(summary: string): { scope: string; settings: string[] } {
+	const [scope = '', first, ...rest] = summary.split(', ');
+	return {
+		scope,
+		settings: first ? [first.charAt(0).toUpperCase() + first.slice(1), ...rest] : []
+	};
+}
+
 /** "A♯", "A♯ and E", "A♯, E and G" */
 export function listOf(names: readonly string[]): string {
 	return names.length < 2
@@ -58,19 +67,15 @@ export type ProgressBar = {
 	/** `null` when it has not come up yet. */
 	readonly percent: number | null;
 	readonly total: number;
-	readonly weak: boolean;
+	/** Its place among the few that need the most work, or `null`. */
+	readonly weakness: number | null;
 };
 
 export function describeProgress(drill: DrillId, answers: readonly AnswerRecord[]) {
 	const { noun } = DRILL_PAGES[drill];
 	const shares = shareBySubject(answers);
 	const weakest = weakestSubjects(shares.values()).map((share) => share.subject);
-	const names = weakest.map((subject, index) => {
-		const name = subjectName(drill, subject);
-		// "Dominant seventh and minor": a chord with no root is an ordinary word in a sentence.
-		const isWord = drill === 'chord-training' && !subject.includes(':');
-		return isWord && index > 0 ? name.toLowerCase() : name;
-	});
+	const names = weakest.map((subject) => subjectName(drill, subject));
 	const mixUps = groupMixUps(
 		answers.filter((answer) => !answer.correct),
 		(answer) => `${answer.subject}/${answer.answer}`
@@ -85,13 +90,20 @@ export function describeProgress(drill: DrillId, answers: readonly AnswerRecord[
 		name: subjectName(drill, subject),
 		percent: shares.get(subject)?.percent ?? null,
 		total: shares.get(subject)?.total ?? 0,
-		weak: weakest.includes(subject)
+		weakness: weakest.includes(subject) ? weakest.indexOf(subject) : null
 	}));
 	return {
-		headline: names.length
-			? `${listOf(names)} ${names.length === 1 ? 'needs' : 'need'} the most work`
-			: `Every ${noun} right so far`,
-		detail: `Share of each ${noun} you named correctly, ${answers.length === 1 ? '1 answer' : `last ${answers.length} answers`}`,
+		headline:
+			names.length === 0
+				? `Every ${noun} right so far`
+				: // Chord names are too long for a sentence, and the chart under it starts with them.
+					drill === 'chord-training'
+					? `Your weakest ${names.length === 1 ? noun : `${noun}s`}`
+					: `${listOf(names)} ${names.length === 1 ? 'needs' : 'need'} the most work`,
+		detail:
+			answers.length === 1
+				? 'Share correct in 1 answer so far'
+				: `Share correct in your last ${answers.length} answers`,
 		bars,
 		mixUps,
 		practice: practice.length

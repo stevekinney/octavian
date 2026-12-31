@@ -98,3 +98,90 @@ for (const width of VIEWPORTS) {
 		});
 	}
 }
+
+test('a phone lists the weakest notes first, and draws a bar for one never named right', async ({
+	page
+}) => {
+	await saveHistory(page);
+	await page.setViewportSize({ width: 390, height: 664 });
+	await page.goto('/progress');
+	const chart = page.getByRole('img', {
+		name: /^Share correct: E 0%, G 50%, C 100%, C.* not asked yet/
+	});
+	await expect(chart).toBeVisible();
+	const [never, always] = [chart.locator('.track').first(), chart.locator('.track').last()];
+	expect((await never.boundingBox())!.width).toBe((await always.boundingBox())!.width);
+	await expect(never).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(chart.getByText('The other notes')).toBeVisible();
+	await expect(chart.locator('.unasked')).toHaveText(
+		'Not asked yet C♯, D, D♯, F, F♯, G♯, A, A♯ and B'
+	);
+
+	// A set takes two lines: what was practiced beside the score, and how beside the day.
+	const set = page.getByRole('listitem').filter({ hasText: '2 of 5' });
+	await expect(set.getByText('Chromatic', { exact: true })).toBeVisible();
+	expect((await set.boundingBox())!.height).toBeLessThan(70);
+});
+
+for (const width of [320, 390])
+	test(`a missed chord says which name was the guess at ${width}px, clear of the count`, async ({
+		page
+	}) => {
+		await page.addInitScript(() => {
+			const miss = {
+				at: 1,
+				responseTime: 900,
+				subject: 'halfDiminishedSeventh',
+				answer: 'diminishedSeventh',
+				correct: false,
+				subjectNotes: [60],
+				answerNotes: [61]
+			};
+			localStorage.setItem('hemitone:answers:chord-training', JSON.stringify([miss, miss]));
+		});
+		await page.setViewportSize({ width, height: 664 });
+		await page.goto('/progress?drill=chord-training');
+		const row = page.getByRole('listitem').filter({ hasText: 'twice' });
+		await expect(row.getByText('You said')).toBeVisible();
+		const count = (await row.getByText('twice').boundingBox())!;
+		const [answer, guess] = await Promise.all(
+			[row.locator('.name').first(), row.getByText('You said')].map((part) => part.boundingBox())
+		);
+		// Level with the first of the two lines the answer takes.
+		expect(Math.abs(answer!.y - count.y)).toBeLessThan(10);
+		expect(answer!.x + answer!.width).toBeLessThanOrEqual(count.x);
+		expect(guess!.y).toBeGreaterThanOrEqual(answer!.y + answer!.height - 1);
+		expect(guess!.y).toBeGreaterThanOrEqual(count.y + count.height - 1);
+	});
+
+test('the two lists beside each other share their rows and end together', async ({ page }) => {
+	await saveHistory(page);
+	await page.addInitScript(() => {
+		const set = { drill: 'ear-training', summary: 'Chromatic, octave 4', right: 2, total: 5 };
+		localStorage.setItem(
+			'hemitone:sets',
+			JSON.stringify([1, 2, 3, 4, 5].map((at) => ({ ...set, at })))
+		);
+		const miss = (subject: number) => ({
+			at: 1,
+			responseTime: 900,
+			subject: String(subject),
+			answer: String(subject + 1),
+			correct: false,
+			subjectNotes: [60],
+			answerNotes: [61]
+		});
+		localStorage.setItem('hemitone:answers:ear-training', JSON.stringify([0, 2, 4, 6].map(miss)));
+	});
+	await page.setViewportSize({ width: 1280, height: 800 });
+	await page.goto('/progress');
+	const tops = (name: string) =>
+		page
+			.locator('.lists .panel')
+			.filter({ has: page.getByRole('heading', { name }) })
+			.locator('li')
+			.evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().top)));
+	const mixUps = await tops('What you mix up most');
+	expect(mixUps).toHaveLength(5);
+	expect(await tops('Recent sets')).toEqual(mixUps);
+});
