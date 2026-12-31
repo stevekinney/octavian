@@ -14,7 +14,7 @@
 		type DrillId,
 		type SetRecord
 	} from '../learning/drills/index.ts';
-	import { DRILL_PAGES, describeProgress, subjectName } from '../progress.ts';
+	import { DRILL_PAGES, describeProgress, splitSummary, subjectName } from '../progress.ts';
 	import { SoundPlayer } from '../sound-player.svelte.ts';
 	import MixUpList from './mix-up-list.svelte';
 	import ProgressChart from './progress-chart.svelte';
@@ -22,7 +22,7 @@
 	let { drill }: { drill: DrillId } = $props();
 
 	const PAIRS = 5;
-	const SETS = 6;
+	const FEWEST_SETS = 3;
 	const sound = new SoundPlayer();
 	let mounted = $state(false);
 	/** Bumped when the saved history changes under the page. */
@@ -39,6 +39,13 @@
 			: { answers: [], sets: [] };
 	});
 	const progress = $derived(describeProgress(drill, history.answers));
+	const mixUps = $derived(progress.mixUps.slice(0, PAIRS));
+	/** As many as the mix-ups beside them, so the two lists end together. */
+	const sets = $derived(
+		history.sets
+			.slice(0, Math.max(mixUps.length, FEWEST_SETS))
+			.map((set) => ({ ...set, ...splitSummary(set.summary) }))
+	);
 	const hasHistory = $derived.by(() => {
 		void version;
 		return mounted && DRILLS.some((entry) => loadAnswers(entry).length || loadSets(entry).length);
@@ -112,7 +119,11 @@
 					{/if}
 				</div>
 				{#key drill}
-					<ProgressChart bars={progress.bars} sideways={drill === 'chord-training'} />
+					<ProgressChart
+						bars={progress.bars}
+						noun={page.noun}
+						sideways={drill === 'chord-training'}
+					/>
 				{/key}
 			{:else}
 				<div class="waiting"></div>
@@ -122,9 +133,9 @@
 			<div class="lists">
 				<section class="panel">
 					<h2>What you mix up most</h2>
-					{#if progress.mixUps.length}
+					{#if mixUps.length}
 						<MixUpList
-							rows={progress.mixUps.slice(0, PAIRS).map(({ entry, count }) => ({
+							rows={mixUps.map(({ entry, count }) => ({
 								id: `${entry.subject}/${entry.answer}`,
 								asked: subjectName(drill, entry.subject),
 								answered: subjectName(drill, entry.answer),
@@ -141,11 +152,25 @@
 					<h2>Recent sets</h2>
 					{#if history.sets.length}
 						<ul>
-							{#each history.sets.slice(0, SETS) as set (set.at)}
+							<li class="heads" aria-hidden="true">
+								<span>Day</span>
+								<span>Practiced</span>
+								<span>Score</span>
+							</li>
+							{#each sets as { at, right, total, scope, settings } (at)}
 								<li>
-									<span class="day">{dayLabel(set.at)}</span>
-									<span class="settings">{set.summary}</span>
-									<span class="score">{set.right} of {set.total}</span>
+									<span class="day">{dayLabel(at)}</span>
+									<span class="set">
+										<span class="scope">{scope}</span>
+										{#if settings.length}
+											<span class="settings">
+												{#each settings as setting, index (index)}
+													<span>{setting}{index < settings.length - 1 ? ',' : ''}</span>{' '}
+												{/each}
+											</span>
+										{/if}
+									</span>
+									<span class="score">{right} of {total}</span>
 								</li>
 							{/each}
 						</ul>
@@ -198,7 +223,7 @@
 	header {
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
+		gap: 28px;
 	}
 	.tiles {
 		display: grid;
@@ -272,20 +297,88 @@
 	}
 	li {
 		min-height: 60px;
+		margin: 0;
+		padding: 9px 0;
 		display: grid;
 		grid-template-columns: 80px minmax(0, 1fr) auto;
 		align-items: center;
 		gap: 12px;
 		border-top: 1px solid var(--edge);
 	}
+	.heads {
+		display: none;
+	}
+	/* Side by side, the two lists share their headings, lines and rows. */
+	@media (min-width: 930px) {
+		.lists {
+			--row-height: 64px;
+		}
+		li {
+			min-height: var(--row-height);
+		}
+		.heads {
+			min-height: 0;
+			padding: 0 0 5px;
+			border: 0;
+			display: grid;
+			color: var(--subtle);
+			font-size: 0.8125rem;
+			line-height: 1.25;
+		}
+	}
 	.day {
 		color: var(--subtle);
 	}
-	.settings {
+	.set {
+		min-width: 0;
+		display: grid;
+	}
+	.scope {
 		font-weight: 500;
+	}
+	.settings {
+		color: var(--subtle);
+		font-size: 0.875rem;
+		line-height: 1.43;
+	}
+	/* A line ends between two settings, never inside "frets 0 to 12". */
+	.settings span {
+		display: inline-block;
 	}
 	.score {
 		font: 500 1.625rem/1.23 var(--serif);
+	}
+	/* The day goes under the score, which leaves the words the rest of the row. */
+	@media (max-width: 600px) {
+		li {
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-content: center;
+			align-items: baseline;
+			gap: 0 12px;
+		}
+		.set {
+			display: contents;
+		}
+		.scope,
+		.score {
+			grid-row: 1;
+		}
+		.settings,
+		.day {
+			grid-row: 2;
+		}
+		.score,
+		.day {
+			grid-column: 2;
+			text-align: right;
+		}
+		.score {
+			font-size: 1.375rem;
+		}
+		.day {
+			font-size: 0.875rem;
+			line-height: 1.43;
+		}
 	}
 	.stored {
 		display: flex;

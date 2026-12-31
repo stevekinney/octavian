@@ -73,9 +73,9 @@
 
 <ul class={{ long }} bind:this={element} {@attach wholeRows}>
 	<li class="heads" aria-hidden="true">
-		<span>The answer<span class="then">, then your guess</span></span><span class="guess">
-			Your guess
-		</span>{#if counted}<span class="times"> Missed </span>{/if}
+		<span>The answer</span>
+		<span class="guess">Your guess</span>
+		{#if counted}<span class="times">Missed</span>{/if}
 	</li>
 	{#each rows as row (row.id)}
 		<li>
@@ -90,6 +90,7 @@
 				<span class="quiet caption">answer</span>
 			</span>
 			<span class="note">
+				<span class="said" aria-hidden="true">You said</span>
 				<span class="name">{row.answered}</span>
 				<span class="quiet caption">guess</span>
 			</span>
@@ -136,10 +137,11 @@
 		grid-column: 1 / -1;
 		grid-template-columns: subgrid;
 		align-items: center;
+		min-height: var(--row-height, auto);
 		padding: 8px 0;
 		border-top: 1px solid var(--edge);
 	}
-	.then {
+	.said {
 		display: none;
 	}
 	.note {
@@ -151,6 +153,7 @@
 		position: sticky;
 		top: 0;
 		z-index: 1;
+		min-height: auto;
 		padding: 0 0 5px;
 		border: 0;
 		background: var(--face);
@@ -259,17 +262,22 @@
 			font-size: 1.25rem;
 		}
 	}
-	/* Long names go one above the other, with the guess smaller, and the heading says so once. */
+	/* Long names go one above the other, with the guess smaller and named on every row. */
 	@media (max-width: 640px) and (orientation: portrait) {
 		.long {
 			grid-template-columns: auto minmax(0, 1fr) auto;
 		}
-		.long li > :global(:first-child),
-		.long .times {
+		.long li > :global(:first-child) {
 			grid-row: 1 / span 2;
 		}
 		.long .times {
+			grid-row: 1;
 			grid-column: 3;
+		}
+		/* The count stays with the first line of a name that takes two. */
+		.long .times,
+		.long .note:not(:has(.said)) {
+			align-self: baseline;
 		}
 		.long .heads .guess {
 			display: none;
@@ -277,13 +285,28 @@
 		.long .note {
 			grid-column: 2;
 		}
-		.long .then {
+		.long .said {
 			display: inline;
+			color: var(--subtle);
+			font-size: 0.875rem;
+		}
+		/* Under the count too, so the longest name keeps to one line. */
+		.long .note:has(.said) {
+			grid-column: 2 / -1;
+			display: block;
+			line-height: 1.3;
 		}
 		.long .note + .note .name {
 			color: var(--subtle);
 			font-size: 1.125rem;
 			line-height: 1.3;
+		}
+	}
+	/* Long names stay on one line where there are two columns for them. */
+	@media (min-width: 641px) and (min-height: 561px) {
+		.long .name {
+			font-size: 1.25rem;
+			line-height: 1.15;
 		}
 	}
 </style>
