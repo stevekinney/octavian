@@ -142,6 +142,12 @@
 		border: 0;
 		text-align: left;
 	}
+	.sideways .percent {
+		grid-column: 3;
+		grid-row: 1;
+		margin: 0;
+		text-align: right;
+	}
 	/* The whole hundred, so that nothing right still draws something. */
 	.sideways .track {
 		grid-column: 2;
@@ -167,8 +173,6 @@
 	.others {
 		grid-column: 1 / -1;
 		margin-top: 14px;
-	}
-	.others {
 		color: var(--subtle);
 		font-size: 0.875rem;
 		line-height: 24px;
@@ -198,12 +202,6 @@
 			grid-column: 1 / -1;
 			grid-row: 2;
 		}
-	}
-	.sideways .percent {
-		grid-column: 3;
-		grid-row: 1;
-		margin: 0;
-		text-align: right;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.bar {
