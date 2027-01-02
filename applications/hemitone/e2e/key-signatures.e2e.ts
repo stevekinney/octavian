@@ -16,6 +16,27 @@ const press = (page: Page, key: string) => () =>
 		.getByRole('button', { name: `${key} major`, exact: true })
 		.click();
 
+for (const key of ['Enter', 'Space']) {
+	test(`arrow keys move between answers and ${key} submits the focused answer`, async ({
+		page
+	}) => {
+		await page.goto('/key-signatures?seed=browser&focus=G,D');
+		const choices = answers(page).getByRole('button');
+		await choices.nth(6).focus();
+		await page.keyboard.press('ArrowRight');
+		const middle = answers(page).getByRole('button', { name: 'C major', exact: true });
+		await expect(middle).toBeFocused();
+		await expect(page.getByText('Not quite', { exact: true })).toHaveCount(0);
+		await expect(page.getByText('Which major key is this?')).toBeVisible();
+
+		await page.keyboard.press(key);
+		await expect(page.getByText('Not quite', { exact: true })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Next card' })).toBeFocused();
+		await expect(answers(page).getByRole('button', { name: 'C major, your guess' })).toBeVisible();
+		await expect(answers(page).getByRole('button', { name: / major, the answer$/ })).toHaveCount(1);
+	});
+}
+
 test('a missed card turns over to the answer and waits', async ({ page }) => {
 	await page.goto('/key-signatures?seed=browser&focus=G,D');
 	await expect(page.getByText('Which major key is this?')).toBeVisible();

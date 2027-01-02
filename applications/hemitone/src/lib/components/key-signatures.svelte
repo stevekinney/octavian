@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import Button from '@lostgradient/cinder/button';
+	import ChoiceGrid from '@lostgradient/cinder/choice-grid';
+	import ChoiceGridItem from '@lostgradient/cinder/choice-grid-item';
 	import {
 		KEY_CARDS,
 		KEYS_BY_FIFTHS,
@@ -21,11 +23,11 @@
 	import { SoundPlayer } from '../sound-player.svelte.ts';
 	import { STAFF_CLEFS, type StaffClef } from '../staff.ts';
 	import AdvanceTimer from './advance-timer.svelte';
-	import AnswerButton from './answer-button.svelte';
 	import ChoiceGroup from './choice-group.svelte';
 	import DrillToolbar from './drill-toolbar.svelte';
 	import DrillVerdict from './drill-verdict.svelte';
 	import HeardSound from './heard-sound.svelte';
+	import MarkIcon from './mark-icon.svelte';
 	import NextButton from './next-button.svelte';
 	import SetScore from './set-score.svelte';
 	import SettingsDrawer from './settings-drawer.svelte';
@@ -152,9 +154,9 @@
 	function play(card: KeySignatureCard) {
 		sound.play({ instrument: 'mallet', notes: majorScale(card).map((note) => [note]), step: 0.16 });
 	}
-	function press(card: KeySignatureCard) {
-		if (session.phase === 'missed') play(card);
-		else session.guess(card.id);
+	function press(id: string) {
+		if (session.phase === 'missed') play(cardFor(id));
+		else session.guess(id);
 	}
 	function next() {
 		session.next();
@@ -305,21 +307,33 @@
 			</div>
 		</section>
 
-		<div
-			class={['answers', { covered: session.phase === 'missed' || session.phase === 'done' }]}
-			role="group"
-			aria-label="Major keys"
+		<ChoiceGrid
+			class={session.phase === 'missed' || session.phase === 'done' ? 'answers covered' : 'answers'}
+			ariaLabel="Major keys"
+			onActivate={press}
 		>
 			{#each KEYS_BY_FIFTHS as card (card.id)}
-				<AnswerButton
-					label={card.name}
-					spoken={`${spokenName(card.name)} major`}
-					mark={markFor(card)}
+				{const mark = $derived(markFor(card))}
+				<ChoiceGridItem
+					class={mark ? `answer ${mark}` : 'answer'}
+					value={card.id}
 					disabled={session.phase !== 'ask' && session.phase !== 'missed'}
-					onclick={() => press(card)}
-				/>
+				>
+					<span class="answer-name" aria-hidden="true">
+						{#if mark === 'right'}<span class="answer-dot pop"></span>{/if}
+						{#if mark === 'wrong'}<MarkIcon kind="cross" />{/if}
+						{card.name}
+					</span>
+					<span class="cinder-sr-only">
+						{spokenName(card.name)} major{mark === 'right'
+							? ', the answer'
+							: mark === 'wrong'
+								? ', your guess'
+								: ''}
+					</span>
+				</ChoiceGridItem>
 			{/each}
-		</div>
+		</ChoiceGrid>
 	</div>
 	{#if hint}<p
 			class={['hint', { problem: sound.message }]}
@@ -441,10 +455,48 @@
 		display: none;
 	}
 	/* Fifteen keys fill one row or three rows of five, and C is the middle key in both. */
-	.answers {
+	.play :global(.answers) {
 		display: grid;
 		grid-template-columns: repeat(15, minmax(0, 1fr));
 		gap: 8px;
+	}
+	.play :global(.answers > .answer) {
+		--cinder-surface-hover: var(--face);
+		min-block-size: 48px;
+		padding: 4px 8px;
+		border: 1px solid var(--control);
+		border-radius: 10px;
+		background: var(--face);
+		color: var(--ink);
+	}
+	.play :global(.answers > .answer:hover:not([aria-disabled])) {
+		border-color: var(--ink);
+	}
+	.play :global(.answers > .answer:focus-visible) {
+		outline: 2px solid var(--cinder-ring-color);
+		outline-offset: 2px;
+		box-shadow: none;
+	}
+	.play :global(.answers > .answer.right) {
+		border-color: var(--ink);
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.play :global(.answers > .answer.wrong) {
+		background: var(--muted);
+	}
+	.answer-name {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font: 600 0.9375rem/1.333 var(--sans);
+	}
+	.answer-dot {
+		flex: none;
+		width: 12px;
+		height: 12px;
+		border-radius: 50%;
+		background: var(--dot);
 	}
 	@media (max-width: 860px), (max-height: 560px) and (orientation: landscape) {
 		.table {
@@ -458,7 +510,7 @@
 		.words {
 			flex: none;
 		}
-		.answers {
+		.play :global(.answers) {
 			grid-template-columns: repeat(5, minmax(0, 1fr));
 		}
 	}
@@ -637,14 +689,11 @@
 			line-height: 1.375;
 		}
 		/* After a miss the card covers the answers, so all of it shows at once. */
-		.answers.covered {
+		.play :global(.answers.covered) {
 			display: none;
 		}
-		.answers {
+		.play :global(.answers) {
 			gap: 6px;
-		}
-		.answers > :global(*) {
-			min-height: 48px;
 		}
 	}
 	@media (max-width: 640px) and (max-height: 640px) and (orientation: portrait),
@@ -742,14 +791,14 @@
 			gap: 12px;
 		}
 		.table,
-		.answers {
+		.play :global(.answers) {
 			flex: 1 1 0;
 			min-width: 0;
 		}
 		.table {
 			margin-bottom: 10px;
 		}
-		.answers {
+		.play :global(.answers) {
 			margin-bottom: 10px;
 		}
 		.back {
