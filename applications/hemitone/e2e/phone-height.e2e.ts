@@ -272,12 +272,26 @@ test('very large text scrolls rather than being cut off', async ({ page }) => {
 	await expect(page.getByText(/^\s*(Correct|Not quite)\s*$/)).toBeVisible();
 });
 
-test('long chord names never run into each other in the list of mix-ups', async ({ page }) => {
+test('long chord names from saved answers never run into each other in the list of mix-ups', async ({
+	page
+}) => {
 	await page.setViewportSize(PHONES[0]!);
-	await page.goto('/chord-training?seed=browser');
-	await start(page);
-	const choices = page.getByRole('group', { name: 'Choose the chord' }).getByRole('button');
-	await answerUntil(page, 'Not quite', () => choices.last().click(), 'Next chord');
+	await page.addInitScript(() => {
+		localStorage.setItem(
+			'hemitone:answers:chord-training',
+			JSON.stringify([
+				{
+					at: Date.now(),
+					responseTime: 900,
+					subject: 'diminished',
+					answer: 'augmented',
+					correct: false,
+					subjectNotes: [60, 63, 66],
+					answerNotes: [60, 64, 68]
+				}
+			])
+		);
+	});
 	await page.goto('/progress?drill=chord-training');
 	const names = page.getByRole('listitem').first().locator('.name');
 	await expect(names).toHaveCount(2);

@@ -100,7 +100,7 @@
 					label={midiLabel(midi, spelling)}
 					aria-label={`String ${tuning.length - index}, ${midiLabel(midi, spelling)}`}
 					checked={strings.includes(index)}
-					onValueChange={(on: boolean) =>
+					onCheckedChange={(on) =>
 						onstrings(
 							on
 								? [...strings, index].toSorted((a, b) => a - b)

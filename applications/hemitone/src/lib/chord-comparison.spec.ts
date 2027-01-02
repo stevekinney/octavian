@@ -4,6 +4,7 @@ import {
 	chordColumns,
 	chordFullName,
 	chordKind,
+	chordMidi,
 	chordOptions,
 	chordSummary,
 	chordSymbol,
@@ -16,9 +17,9 @@ import { CHORD_CATALOG, makeFixedQuestion } from './chord-training.ts';
 
 const settings: ChordSettings = {
 	mode: 'fixed',
-	root: 0,
+	roots: [0],
 	keyId: 'Eb',
-	octave: 4,
+	octaves: [4],
 	inversion: 0,
 	sevenths: false,
 	types: ['basic'],
@@ -45,6 +46,45 @@ describe('names', () => {
 });
 
 describe('chordOptions', () => {
+	it('offers only the selected roots, with one answer per chord across registers', () => {
+		const selected = { ...settings, roots: [0, 7], octaves: [3, 5] };
+		const lower = chordOptions(selected, null, 3);
+		const higher = chordOptions(selected, null, 5);
+		expect(lower.map((option) => option.answer)).toEqual([
+			'0:major',
+			'0:minor',
+			'0:diminished',
+			'0:augmented',
+			'7:major',
+			'7:minor',
+			'7:diminished',
+			'7:augmented'
+		]);
+		expect(higher.map((option) => option.answer)).toEqual(lower.map((option) => option.answer));
+		expect(higher.map(chordMidi)).toEqual(
+			lower.map((option) => chordMidi(option).map((note) => note + 24))
+		);
+		expect(lower.map((option) => answerLabel(option, lower))).toEqual([
+			'C',
+			'Cm',
+			'Cdim',
+			'Caug',
+			'G',
+			'Gm',
+			'Gdim',
+			'Gaug'
+		]);
+		expect(chordSummary(selected, lower, false)).toBe('Roots C and G, octaves 3, 5, 8 triads');
+		expect(soundsTheSame(lower[0]!, higher[0]!)).toBe(true);
+		expect(soundsTheSame(lower[0]!, lower[4]!)).toBe(false);
+	});
+
+	it('requires an octave and, for ordinary fixed questions, a root', () => {
+		expect(chordOptions({ ...settings, octaves: [] }, null)).toEqual([]);
+		expect(chordOptions({ ...settings, roots: [] }, null)).toEqual([]);
+		expect(chordOptions({ ...settings, roots: [], mode: 'diatonic' }, null)).toHaveLength(7);
+	});
+
 	it('summarizes one root and one key', () => {
 		expect(chordSummary(settings, chordOptions(settings, null), false)).toBe(
 			'Root C, octave 4, 4 triads'
@@ -64,9 +104,12 @@ describe('chordOptions', () => {
 	});
 
 	it('narrows to saved chords from either mode, and skips unknown ones', () => {
-		const options = chordOptions(settings, ['minor', '2:major', 'nonsense', '15:major']);
-		expect(options.map((option) => option.answer)).toEqual(['minor', '2:major']);
+		const options = chordOptions(settings, ['minor', '0:minor', '2:major', 'nonsense', '15:major']);
+		expect(options.map((option) => option.answer)).toEqual(['0:minor', '2:major']);
 		expect(options.map(chordSymbol)).toEqual(['Cm', 'D']);
+		expect(chordOptions({ ...settings, roots: [0, 7] }, ['7:major'], 5).map(chordMidi)).toEqual([
+			[79, 83, 86]
+		]);
 	});
 });
 

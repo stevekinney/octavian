@@ -149,6 +149,7 @@
 	.ends {
 		display: flex;
 		gap: 14px;
+		flex: none;
 	}
 	.ends .text-button {
 		gap: 6px;
@@ -182,7 +183,8 @@
 		color: var(--subtle);
 		font-weight: 500;
 		line-height: 20px;
-		white-space: nowrap;
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
 	}
 	/* One line on a phone. The words left out are still read aloud. */
 	@media (max-width: 640px) and (orientation: portrait),
@@ -229,6 +231,9 @@
 			width: auto;
 			align-items: center;
 			gap: 12px;
+		}
+		.count {
+			white-space: nowrap;
 		}
 		.ends {
 			order: 0;

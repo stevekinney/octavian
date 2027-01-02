@@ -158,7 +158,7 @@ export function makeFixedQuestion(
 	const chord = chordAt(rootPitchClass, suffix, octave, inversion);
 	return {
 		chord,
-		answer: suffix,
+		answer: `${rootPitchClass}:${suffix}`,
 		label: chord.name.toString(),
 		root: chord.root.toString(),
 		quality: chordQualityForSuffix(suffix),
@@ -173,15 +173,7 @@ export function answerIsCorrect(question: ChordQuestion, answer: string): boolea
 export function supportedInversions(
 	chordSize: number
 ): readonly { value: ChordInversion; label: string }[] {
-	const labels = [
-		'Root position',
-		'First inversion',
-		'Second inversion',
-		'Third inversion',
-		'Fourth inversion',
-		'Fifth inversion',
-		'Sixth inversion'
-	];
+	const labels = ['Root position', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth'];
 	return labels.slice(0, Math.max(1, Math.min(chordSize, labels.length))).map((label, value) => ({
 		value: value as ChordInversion,
 		label
