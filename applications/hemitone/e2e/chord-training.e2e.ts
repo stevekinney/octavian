@@ -74,6 +74,9 @@ test('draws from selected roots and octaves without duplicating the answer butto
 		},
 		{ subject: '7:minor', answer: '0:major', subjectNotes: [55, 58, 62], answerNotes: [48, 52, 55] }
 	]);
+	await page.goto('/progress?drill=chord-training');
+	await expect(page.getByRole('button', { name: 'Play G, then C', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Play Gm, then C', exact: true })).toBeVisible();
 });
 
 test('prompts for a root or an octave when none are selected', async ({ page }) => {
