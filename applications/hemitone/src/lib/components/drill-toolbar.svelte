@@ -227,9 +227,13 @@
 			text-transform: uppercase;
 		}
 		.progress {
+			flex: none;
 			width: auto;
 			align-items: center;
 			gap: 12px;
+		}
+		.count {
+			white-space: nowrap;
 		}
 		.ends {
 			order: 0;

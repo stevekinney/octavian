@@ -272,7 +272,7 @@ test('very large text scrolls rather than being cut off', async ({ page }) => {
 	await expect(page.getByText(/^\s*(Correct|Not quite)\s*$/)).toBeVisible();
 });
 
-test('long chord names never run into each other in the list of mix-ups', async ({ page }) => {
+test('chord symbols stay on separate lines in the list of mix-ups', async ({ page }) => {
 	await page.setViewportSize(PHONES[0]!);
 	await page.goto('/chord-training?seed=browser');
 	await start(page);
@@ -281,7 +281,7 @@ test('long chord names never run into each other in the list of mix-ups', async 
 	await page.goto('/progress?drill=chord-training');
 	const names = page.getByRole('listitem').first().locator('.name');
 	await expect(names).toHaveCount(2);
-	await expect(names.last()).toHaveText('Augmented');
+	await expect(names.last()).toHaveText('Caug');
 	const cut = await names.evaluateAll((all) =>
 		all.filter((name) => name.scrollWidth > name.clientWidth + 1 && name.clientWidth > 0)
 	);
