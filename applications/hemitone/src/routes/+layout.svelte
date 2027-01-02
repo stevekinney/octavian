@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '@lostgradient/cinder/styles';
 	import { onMount } from 'svelte';
-	import NavigationBar from '@lostgradient/cinder/navigation-bar';
+	import Navigation from '@lostgradient/cinder/navigation';
 	import NavigationItem from '@lostgradient/cinder/navigation-item';
 	import Button from '@lostgradient/cinder/button';
 	import '../app.css';
@@ -39,7 +39,7 @@
 </svelte:head>
 
 <div class="site">
-	<NavigationBar class="site-navigation" label="Primary" bind:mobileMenuOpen>
+	<Navigation class="site-navigation" label="Primary" bind:mobileMenuOpen>
 		{#snippet brand()}
 			<a class="brand" href="/"><LogoMark />Hemitone</a>
 		{/snippet}
@@ -72,7 +72,7 @@
 				</NavigationItem>
 			{/each}
 		{/snippet}
-	</NavigationBar>
+	</Navigation>
 
 	{@render children()}
 	<SiteFooter />
@@ -109,7 +109,7 @@
 		padding-inline: var(--gutter);
 		background: var(--paper);
 	}
-	.site :global(.site-navigation .cinder-navigation-bar__items:not([data-cinder-mobile-panel])) {
+	.site :global(.site-navigation .cinder-navigation__items:not([data-cinder-mobile-panel])) {
 		align-self: stretch;
 		justify-content: flex-end;
 		gap: clamp(16px, 2vw, 28px);
@@ -117,7 +117,7 @@
 	.site
 		:global(
 			.site-navigation
-				.cinder-navigation-bar__items:not([data-cinder-mobile-panel])
+				.cinder-navigation__items:not([data-cinder-mobile-panel])
 				.cinder-navigation-item
 		) {
 		align-self: stretch;
@@ -131,7 +131,7 @@
 	.site
 		:global(
 			.site-navigation
-				.cinder-navigation-bar__items:not([data-cinder-mobile-panel])
+				.cinder-navigation__items:not([data-cinder-mobile-panel])
 				.cinder-navigation-item:hover
 		) {
 		background: transparent;
@@ -143,16 +143,23 @@
 	.site
 		:global(
 			.site-navigation
-				.cinder-navigation-bar__items:not([data-cinder-mobile-panel])
+				.cinder-navigation__items:not([data-cinder-mobile-panel])
 				.cinder-navigation-item[data-active='true']
 		) {
 		font-weight: 600;
 		box-shadow: inset 0 -2px 0 var(--ink);
 	}
 	/* Beside the logo and the menu there is no room left for the page's name. */
-	@media (max-width: 310px) {
+	@container cinder-navigation (width < 18rem) {
 		.current-page {
 			display: none;
+		}
+		.site :global(.site-navigation .cinder-navigation__brand) {
+			min-inline-size: 0;
+			flex-shrink: 1;
+		}
+		.brand {
+			overflow-wrap: anywhere;
 		}
 	}
 	/* A drill on a phone keeps every pixel of height it can. */
@@ -173,7 +180,7 @@
 		.site:has(:global(.drill))
 			:global(
 				.site-navigation
-					.cinder-navigation-bar__items:not([data-cinder-mobile-panel])
+					.cinder-navigation__items:not([data-cinder-mobile-panel])
 					.cinder-navigation-item
 			) {
 			min-height: 48px;

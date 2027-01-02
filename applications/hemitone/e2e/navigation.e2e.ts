@@ -39,6 +39,25 @@ test('the menu closes when a page is chosen', async ({ page }) => {
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
 
+test('the open mobile menu fits inside the viewport at 320 pixels', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 667 });
+	await page.goto('/chord-training');
+	const toggle = navigation(page).getByRole('button', { name: 'Navigation menu' });
+	await toggle.click();
+	await expect(link(page, 'Fretboard')).toBeVisible();
+	const panelId = await toggle.getAttribute('aria-controls');
+	const panel = page.locator(`[id="${panelId}"]`);
+	await expect(panel).toHaveAttribute('data-cinder-position-ready', 'true');
+	await expect
+		.poll(() =>
+			panel.evaluate((element) => {
+				const bounds = element.getBoundingClientRect();
+				return bounds.left >= 0 && bounds.right <= window.innerWidth;
+			})
+		)
+		.toBe(true);
+});
+
 test('every page is one link away, names itself, and has its own sharing details', async ({
 	page
 }) => {

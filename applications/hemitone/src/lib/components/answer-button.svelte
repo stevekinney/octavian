@@ -62,6 +62,10 @@
 	button[aria-disabled] {
 		cursor: default;
 	}
+	button > span:not(.dot) {
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
+	}
 	kbd {
 		position: absolute;
 		left: 12px;

@@ -668,7 +668,7 @@ body {
 }
 @media (max-width: 350px) {
 	.cinder-drawer__header {
-		padding: 8px 8px 8px 16px;
+		padding: 8px 12px 8px 16px;
 	}
 	.cinder-drawer__title {
 		font-size: 1.625rem;

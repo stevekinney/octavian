@@ -24,7 +24,7 @@
 		"verify:workspace-resolution": "bun scripts/verify-octavian-source.ts"
 	},
 	"dependencies": {
-		"@lostgradient/cinder": "0.38.0",
+		"@lostgradient/cinder": "0.45.1",
 		"@lostgradient/velveteen": "0.9.0",
 		"@lucide/svelte": "1.96.0",
 		"octavian": "workspace:*",

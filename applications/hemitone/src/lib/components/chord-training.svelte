@@ -11,6 +11,7 @@
 		chordSummary,
 		chordSymbol,
 		compareChords,
+		printedName,
 		soundsTheSame,
 		type ChordSettings
 	} from '../chord-comparison.ts';
@@ -20,7 +21,6 @@
 		CHORD_TYPES,
 		chordQualityLabel,
 		supportedInversions,
-		type ChordInversion,
 		type ChordQuestion,
 		evenColumns
 	} from '../chord-training.ts';
@@ -68,9 +68,9 @@
 
 	let settings = $state.raw<ChordSettings>({
 		mode: 'fixed',
-		root: 0,
+		roots: [0],
 		keyId: 'C',
-		octave: 4,
+		octaves: [4],
 		inversion: 0,
 		sevenths: false,
 		types: ['basic'],
@@ -89,8 +89,14 @@
 
 	const session = new DrillSession<Asked, ChordQuestion>({
 		draw: () => {
-			const chord = pickOne(options, random);
-			return chord ? { chord, options } : null;
+			if (options.length === 0) return null;
+			const octave = settings.octaves.length > 1 ? pickOne(settings.octaves, random) : null;
+			const answers =
+				octave !== null && octave !== settings.octaves[0]
+					? chordOptions(settings, only, octave)
+					: options;
+			const chord = pickOne(answers, random);
+			return chord ? { chord, options: answers } : null;
 		},
 		isCorrect: ({ chord }, answer) => soundsTheSame(chord, answer),
 		setLength: () => settings.setLength,
@@ -120,6 +126,13 @@
 	});
 
 	const empty = $derived(options.length === 0);
+	const emptyMessage = $derived(
+		settings.mode === 'fixed' && settings.roots.length === 0
+			? 'Choose at least one root note'
+			: settings.octaves.length === 0
+				? 'Choose at least one octave'
+				: 'Choose chord types and qualities that overlap'
+	);
 	const listening = $derived(session.phase === 'idle' || session.phase === 'ask');
 	const answered = $derived(session.phase === 'right' || session.phase === 'missed');
 	const asked = $derived(session.question);
@@ -130,10 +143,10 @@
 	);
 	const prompt = $derived(
 		sound.message ||
-			(empty
-				? 'Choose chord types and qualities that overlap'
-				: session.phase === 'ask'
-					? 'Which chord is it?'
+			(session.phase === 'ask'
+				? 'Which chord is it?'
+				: empty
+					? emptyMessage
 					: 'Press Start to begin')
 	);
 	const hint = $derived(
@@ -143,7 +156,7 @@
 	);
 	const settingsNote = $derived(
 		empty
-			? 'Choose chord types and qualities that overlap.'
+			? `${emptyMessage}.`
 			: session.phase === 'ask' || answered
 				? 'Changes start next question'
 				: countOf(options.length, 'chord')
@@ -204,10 +217,11 @@
 	}
 	function change(next: Partial<ChordSettings>) {
 		settings = { ...settings, ...next };
-		// The set length and octave still apply to a set of missed chords; the rest replaces it.
-		if (!('setLength' in next || 'octave' in next || 'inversion' in next)) only = null;
+		// Set length and voicing still apply to a set of missed chords.
+		if (!('setLength' in next || 'octaves' in next || 'inversion' in next)) only = null;
 		const last = inversions.at(-1)!.value;
-		if (settings.inversion > last) settings = { ...settings, inversion: last };
+		if (options.length > 0 && settings.inversion > last)
+			settings = { ...settings, inversion: last };
 	}
 	async function restart() {
 		session.start();
@@ -254,10 +268,10 @@
 			{#if listening}
 				<ListeningStage
 					{prompt}
-					problem={empty || sound.message !== ''}
+					problem={(session.phase === 'idle' && empty) || sound.message !== ''}
 					asking={session.phase === 'ask'}
 					playLabel={session.phase === 'ask' ? 'Play the chord again' : 'Start'}
-					disabled={!ready || empty}
+					disabled={!ready || (session.phase === 'idle' && empty)}
 					{rings}
 					chord
 					bind:playButton
@@ -375,19 +389,20 @@
 		id="chord-mode"
 		label="Chords from"
 		options={[
-			{ value: 'fixed', label: 'One root' },
+			{ value: 'fixed', label: 'Root notes' },
 			{ value: 'diatonic', label: 'One key' }
 		]}
 		value={settings.mode}
 		onchange={(mode) => change({ mode })}
 	/>
 	{#if settings.mode === 'fixed'}
-		<Select
-			id="chord-root"
-			label="Root"
-			options={CHORD_ROOTS.map((root) => ({ value: String(root.pc), label: root.name }))}
-			value={String(settings.root)}
-			onchange={(event) => change({ root: Number(event.currentTarget.value) })}
+		<ChoicesGroup
+			id="chord-roots"
+			label="Roots to practice"
+			columns={4}
+			options={CHORD_ROOTS.map((root) => ({ value: root.pc, label: printedName(root.name) }))}
+			values={settings.roots}
+			onchange={(roots) => change({ roots })}
 		/>
 	{:else}
 		<Select
@@ -401,19 +416,20 @@
 			onchange={(event) => change({ keyId: event.currentTarget.value })}
 		/>
 	{/if}
-	<ChoiceGroup
-		id="chord-octave"
-		label="Octave"
+	<ChoicesGroup
+		id="chord-octaves"
+		label="Octaves"
 		options={[3, 4, 5].map((octave) => ({ value: octave, label: String(octave) }))}
-		value={settings.octave}
-		onchange={(octave) => change({ octave })}
+		values={settings.octaves}
+		onchange={(octaves) => change({ octaves })}
 	/>
-	<Select
+	<ChoiceGroup
 		id="chord-inversion"
 		label="Inversion"
-		options={inversions.map((option) => ({ value: String(option.value), label: option.label }))}
-		value={String(settings.inversion)}
-		onchange={(event) => change({ inversion: Number(event.currentTarget.value) as ChordInversion })}
+		wide
+		options={inversions}
+		value={settings.inversion}
+		onchange={(inversion) => change({ inversion })}
 	/>
 	{#if settings.mode === 'fixed'}
 		<ChoicesGroup
@@ -567,7 +583,7 @@
 		}
 		.choices {
 			padding: 0;
-			grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr)) !important;
+			grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr));
 			gap: 6px;
 		}
 		.choices:not(.few) > :global(:last-child) {
@@ -583,6 +599,11 @@
 			padding: 4px 6px !important;
 			font-size: 0.9375rem;
 			line-height: 1.2;
+		}
+		@container (width < 10rem) {
+			.choices {
+				grid-template-columns: minmax(0, 1fr);
+			}
 		}
 	}
 	@media (max-height: 560px) and (orientation: landscape) {

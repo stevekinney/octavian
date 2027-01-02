@@ -3,10 +3,10 @@
 import type { Note } from 'octavian';
 import {
 	CHORD_CATALOG,
+	CHORD_ROOTS,
 	diatonicChords,
 	fixedChordOptions,
 	makeFixedQuestion,
-	type CanonicalChordSuffix,
 	type ChordInversion,
 	type ChordMode,
 	type ChordQuestion,
@@ -14,13 +14,13 @@ import {
 } from './chord-training.ts';
 import type { ChordQuality } from 'octavian';
 import { keyById, keyName } from './music.ts';
-import { countOf } from './practice-scope.ts';
+import { countOf, octavesLabel } from './practice-scope.ts';
 
 export type ChordSettings = {
 	mode: ChordMode;
-	root: number;
+	roots: readonly number[];
 	keyId: string;
-	octave: number;
+	octaves: readonly number[];
 	inversion: ChordInversion;
 	sevenths: boolean;
 	types: ChordType[];
@@ -67,20 +67,20 @@ function pitchName(note: Note): string {
 	return printedName(note.toString().replace(/-?\d+$/, ''));
 }
 
-/** A chord from the identifier an answer is saved under: "minor", or "2:minor" for one in a key. */
-function chordFromId(id: string, settings: ChordSettings): ChordQuestion | null {
+/** Older saved answers can name only the quality, such as "minor". */
+function chordFromId(id: string, settings: ChordSettings, octave: number): ChordQuestion | null {
 	const [suffix, root] = id.split(':').toReversed();
 	const definition = CHORD_CATALOG.find((chord) => chord.id === suffix);
-	const pitchClass = root === undefined ? settings.root : Number(root);
-	if (!definition || !Number.isInteger(pitchClass) || pitchClass < 0 || pitchClass > 11)
+	const pitchClass = root === undefined ? settings.roots[0] : Number(root);
+	if (
+		!definition ||
+		pitchClass === undefined ||
+		!Number.isInteger(pitchClass) ||
+		pitchClass < 0 ||
+		pitchClass > 11
+	)
 		return null;
-	const question = makeFixedQuestion(
-		pitchClass,
-		definition.id,
-		settings.octave,
-		settings.inversion
-	);
-	return { ...question, answer: id };
+	return makeFixedQuestion(pitchClass, definition.id, octave, settings.inversion);
 }
 
 /** What a saved chord is called when there is no root to name: "minor" → "Minor". */
@@ -93,25 +93,27 @@ export function savedChordName(id: string): string {
 	return chordSymbol(makeFixedQuestion(pitchClass, definition.id, 4, 0));
 }
 
-/** Every chord a question can be, which are also its answers. */
+/** Every chord a question can be, voiced in the same register as its answers. */
 export function chordOptions(
 	settings: ChordSettings,
-	only: readonly string[] | null
+	only: readonly string[] | null,
+	octave = settings.octaves[0]
 ): ChordQuestion[] {
-	if (only)
-		return only
-			.map((id) => chordFromId(id, settings))
-			.filter((question): question is ChordQuestion => question !== null);
+	if (octave === undefined) return [];
+	if (only) {
+		const questions = new Map<string, ChordQuestion>();
+		for (const id of only) {
+			const question = chordFromId(id, settings, octave);
+			if (question) questions.set(question.answer, question);
+		}
+		return [...questions.values()];
+	}
 	if (settings.mode === 'diatonic')
-		return [
-			...diatonicChords(settings.keyId, settings.octave, settings.sevenths, settings.inversion)
-		];
-	return fixedChordOptions(settings.qualities, settings.types).map((definition) =>
-		makeFixedQuestion(
-			settings.root,
-			definition.id as CanonicalChordSuffix,
-			settings.octave,
-			settings.inversion
+		return [...diatonicChords(settings.keyId, octave, settings.sevenths, settings.inversion)];
+	const definitions = fixedChordOptions(settings.qualities, settings.types);
+	return settings.roots.flatMap((root) =>
+		definitions.map((definition) =>
+			makeFixedQuestion(root, definition.id, octave, settings.inversion)
 		)
 	);
 }
@@ -129,16 +131,18 @@ export function chordSummary(
 	mixed: boolean
 ): string {
 	const unit = options.every((option) => TRIADS.has(option.chord.suffix)) ? 'triad' : 'chord';
+	const roots = settings.roots.map((root) => printedName(CHORD_ROOTS[root]!.name));
 	const scope = mixed
 		? 'Chords you mixed up'
 		: settings.mode === 'diatonic'
 			? `Chords in ${keyName(keyById(settings.keyId))}`
-			: `Root ${printedName(rootOf(settings))}`;
+			: roots.length === 1
+				? `Root ${roots[0]}`
+				: roots.length === 2
+					? `Roots ${roots[0]} and ${roots[1]}`
+					: countOf(roots.length, 'root');
 	const inversion = settings.inversion ? `, ${INVERSIONS[settings.inversion]} inversion` : '';
-	return `${scope}, octave ${settings.octave}${inversion}, ${countOf(options.length, unit)}`;
-}
-function rootOf(settings: ChordSettings): string {
-	return pitchName(makeFixedQuestion(settings.root, 'major', settings.octave, 0).chord.root);
+	return `${scope}, ${octavesLabel(settings.octaves)}${inversion}, ${countOf(options.length, unit)}`;
 }
 
 /** Two names can be one sound, such as 7♯5 and an augmented seventh. Hearing it is what counts. */

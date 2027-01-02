@@ -24,12 +24,13 @@ describe('chord training catalog', () => {
 		);
 	});
 
-	it('creates playable inverted chords and scores only the chosen suffix', () => {
+	it('creates playable inverted chords and scores the chosen root and suffix', () => {
 		const question = makeFixedQuestion(0, 'majorSeventh', 4, 1);
 		expect(question.chord.notes).toHaveLength(4);
 		expect(question.chord.inversionIndex).toBe(1);
-		expect(answerIsCorrect(question, 'majorSeventh')).toBe(true);
-		expect(answerIsCorrect(question, 'minorSeventh')).toBe(false);
+		expect(answerIsCorrect(question, '0:majorSeventh')).toBe(true);
+		expect(answerIsCorrect(question, '0:minorSeventh')).toBe(false);
+		expect(answerIsCorrect(question, '7:majorSeventh')).toBe(false);
 	});
 
 	it('limits inversion choices to the chord cardinality', () => {
